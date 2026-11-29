@@ -1,0 +1,95 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+typedef Json = Map<String, dynamic>;
+
+class ApiFailure implements Exception {
+  const ApiFailure(this.code);
+  final String code;
+}
+
+class ApiClient {
+  ApiClient(this.baseUrl, {http.Client? client})
+    : _client = client ?? http.Client();
+  final String baseUrl;
+  final http.Client _client;
+  final Map<String, Future<Json>> _catalogues = {};
+
+  static bool validServer(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        uri.scheme == 'https' &&
+        uri.host.isNotEmpty &&
+        uri.userInfo.isEmpty &&
+        !uri.pathSegments.any((part) => part == '.' || part == '..') &&
+        !uri.hasQuery &&
+        !uri.hasFragment;
+  }
+
+  Future<Json> get(String path, [Map<String, String> query = const {}]) async {
+    if (baseUrl.isEmpty) throw const ApiFailure('NOT_CONFIGURED');
+    try {
+      final uri = Uri.parse(
+        '${baseUrl.replaceAll(RegExp(r'/$'), '')}$path',
+      ).replace(queryParameters: query);
+      final response = await _client
+          .get(uri, headers: {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 30));
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || data is! Map<String, dynamic>) {
+        if (response.statusCode == 404 &&
+            data is Map &&
+            data['error'] == 'CONTENT_UNPUBLISHED') {
+          throw const ApiFailure('CONTENT_UNPUBLISHED');
+        }
+        throw ApiFailure(
+          response.statusCode == 404
+              ? 'CONTENT_UNAVAILABLE'
+              : 'SERVICE_UNAVAILABLE',
+        );
+      }
+      return data;
+    } on ApiFailure {
+      rethrow;
+    } on TimeoutException {
+      throw const ApiFailure('CONNECTION_ERROR');
+    } on http.ClientException {
+      throw const ApiFailure('CONNECTION_ERROR');
+    } on FormatException {
+      throw const ApiFailure('CONNECTION_ERROR');
+    }
+  }
+
+  Future<Json> read(
+    String resource,
+    String locale, [
+    Map<String, String> query = const {},
+  ]) => get('/api/mobile/v1', {
+    'resource': resource,
+    'language': locale,
+    ...query,
+  });
+
+  Future<Json> catalogue(String locale) =>
+      _catalogues.putIfAbsent(locale, () async {
+        try {
+          return await read('catalog', locale);
+        } catch (_) {
+          _catalogues.remove(locale);
+          rethrow;
+        }
+      });
+
+  void close() => _client.close();
+}
+
+List<Json> records(dynamic value) => value is List
+    ? value
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList()
+    : [];
+
+String field(Json value, String key) => value[key]?.toString() ?? '';
+int number(Json value, String key) => int.tryParse(field(value, key)) ?? 0;
