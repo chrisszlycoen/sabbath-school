@@ -3,6 +3,10 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Server address": ["Aderesi ya seriveri", "Adresse du serveur", "Anwani ya seva"],
+  "Connect to the server": ["Huza na seriveri", "Se connecter au serveur", "Unganisha na seva"],
+  "Save": ["Bika", "Enregistrer", "Hifadhi"],
+  "The publisher has not released this reading yet.": ["Iki gisomwa ntikiratangazwa n’uwasohoye icyigisho.", "L’éditeur n’a pas encore publié cette lecture.", "Mchapishaji bado hajachapisha usomaji huu."],
   "Home": ["Ahabanza", "Accueil", "Mwanzo"],
   "Bible": ["Bibiliya", "Bible", "Biblia"],
   "Hymnal": ["Indirimbo", "Cantiques", "Nyimbo"],

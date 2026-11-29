@@ -113,6 +113,8 @@ export class SabbathApiError extends Error {
   }
 }
 
+export class SabbathContentUnavailableError extends SabbathApiError {}
+
 function parseApiDate(value: string): Date {
   const [day, month, year] = value.split("/").map(Number);
   if (!day || !month || !year) {
@@ -372,6 +374,11 @@ export async function getDayContent(
 
   if (!payload.content || typeof payload.content !== "string") {
     throw new SabbathApiError("The official feed did not include that reading.");
+  }
+
+  // The Kinyarwanda feed returns this notice while its reading is prepared.
+  if (/Turacyari gukora aya migisho|Muze kugaruka nyuma/i.test(payload.content)) {
+    throw new SabbathContentUnavailableError("The publisher has not released this reading yet.");
   }
 
   return {

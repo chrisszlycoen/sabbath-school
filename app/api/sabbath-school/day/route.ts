@@ -2,7 +2,7 @@ import { isLocale } from "@/lib/i18n/messages";
 
 import { NextResponse } from "next/server";
 
-import { getDayContent, SabbathApiError } from "@/lib/adventech";
+import { getDayContent, SabbathApiError, SabbathContentUnavailableError } from "@/lib/adventech";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +54,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
+    if (error instanceof SabbathContentUnavailableError) return NextResponse.json({ error: "CONTENT_UNPUBLISHED" }, { status: 404, headers: { ...CORS, "Cache-Control": "no-store" } });
     console.error("[sabbath-widget] day content", error);
     const status = error instanceof SabbathApiError ? 400 : 502;
     return NextResponse.json(

@@ -1,0 +1,55 @@
+name: rcasda
+services:
+  database:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rcasda
+      POSTGRES_DB: rcasda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the private database password}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U rcasda -d rcasda"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 768m
+  app:
+    image: rcasda-app:1.0.0
+    build:
+      context: ../..
+      dockerfile: ops/vps/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment: &app_environment
+      DATABASE_URL: postgresql://rcasda:${POSTGRES_PASSWORD}@database:5432/rcasda
+      DIRECT_URL: postgresql://rcasda:${POSTGRES_PASSWORD}@database:5432/rcasda
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:3270:3000
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    mem_limit: 1536m
+  content:
+    image: rcasda-content:1.0.0
+    build:
+      context: ../..
+      dockerfile: ops/vps/Dockerfile
+      target: content
+    profiles: [tools]
+    environment: *app_environment
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - content-cache:/app/content/cache
+    mem_limit: 2g
+volumes:
+  database:
+  content-cache:

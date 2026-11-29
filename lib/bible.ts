@@ -360,7 +360,7 @@ const DAILY_REFERENCES: { bookId: string; chapter: number; verse: number }[] = [
   { bookId: "Matt", chapter: 6, verse: 33 },
   { bookId: "2Cor", chapter: 5, verse: 17 },
   { bookId: "Ps", chapter: 91, verse: 1 },
-  { bookId: "James", chapter: 1, verse: 5 },
+  { bookId: "Jas", chapter: 1, verse: 5 },
   { bookId: "1Cor", chapter: 13, verse: 4 },
   { bookId: "Ps", chapter: 34, verse: 8 },
   { bookId: "Zeph", chapter: 3, verse: 17 },

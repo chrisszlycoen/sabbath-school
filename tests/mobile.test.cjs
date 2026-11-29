@@ -79,6 +79,21 @@ test("remote lesson markup cannot add scripts, event handlers or javascript link
   assert.equal(html, "<p>Text <strong>kept</strong><a>link</a></p>");
 });
 
+test("the publisher's Kinyarwanda preparation notice is not presented as a published reading", async () => {
+  const original = global.fetch;
+  global.fetch = async (url) => {
+    const quarter = { id: "2026-04", title: "Quarter", start_date: "26/09/2026", end_date: "25/12/2026" };
+    const lesson = { id: "10", title: "Lesson", start_date: "28/11/2026", end_date: "04/12/2026" };
+    const value = String(url).includes('/read/') ? { content: '<h3>Turacyari gukora aya migisho</h3><p>Muze kugaruka nyuma, Murakoze kwihangana.</p>' }
+      : String(url).includes('/lessons/') ? { lesson, days: [{ id: "01", date: "28/11/2026", title: "Day" }] }
+      : { quarterly: quarter, lessons: [lesson] };
+    return Response.json(value);
+  };
+  try {
+    await assert.rejects(getDayContent('01', { quarterId: '2026-04', lessonId: '10', language: 'rw' }), /publisher has not released/);
+  } finally { global.fetch = original; }
+});
+
 test("sunset requests include Rwanda timezone and advance after Saturday sunset", async () => {
   const original = global.fetch;
   const requested = [];
