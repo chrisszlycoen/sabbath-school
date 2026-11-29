@@ -79,6 +79,7 @@ export type SabbathDaySummary = {
   date: string;
   title: string;
   isToday: boolean;
+  isAvailable?: boolean;
 };
 
 export type SabbathWeek = {
@@ -97,6 +98,8 @@ export type SabbathWeek = {
   };
   days: SabbathDaySummary[];
   todayDayId: string;
+  selectedDayId: string;
+  lessons: { id: string; title: string; dateRange: string }[];
   source: typeof SABBATH_SOURCE;
 };
 
@@ -274,6 +277,7 @@ function validateSelection(selection: SabbathSelection): void {
 
 export async function getWeek(
   selection: SabbathSelection = {},
+  checkAvailability = true,
 ): Promise<SabbathWeek> {
   validateSelection(selection);
   const locale = selection.language ?? "en";
@@ -328,6 +332,16 @@ export async function getWeek(
   }
 
   const todayDayId = days.find((day) => day.isToday)?.id ?? days[0].id;
+  const availableDays: SabbathDaySummary[] = locale === 'rw' && checkAvailability
+    ? await Promise.all(days.map(async day => {
+        try {
+          const reading = await fetchJson<ApiDayRead>(`quarterlies/${quarter.id}/lessons/${lesson.id}/days/${day.id}/read/index.json`, locale);
+          return { ...day, isAvailable: Boolean(reading.content) && !/Turacyari gukora aya migisho|Muze kugaruka nyuma/i.test(reading.content) };
+        } catch { return { ...day }; }
+      }))
+    : days;
+  const selectedDayId = availableDays.find(d => d.id === todayDayId && d.isAvailable !== false)?.id
+    ?? availableDays.find(d => d.isAvailable === true)?.id ?? todayDayId;
   const officialUrl = `https://sabbath-school.adventech.io/${ADVENTECH_LANGUAGES[locale]}/${quarter.id}/${lesson.id}`;
 
   return {
@@ -344,8 +358,10 @@ export async function getWeek(
       dateRange: formatRange(lesson.start_date, lesson.end_date, locale),
       officialUrl,
     },
-    days,
+    days: availableDays,
     todayDayId,
+    selectedDayId,
+    lessons: index.lessons.map(entry => ({ id: entry.id, title: entry.title, dateRange: formatRange(entry.start_date, entry.end_date, locale) })),
     source: SABBATH_SOURCE,
   };
 }
@@ -362,7 +378,7 @@ export async function getDayContent(
     throw new SabbathApiError("That day is not a valid lesson day.");
   }
 
-  const week = await getWeek(selection);
+  const week = await getWeek(selection, false);
   const summary = week.days.find((day) => day.id === dayId);
   if (!summary) {
     throw new SabbathApiError("That day is not part of this lesson.");

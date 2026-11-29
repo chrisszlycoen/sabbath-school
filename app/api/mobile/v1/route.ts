@@ -7,6 +7,7 @@ import { getHymn, getHymnCollection, getHymnCollections, listHymns } from "@/lib
 import { getPlan, listPlans, parsePassages } from "@/lib/plans";
 import { safeDb } from "@/lib/safe-db";
 import { planPassages } from "@/lib/plan-passages";
+import { helloaoBooks, helloaoChapter, helloaoDailyVerse, helloaoTranslation, helloaoTranslations } from "@/lib/helloao";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -33,10 +34,24 @@ export async function GET(request: Request) {
   const parsed = schema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return badRequest();
   const p = parsed.data;
+  if (p.resource === 'verse' && p.language !== 'en') {
+    try { return ok({ verse: await helloaoDailyVerse(p.language) }); }
+    catch { return NextResponse.json({ error: 'SERVICE_UNAVAILABLE' }, { status: 503, headers: { ...CORS, 'Cache-Control': 'no-store' } }); }
+  }
+  if ((p.resource === 'books' || p.resource === 'chapter') && p.translation && helloaoTranslation(p.translation)) {
+    try {
+      if (p.resource === 'books') return ok({ translation: helloaoTranslation(p.translation), books: await helloaoBooks(p.translation) });
+      if (!p.book || !p.chapter) return badRequest();
+      const data = await helloaoChapter(p.translation, p.book, p.chapter);
+      return data ? ok(data) : notFound();
+    } catch {
+      return NextResponse.json({ error: 'SERVICE_UNAVAILABLE' }, { status: 503, headers: { ...CORS, 'Cache-Control': 'no-store' } });
+    }
+  }
   const result = await safeDb(async () => {
     if (p.resource === "catalog") {
       const [translations, collections, plans] = await Promise.all([listTranslations(), getHymnCollections(), listPlans()]);
-      return ok({ version: 1, translations, collections, plans });
+      return ok({ version: 1, translations: [...helloaoTranslations(), ...translations], collections, plans });
     }
     if (p.resource === "verse") return ok({ verse: await getDailyVerse(p.language) });
     if (p.resource === "books" || p.resource === "chapter") {

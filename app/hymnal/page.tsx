@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Hymnal",
   description:
-    "Search the supplied 500-hymn Kinyarwanda SDA hymnal and a public-domain hymn library, with the official English hymnal's availability documented.",
+    "Read and search the supplied 500-hymn Kinyarwanda SDA hymnal.",
 };
 
 export default async function HymnalPage() {
@@ -152,7 +152,7 @@ export default async function HymnalPage() {
         {featured.collection && featured.hymns.length > 0 ? (
           <section className="reveal mt-12">
             <SectionTitle
-              title={t("From the public-domain library")}
+              title={featured.collection.name}
               action={
                 <Link
                   href={`/hymnal/${featured.collection.id}`}

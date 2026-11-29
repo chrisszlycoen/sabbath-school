@@ -46,7 +46,7 @@ export async function defaultTranslationId(): Promise<string | null> {
 }
 
 export async function listHymnCollections() {
-  return db.hymnCollection.findMany({ orderBy: { sortOrder: "asc" } });
+  return db.hymnCollection.findMany({ where: { id: { not: "hymnary-pd-en" } }, orderBy: { sortOrder: "asc" } });
 }
 
 export async function getHymnCollection(id: string) {

@@ -19,7 +19,7 @@ export const HYMNS_PER_PAGE = 40;
  * lyrics.
  */
 export async function getHymnCollections() {
-  return db.hymnCollection.findMany({ orderBy: { sortOrder: "asc" } });
+  return db.hymnCollection.findMany({ where: { id: { not: "hymnary-pd-en" } }, orderBy: { sortOrder: "asc" } });
 }
 
 export async function getHymnCollection(id: string) {
@@ -112,7 +112,7 @@ export async function getHymnNeighbours(collectionId: string, number: number) {
 /** A small, deterministic selection for the hymnal landing page. */
 export async function getFeaturedHymns(limit = 6) {
   const collection = await db.hymnCollection.findFirst({
-    where: { verificationStatus: "VERIFIED", hymnCount: { gt: 0 } },
+    where: { id: { not: "hymnary-pd-en" }, verificationStatus: { not: "UNAVAILABLE" }, hymnCount: { gt: 0 } },
     orderBy: { sortOrder: "asc" },
   });
   if (!collection) return { collection: null, hymns: [] as HymnSummary[] };

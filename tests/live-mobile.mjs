@@ -10,25 +10,58 @@ async function read(path, query = {}) {
 assert.equal((await read('/api/health')).service, 'rca-sda');
 const catalogue = await read('/api/mobile/v1', { resource: 'catalog', language: 'rw' });
 assert.ok(catalogue.translations.some(edition => edition.id === 'kjv' && edition.verseCount === 31102));
-assert.ok(catalogue.collections.some(collection => collection.id === 'hymnary-pd-en' && collection.hymnCount > 1000));
+assert.ok(!catalogue.collections.some(collection => collection.id === 'hymnary-pd-en'));
+assert.ok(catalogue.collections.some(collection => collection.id === 'sda-hymnal-rw' && collection.hymnCount === 500));
+for (const [id, count] of [['helloao-BSB', 66], ['helloao-fra_lsg', 66], ['helloao-swh_ulb', 66], ['helloao-kin_ruf', 27]]) {
+  assert.ok(catalogue.translations.some(edition => edition.id === id && edition.bookCount === count));
+  const books = await read('/api/mobile/v1', { resource: 'books', translation: id });
+  assert.equal(books.books.length, count);
+  assert.ok(books.books.some(book => book.id === 'JHN' && book.testament === 'NT'));
+  const chapter = await read('/api/mobile/v1', { resource: 'chapter', translation: id, book: 'JHN', chapter: '3' });
+  assert.ok(chapter.verses.some(verse => verse.number === 16 && verse.text.length > 20));
+}
+assert.equal(catalogue.translations.find(e => e.id === 'helloao-kin_ruf').isComplete, false);
+for (const language of ['rw', 'fr', 'sw']) {
+  const daily = await read('/api/mobile/v1', { resource: 'verse', language });
+  assert.ok(daily.verse?.text.length > 10);
+}
 const chapter = await read('/api/mobile/v1', { resource: 'chapter', translation: 'kjv', book: 'John', chapter: '3' });
 assert.equal(chapter.verses.length, 36);
 assert.ok(chapter.verses.find(verse => verse.number === 16).text.includes('For God so loved the world'));
-const hymns = await read('/api/mobile/v1', { resource: 'hymns', collection: 'hymnary-pd-en', q: 'Amazing grace' });
+const hymns = await read('/api/mobile/v1', { resource: 'hymns', collection: 'sda-hymnal-rw', q: '1' });
 assert.ok(hymns.hymns.length > 0);
-const hymn = await read('/api/mobile/v1', { resource: 'hymn', collection: 'hymnary-pd-en', number: String(hymns.hymns[0].number) });
+const hymn = await read('/api/mobile/v1', { resource: 'hymn', collection: 'sda-hymnal-rw', number: String(hymns.hymns[0].number) });
 assert.ok(hymn.hymn.stanzas.length > 0);
+const lastHymn = await read('/api/mobile/v1', { resource: 'hymn', collection: 'sda-hymnal-rw', number: '500' });
+assert.ok(lastHymn.hymn.stanzas.length > 0);
+const library = await read('/api/library/v1', { resource: 'catalog' });
+assert.equal(library.books.length, 13);
+for (const publication of library.books) {
+  const book = await read('/api/library/v1', { resource: 'book', id: publication.id });
+  assert.equal(book.book.pageCount, publication.pageCount);
+  const pageNumber = String(Math.max(1, Math.floor(publication.pageCount / 2)));
+  const page = await read('/api/library/v1', { resource: 'page', id: publication.id, page: pageNumber });
+  if (page.page.image) {
+    const response = await fetch(`${base}/api/library/v1?${new URLSearchParams({ resource: 'image', id: publication.id, page: pageNumber })}`, { signal: AbortSignal.timeout(45000) });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'image/webp');
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
+  } else {
+    assert.ok(page.page.paragraphs.join(' ').length > 50);
+  }
+}
 const plan = await read('/api/mobile/v1', { resource: 'plan', plan: 'psalms-in-30-days' });
 assert.equal(plan.plan.items.length, 30);
 assert.equal(plan.plan.items[0].passages.length, 5);
 assert.ok(plan.plan.items[0].passages.every(passage => passage.bookId === 'Ps'));
 const sunset = await read('/api/sunset', { town: 'kigali' });
 assert.ok(Date.parse(sunset.begins) < Date.parse(sunset.ends));
-console.log('Live Bible, hymn search, hymn reader, complete reading-plan ranges and Rwanda sunset: passed.');
+console.log('Four Bible editions, daily verses, 500-hymn collection, all 13 publications, reading plans and Rwanda sunset: passed.');
 await Promise.all(['rw', 'en', 'fr', 'sw'].map(async language => {
   const week = await read('/api/sabbath-school/current', { language });
   assert.ok(week.days.length === 7);
-  const query = new URLSearchParams({ language, quarter: week.quarter.id, lesson: week.lesson.id, day: week.todayDayId });
+  const query = new URLSearchParams({ language, quarter: week.quarter.id, lesson: week.lesson.id, day: week.selectedDayId ?? week.todayDayId });
   const response = await fetch(`${base}/api/sabbath-school/day?${query}`, { signal: AbortSignal.timeout(45000) });
   const day = await response.json();
   if (response.status === 404 && day.error === 'CONTENT_UNPUBLISHED') {

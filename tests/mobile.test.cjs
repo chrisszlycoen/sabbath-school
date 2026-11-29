@@ -14,6 +14,56 @@ require.extensions[".ts"] = (module, filename) => {
 const { messages, LOCALES, translate, isLocale } = require("../lib/i18n/messages.ts");
 const { getWeek, getDayContent, sanitizeLessonHtml } = require("../lib/adventech.ts");
 const { sabbathDates, getSabbathSunset } = require("../lib/sunset.ts");
+const { helloaoTranslations, helloaoBooks, helloaoChapter, helloaoDailyVerse } = require("../lib/helloao.ts");
+
+test("published Bible editions cover four language choices and identify the partial Rufumbira edition", () => {
+  const editions = helloaoTranslations();
+  assert.deepEqual(editions.map(e => e.languageCode), ['en', 'fr', 'sw', 'rw']);
+  const rw = editions.find(e => e.languageCode === 'rw');
+  assert.equal(rw.bookCount, 27);
+  assert.equal(rw.isComplete, false);
+  assert.match(rw.availabilityNote, /not the complete Rwanda Kinyarwanda Bible/);
+  assert.ok(editions.every(e => e.sourceUrl.startsWith('https://bible.helloao.org/api/')));
+});
+
+test("provider chapters preserve published words and classify NT books independently of edition order", async () => {
+  const original = global.fetch;
+  const book = { id: 'MAT', name: 'Published name', order: 1, numberOfChapters: 28 };
+  global.fetch = async url => Response.json(String(url).endsWith('books.json') ? { books: [book] } : {
+    book, chapter: { number: 3, content: [
+      { type: 'heading', content: ['Heading'] },
+      { type: 'verse', number: 16, content: ['Original', {text: 'published'}, 'wording.'] },
+    ] },
+  });
+  try {
+    assert.equal((await helloaoBooks('helloao-kin_ruf'))[0].testament, 'NT');
+    const result = await helloaoChapter('helloao-kin_ruf', 'MAT', 3);
+    assert.deepEqual(result.verses, [{ number: 16, text: 'Original published wording.' }]);
+    await assert.rejects(helloaoChapter('helloao-kin_ruf', 'JHN', 3), /Unexpected published chapter/);
+    assert.equal(await helloaoChapter('helloao-kin_ruf', '../', 1), null);
+  } finally { global.fetch = original; }
+});
+
+test("Kinyarwanda daily verses always request a book included in the NT edition", async () => {
+  const original = global.fetch;
+  const now = Date.now;
+  const nt = new Set(['MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV']);
+  global.fetch = async url => {
+    const match = String(url).match(/\/kin_ruf\/([A-Z0-9]+)\/(\d+)\.json$/);
+    assert.ok(match);
+    assert.ok(nt.has(match[1]));
+    return Response.json({ book: { id: match[1], name: 'Published name', order: 1, numberOfChapters: 150 },
+      chapter: { number: Number(match[2]), content: Array.from({length: 176}, (_, i) => ({ type: 'verse', number: i+1, content: [`Published verse ${i+1}`] })) } });
+  };
+  try {
+    for (let day = 0; day < 30; day++) {
+      Date.now = () => Date.UTC(2026, 10, 1 + day);
+      const verse = await helloaoDailyVerse('rw');
+      assert.ok(verse.text.startsWith('Published verse '));
+      assert.equal(verse.translationId, 'helloao-kin_ruf');
+    }
+  } finally { global.fetch = original; Date.now = now; }
+});
 
 test("all four interface languages have complete, nonempty entries and matching placeholders", () => {
   assert.deepEqual(LOCALES, ["rw", "en", "fr", "sw"]);
