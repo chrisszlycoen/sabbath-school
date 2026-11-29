@@ -4,10 +4,18 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'readers.dart';
 import 'study.dart';
+import 'publications.dart';
 
 void openSaved(BuildContext context, AppState state, Json item) {
   final kind = field(item, 'kind');
   Widget? page;
+  if (kind == 'publication') {
+    page = PublicationReader(
+      state: state,
+      bookId: field(item, 'bookId'),
+      initialPage: number(item, 'page'),
+    );
+  }
   if (kind == 'chapter' || kind == 'verse') {
     page = BibleReader(
       state: state,
@@ -54,12 +62,8 @@ class LibraryPage extends StatelessWidget {
         state.t('Keep your bookmarks, notes and reading history together.'),
         style: const TextStyle(fontSize: 17, height: 1.6),
       ),
-      const SizedBox(height: 8),
-      Text(
-        state.t('Saved on this device.'),
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
       const SizedBox(height: 22),
+      PublicationsShelf(state: state),
       Card(
         child: ListTile(
           contentPadding: const EdgeInsets.all(16),
@@ -73,6 +77,10 @@ class LibraryPage extends StatelessWidget {
         ),
       ),
       SectionHeading(state.t('Saved')),
+      Text(
+        state.t('Saved on this device.'),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
       if (state.saved.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 18),

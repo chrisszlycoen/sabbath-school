@@ -4,8 +4,10 @@ import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'settings.dart';
+import 'scripture_links.dart';
+import '../data/scripture_reference.dart';
 
-class StudyPage extends StatelessWidget {
+class StudyPage extends StatefulWidget {
   const StudyPage({
     super.key,
     required this.state,
@@ -14,6 +16,14 @@ class StudyPage extends StatelessWidget {
   });
   final AppState state;
   final String quarter, lesson;
+  @override
+  State<StudyPage> createState() => _StudyPageState();
+}
+
+class _StudyPageState extends State<StudyPage> {
+  late String quarter = widget.quarter;
+  late String lesson = widget.lesson;
+  AppState get state => widget.state;
   @override
   Widget build(BuildContext context) => RequestView(
     state: state,
@@ -29,14 +39,24 @@ class StudyPage extends StatelessWidget {
       ),
       state: state,
       week: data,
+      onLesson: (value) => setState(() {
+        quarter = field(Map<String, dynamic>.from(data['quarter']), 'id');
+        lesson = value;
+      }),
     ),
   );
 }
 
 class _LessonBody extends StatefulWidget {
-  const _LessonBody({super.key, required this.state, required this.week});
+  const _LessonBody({
+    super.key,
+    required this.state,
+    required this.week,
+    required this.onLesson,
+  });
   final AppState state;
   final Json week;
+  final ValueChanged<String> onLesson;
   @override
   State<_LessonBody> createState() => _LessonBodyState();
 }
@@ -46,7 +66,9 @@ class _LessonBodyState extends State<_LessonBody> {
   @override
   void initState() {
     super.initState();
-    day = field(widget.week, 'todayDayId');
+    day = field(widget.week, 'selectedDayId').isEmpty
+        ? field(widget.week, 'todayDayId')
+        : field(widget.week, 'selectedDayId');
   }
 
   @override
@@ -86,6 +108,37 @@ class _LessonBodyState extends State<_LessonBody> {
         const SizedBox(height: 14),
         Text(field(lesson, 'dateRange'), style: const TextStyle(height: 1.6)),
         const SizedBox(height: 14),
+        if (records(week['lessons']).isNotEmpty)
+          DropdownButtonFormField<String>(
+            initialValue: field(lesson, 'id'),
+            isExpanded: true,
+            decoration: InputDecoration(labelText: state.t('Choose a lesson')),
+            items: [
+              for (final item in records(week['lessons']))
+                DropdownMenuItem(
+                  value: field(item, 'id'),
+                  child: Text(
+                    '${item['id']} · ${item['title']}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              if (value != null) widget.onLesson(value);
+            },
+          ),
+        if (week['selectedDayId'] != null &&
+            week['selectedDayId'] != week['todayDayId'])
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              state.t(
+                'Today’s reading is not published yet. Another published day is selected.',
+              ),
+              style: const TextStyle(height: 1.6),
+            ),
+          ),
         Wrap(
           spacing: 10,
           children: [
@@ -122,6 +175,9 @@ class _LessonBodyState extends State<_LessonBody> {
           children: [
             for (final value in records(week['days']))
               ChoiceChip(
+                avatar: value['isAvailable'] == false
+                    ? const Icon(Icons.schedule_rounded, size: 18)
+                    : null,
                 label: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(field(value, 'label')),
@@ -160,10 +216,17 @@ class _LessonBodyState extends State<_LessonBody> {
               const SizedBox(height: 18),
               SelectionArea(
                 child: HtmlWidget(
-                  field(data, 'contentHtml'),
+                  prepareScriptureHtml(field(data, 'contentHtml')),
                   textStyle: readingStyle(state),
                   onTapUrl: (url) async {
-                    await openPublishedLink(url);
+                    await openScriptureLink(
+                      context,
+                      state,
+                      url,
+                      scriptureAnchorLabels(
+                        prepareScriptureHtml(field(data, 'contentHtml')),
+                      ),
+                    );
                     return true;
                   },
                 ),
@@ -181,12 +244,6 @@ class _LessonBodyState extends State<_LessonBody> {
                   ),
                 ),
                 onChanged: (_) => state.toggleDay(completedId),
-              ),
-              const SizedBox(height: 14),
-              SourceNote(
-                state: state,
-                data: const {},
-                extra: field(Map<String, dynamic>.from(week['source']), 'note'),
               ),
             ],
           ),

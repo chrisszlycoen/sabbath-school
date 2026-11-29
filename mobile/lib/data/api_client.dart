@@ -10,11 +10,13 @@ class ApiFailure implements Exception {
 }
 
 class ApiClient {
-  ApiClient(this.baseUrl, {http.Client? client})
-    : _client = client ?? http.Client();
+  ApiClient(this.baseUrl, {http.Client? client, DateTime Function()? now})
+    : _client = client ?? http.Client(),
+      _now = now ?? DateTime.now;
   final String baseUrl;
   final http.Client _client;
-  final Map<String, Future<Json>> _catalogues = {};
+  final DateTime Function() _now;
+  final Map<String, ({DateTime expires, Future<Json> data})> _catalogues = {};
 
   static bool validServer(String value) {
     final uri = Uri.tryParse(value);
@@ -71,15 +73,25 @@ class ApiClient {
     ...query,
   });
 
-  Future<Json> catalogue(String locale) =>
-      _catalogues.putIfAbsent(locale, () async {
-        try {
-          return await read('catalog', locale);
-        } catch (_) {
+  Future<Json> catalogue(String locale) {
+    final cached = _catalogues[locale];
+    if (cached != null && cached.expires.isAfter(_now())) return cached.data;
+    late final Future<Json> data;
+    data = read('catalog', locale).then(
+      (value) => value,
+      onError: (Object error) {
+        if (identical(_catalogues[locale]?.data, data)) {
           _catalogues.remove(locale);
-          rethrow;
         }
-      });
+        throw error;
+      },
+    );
+    _catalogues[locale] = (
+      expires: _now().add(const Duration(minutes: 5)),
+      data: data,
+    );
+    return data;
+  }
 
   void close() => _client.close();
 }

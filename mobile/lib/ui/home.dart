@@ -98,7 +98,8 @@ class HomePage extends StatelessWidget {
       SectionHeading(state.t('Verse for today')),
       RequestView(
         state: state,
-        cacheKey: '${state.server}:${state.language}:verse',
+        cacheKey:
+            '${state.server}:${state.language}:verse:${DateTime.now().toUtc().add(const Duration(hours: 2)).toIso8601String().substring(0, 10)}',
         load: () => state.api.read('verse', state.language),
         builder: (data) {
           final verse = data['verse'];

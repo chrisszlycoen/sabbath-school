@@ -57,6 +57,36 @@ void main() {
   );
 
   test(
+    'catalogues share requests, refresh new content, and retry failed requests',
+    () async {
+      var now = DateTime(2026, 11, 29);
+      var calls = 0;
+      var fail = false;
+      final api = ApiClient(
+        'https://example.org/rcasda',
+        now: () => now,
+        client: MockClient((request) async {
+          calls++;
+          return http.Response(
+            fail ? '{}' : '{"version":$calls}',
+            fail ? 503 : 200,
+          );
+        }),
+      );
+      final first = api.catalogue('rw');
+      expect(identical(first, api.catalogue('rw')), isTrue);
+      expect((await first)['version'], 1);
+      now = now.add(const Duration(minutes: 5));
+      expect((await api.catalogue('rw'))['version'], 2);
+      fail = true;
+      await expectLater(api.catalogue('fr'), throwsA(isA<ApiFailure>()));
+      fail = false;
+      expect((await api.catalogue('fr'))['version'], 4);
+      api.close();
+    },
+  );
+
+  test(
     'bookmarks, personal notes and reading progress survive restart',
     () async {
       final state = await load();

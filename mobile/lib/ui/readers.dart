@@ -6,9 +6,16 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'settings.dart';
 
-class BiblePage extends StatelessWidget {
+class BiblePage extends StatefulWidget {
   const BiblePage({super.key, required this.state});
   final AppState state;
+  @override
+  State<BiblePage> createState() => _BiblePageState();
+}
+
+class _BiblePageState extends State<BiblePage> {
+  String? language;
+  AppState get state => widget.state;
   @override
   Widget build(BuildContext context) => RequestView(
     state: state,
@@ -18,7 +25,24 @@ class BiblePage extends StatelessWidget {
       padding: pagePadding,
       children: [
         SectionHeading(state.t('Choose a published edition to read.')),
-        for (final edition in records(data['translations']))
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final item in languageNames.entries)
+              ChoiceChip(
+                label: Text(item.value),
+                selected: (language ?? state.language) == item.key,
+                onSelected: (_) => setState(() => language = item.key),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        for (final edition in records(data['translations']).where(
+          (item) =>
+              item['languageCode'] == (language ?? state.language) &&
+              number(item, 'verseCount') > 0,
+        ))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Card(
@@ -35,17 +59,19 @@ class BiblePage extends StatelessWidget {
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    '${field(edition, 'language')} · ${state.t(field(edition, 'verificationStatus') == 'VERIFIED'
-                        ? 'Verified'
-                        : field(edition, 'verificationStatus') == 'UNAVAILABLE'
-                        ? 'Unavailable'
-                        : 'Pending review')}',
+                    edition['id'] == 'helloao-kin_ruf'
+                        ? state.t('New Testament only · Rufumbira (Uganda)')
+                        : '${field(edition, 'language')} · ${edition['bookCount']} ${state.t('books')}',
                     style: const TextStyle(height: 1.6),
                   ),
                 ),
                 onTap: () {
                   if (number(edition, 'verseCount') > 0 &&
                       edition['verificationStatus'] != 'UNAVAILABLE') {
+                    state.storage.setString(
+                      'bibleEdition:${state.language}',
+                      field(edition, 'id'),
+                    );
                     Navigator.push(
                       context,
                       MaterialPageRoute<void>(
@@ -191,10 +217,13 @@ class BibleReader extends StatelessWidget {
     required this.book,
     required this.chapter,
     this.title = '',
+    this.firstVerse,
+    this.lastVerse,
   });
   final AppState state;
   final String translation, book, title;
   final int chapter;
+  final int? firstVerse, lastVerse;
   Json get item => {
     'id': 'chapter:$translation:$book:$chapter',
     'kind': 'chapter',
@@ -275,7 +304,27 @@ class BibleReader extends StatelessWidget {
                   child: SourceNote(state: state, data: edition),
                 ),
               const SizedBox(height: 18),
-              for (final verse in records(data['verses']))
+              if (firstVerse != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Text(
+                    '${state.t('Selected passage')} · ${data['bookName']} $chapter:$firstVerse${lastVerse != null && lastVerse != firstVerse ? '–$lastVerse' : ''}',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      height: 1.6,
+                    ),
+                  ),
+                ),
+              for (final verse in [
+                if (firstVerse != null)
+                  ...records(data['verses']).where(
+                    (v) =>
+                        number(v, 'number') >= firstVerse! &&
+                        (lastVerse == null ||
+                            number(v, 'number') <= lastVerse!),
+                  ),
+                if (firstVerse == null) ...records(data['verses']),
+              ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 18),
                   child: Column(
@@ -330,6 +379,22 @@ class BibleReader extends StatelessWidget {
                   ),
                 ],
               ),
+              if (firstVerse != null)
+                TextButton(
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => BibleReader(
+                        state: state,
+                        translation: translation,
+                        book: book,
+                        chapter: chapter,
+                        title: title,
+                      ),
+                    ),
+                  ),
+                  child: Text(state.t('Read the full chapter')),
+                ),
               const SizedBox(height: 24),
               SourceNote(state: state, data: edition),
             ],
@@ -430,73 +495,101 @@ class HymnalPage extends StatelessWidget {
     state: state,
     cacheKey: '${state.server}:${state.language}:catalog',
     load: () => state.api.catalogue(state.language),
-    builder: (data) => ListView(
-      padding: pagePadding,
-      children: [
-        SectionHeading(
-          state.t('Choose a collection. Search by title or hymn number.'),
-        ),
-        for (final collection in records(data['collections']))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(18),
-                leading: const Icon(Icons.music_note_rounded),
-                title: Text(
-                  field(collection, 'name'),
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    '${state.t('Hymns: {count}', {'count': number(collection, 'hymnCount')})}\n${state.t(collection['verificationStatus'] == 'VERIFIED' ? 'Verified' : 'Pending review')}',
-                    style: const TextStyle(height: 1.6),
-                  ),
-                ),
-                onTap: () {
-                  if (number(collection, 'hymnCount') > 0 &&
-                      collection['verificationStatus'] != 'UNAVAILABLE') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            HymnList(state: state, collection: collection),
-                      ),
-                    );
-                  } else {
-                    showDialog<void>(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Text(field(collection, 'name')),
-                        content: SingleChildScrollView(
-                          child: SourceNote(state: state, data: collection),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(state.t('Close')),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
+    builder: (data) => readableHymnCollections(data).length == 1
+        ? HymnList(
+            state: state,
+            collection: readableHymnCollections(data).single,
+            embedded: true,
+          )
+        : ListView(
+            padding: pagePadding,
+            children: [
+              SectionHeading(
+                state.t('Choose a collection. Search by title or hymn number.'),
               ),
-            ),
+              for (final collection in records(
+                data['collections'],
+              ).where((item) => item['id'] != 'hymnary-pd-en'))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(18),
+                      leading: const Icon(Icons.music_note_rounded),
+                      title: Text(
+                        field(collection, 'name'),
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          '${state.t('Hymns: {count}', {'count': number(collection, 'hymnCount')})}\n${state.t(collection['verificationStatus'] == 'VERIFIED' ? 'Verified' : 'Pending review')}',
+                          style: const TextStyle(height: 1.6),
+                        ),
+                      ),
+                      onTap: () {
+                        if (number(collection, 'hymnCount') > 0 &&
+                            collection['verificationStatus'] != 'UNAVAILABLE') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => HymnList(
+                                state: state,
+                                collection: collection,
+                              ),
+                            ),
+                          );
+                        } else {
+                          showDialog<void>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: Text(field(collection, 'name')),
+                              content: SingleChildScrollView(
+                                child: SourceNote(
+                                  state: state,
+                                  data: collection,
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(state.t('Close')),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ),
+            ],
           ),
-      ],
-    ),
   );
 }
 
+List<Json> readableHymnCollections(Json data) => records(data['collections'])
+    .where(
+      (item) =>
+          item['id'] != 'hymnary-pd-en' &&
+          number(item, 'hymnCount') > 0 &&
+          item['verificationStatus'] != 'UNAVAILABLE',
+    )
+    .toList();
+
 class HymnList extends StatefulWidget {
-  const HymnList({super.key, required this.state, required this.collection});
+  const HymnList({
+    super.key,
+    required this.state,
+    required this.collection,
+    this.embedded = false,
+  });
   final AppState state;
   final Json collection;
+  final bool embedded;
   @override
   State<HymnList> createState() => _HymnListState();
 }
@@ -517,9 +610,23 @@ class _HymnListState extends State<HymnList> {
   Widget build(BuildContext context) {
     final state = widget.state;
     return Scaffold(
-      appBar: AppBar(title: Text(field(widget.collection, 'name'))),
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: Text(field(widget.collection, 'name'))),
       body: Column(
         children: [
+          if (widget.embedded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text(
+                field(widget.collection, 'name'),
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  fontSize: 25,
+                  height: 1.3,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
             child: TextField(
@@ -716,10 +823,33 @@ class HymnReader extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 26),
                   child: SelectableText(
-                    field(stanza, 'text'),
+                    '${stanza['kind'] == 'chorus' ? '${state.t('Chorus')}\n' : ''}${field(stanza, 'text')}',
                     style: readingStyle(state),
                   ),
                 ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  OutlinedButton(
+                    onPressed: hymnNumber > 1
+                        ? () => _next(context, hymnNumber - 1)
+                        : null,
+                    child: Text(state.t('Previous')),
+                  ),
+                  FilledButton(
+                    onPressed:
+                        hymnNumber <
+                            number(
+                              Map<String, dynamic>.from(hymn['collection']),
+                              'hymnCount',
+                            )
+                        ? () => _next(context, hymnNumber + 1)
+                        : null,
+                    child: Text(state.t('Next')),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
               SourceNote(
                 state: state,
                 data: Map<String, dynamic>.from(hymn['collection']),
@@ -728,6 +858,14 @@ class HymnReader extends StatelessWidget {
           );
         },
       ),
+    ),
+  );
+
+  void _next(BuildContext context, int value) => Navigator.pushReplacement(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          HymnReader(state: state, collection: collection, hymnNumber: value),
     ),
   );
 }

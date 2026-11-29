@@ -62,7 +62,11 @@ class _RequestViewState extends State<RequestView> {
                   (snapshot.error as ApiFailure).code == 'CONTENT_UNPUBLISHED'
               ? 'The publisher has not released this reading yet.'
               : null,
-          onRetry: () => setState(() => future = widget.load()),
+          onRetry:
+              snapshot.error is ApiFailure &&
+                  (snapshot.error as ApiFailure).code == 'CONTENT_UNPUBLISHED'
+              ? null
+              : () => setState(() => future = widget.load()),
         );
       }
       return widget.builder(snapshot.data!);
@@ -88,7 +92,9 @@ class EmptyReading extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.wifi_off_rounded,
+            messageKey == null
+                ? Icons.wifi_off_rounded
+                : Icons.event_note_rounded,
             size: 36,
             color: Theme.of(context).colorScheme.primary,
           ),

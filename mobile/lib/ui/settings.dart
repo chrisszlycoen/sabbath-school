@@ -157,7 +157,7 @@ class SettingsPage extends StatelessWidget {
             child: Text(state.t('Sources & licensing')),
           ),
           const SizedBox(height: 12),
-          const Text('RCA SDA · 1.0.0', style: TextStyle(fontSize: 13)),
+          const Text('RCA SDA · 1.1.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
