@@ -1,3 +1,4 @@
+import type { Source, SyncLog } from "@prisma/client";
 import { CalendarClock, Database, ExternalLink, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -197,7 +198,7 @@ export default async function AdminPage() {
           <div>
             <h2 className="font-serif text-xl text-ink">Sources</h2>
             <ul className="mt-3 divide-y divide-rule overflow-hidden card border-rule bg-paper">
-              {(sources as unknown as { id: string; title: string; organization: string; license: string; verificationStatus: string; sourceUrl: string | null }[]).map((source) => (
+              {(sources as Source[]).map((source) => (
                 <li key={source.id} className="px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="text-sm text-ink">{source.title}</p>
@@ -230,11 +231,11 @@ export default async function AdminPage() {
 
           <div>
             <h2 className="font-serif text-xl text-ink">Recent syncs</h2>
-            {(syncLogs as unknown as { id: string }[]).length === 0 ? (
+            {(syncLogs as SyncLog[]).length === 0 ? (
               <p className="mt-3 text-sm text-muted">No syncs recorded yet.</p>
             ) : (
               <ul className="mt-3 divide-y divide-rule overflow-hidden card border-rule bg-paper">
-                {(syncLogs as unknown as { id: string }[]).map((log) => (
+                {(syncLogs as SyncLog[]).map((log) => (
                   <li key={log.id} className="px-4 py-3">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm text-ink">{log.kind}</p>
