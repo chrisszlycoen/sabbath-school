@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowRight, BookOpen, CircleSlash } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function TranslationPage({ params }: Props) {
+  const { t } = await getI18n();
   const { translation: translationId } = await params;
   const unavailable = { unavailable: true } as const;
   const translationResult = await safeDb(() => getTranslation(translationId), unavailable);
@@ -26,13 +28,9 @@ export default async function TranslationPage({ params }: Props) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="card border-rule bg-parchment p-6">
-          <h1 className="font-serif text-2xl text-ink">Bible content is temporarily unavailable</h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            We can’t connect to the database right now. Please try again shortly.
-          </p>
-          <Link href="/bible" className="mt-5 inline-flex text-sm text-burgundy hover:underline">
-            Browse Bible editions
-          </Link>
+          <h1 className="font-serif text-2xl text-ink">{t("Some content is unavailable. Please try again shortly.")}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t("Some content is unavailable. Please try again shortly.")}</p>
+          <Link href="/bible" className="mt-5 inline-flex text-sm text-burgundy hover:underline">{t("Browse Bible editions")}</Link>
         </div>
       </div>
     );
@@ -51,7 +49,7 @@ export default async function TranslationPage({ params }: Props) {
     return (
       <div>
         <PageHeader
-          eyebrow="Scripture"
+          eyebrow={t("Scripture")}
           title={translation.name}
           description={`${translation.language} · ${translation.abbreviation}`}
           photo={PHOTOS.bible}
@@ -62,23 +60,17 @@ export default async function TranslationPage({ params }: Props) {
             <span className="flex size-10 items-center justify-center rounded-lg bg-surface text-muted">
               <CircleSlash className="size-5" aria-hidden />
             </span>
-            <h2 className="mt-4 font-serif text-2xl text-ink">
-              This edition is not available yet
-            </h2>
+            <h2 className="mt-4 font-serif text-2xl text-ink">{t("This edition is not available yet")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               {translation.availabilityNote}
             </p>
             <dl className="mt-5 grid gap-3 border-t border-rule pt-5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">
-                  Rights holder
-                </dt>
+                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">{t("Rights holder")}</dt>
                 <dd className="mt-1 text-ink-soft">{translation.copyright}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">
-                  Licence
-                </dt>
+                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">{t("Licence")}</dt>
                 <dd className="mt-1 text-ink-soft">{translation.license}</dd>
               </div>
             </dl>
@@ -86,16 +78,12 @@ export default async function TranslationPage({ params }: Props) {
               <Link
                 href="/bible"
                 className="btn btn-primary"
-              >
-                Read an available edition
-                <ArrowRight className="size-4" aria-hidden />
+              >{t("Read an available edition")}<ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/about"
                 className="btn btn-secondary"
-              >
-                Sourcing policy
-              </Link>
+              >{t("Sourcing policy")}</Link>
             </div>
           </div>
         </div>
@@ -116,18 +104,14 @@ export default async function TranslationPage({ params }: Props) {
               href={`/bible/${translation.id}/${books[0].id}/1`}
               className="btn btn-primary"
             >
-              <BookOpen className="size-4" aria-hidden />
-              Start at Genesis
-            </Link>
+              <BookOpen className="size-4" aria-hidden />{t("Start at Genesis")}</Link>
           ) : null
         }
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {booksUnavailable ? (
-          <p className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-            Bible books are temporarily unavailable. Please try again shortly.
-          </p>
+          <p className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{t("Some content is unavailable. Please try again shortly.")}</p>
         ) : null}
         {translation.verificationStatus !== "VERIFIED" || !translation.isComplete ? (
           <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
@@ -141,9 +125,7 @@ export default async function TranslationPage({ params }: Props) {
         />
 
         <p className="mt-10 border-t border-rule pt-5 text-xs text-muted">
-          <Link href="/about" className="link-underline">
-            About this edition
-          </Link>
+          <Link href="/about" className="link-underline">{t("About this edition")}</Link>
         </p>
       </div>
     </div>

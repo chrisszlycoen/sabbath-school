@@ -1,8 +1,12 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { ArrowLeft, LayoutGrid, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+
+import { Modal } from "@/components/modal";
 
 import type { BookSummary } from "@/lib/bible";
 import { bibleHref } from "@/lib/routes";
@@ -18,6 +22,7 @@ export function BookPicker({
   currentBookId?: string;
   currentChapter?: number;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [testament, setTestament] = useState<"OT" | "NT">("OT");
   const [filter, setFilter] = useState("");
@@ -70,21 +75,11 @@ export function BookPicker({
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 rounded-lg border border-rule px-3 py-2 text-sm text-ink-soft transition-colors hover:border-rule-strong hover:text-ink"
       >
-        <LayoutGrid className="size-4" aria-hidden />
-        Books
-        <span className="sr-only">— choose a book and chapter</span>
+        <LayoutGrid className="size-4" aria-hidden />{t("Books")}<span className="sr-only">{t("Choose a book and chapter")}</span>
       </button>
 
       {open ? (
-        <div
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/35 px-3 pt-[6vh] backdrop-blur-[2px] sm:pt-[10vh]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Choose a book and chapter"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
-          }}
-        >
+        <Modal label={t("Choose a book and chapter")} onClose={() => setOpen(false)}>
           <div className="w-full max-w-2xl overflow-hidden card border-rule bg-paper shadow-[0_24px_60px_rgba(0,0,0,0.25)]">
             <div className="flex items-center gap-3 border-b border-rule px-4 py-3">
               {selected ? (
@@ -92,7 +87,7 @@ export function BookPicker({
                   type="button"
                   onClick={() => setSelected(null)}
                   className="rounded-md p-1 text-muted hover:text-ink"
-                  aria-label="Back to books"
+                  aria-label={t("Back to books")}
                 >
                   <ArrowLeft className="size-4" aria-hidden />
                 </button>
@@ -106,8 +101,8 @@ export function BookPicker({
                   ref={filterRef}
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
-                  placeholder="Find a book…"
-                  aria-label="Find a book"
+                  placeholder={t("Find a book…")}
+                  aria-label={t("Find a book")}
                   className="h-9 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
                 />
               )}
@@ -115,7 +110,7 @@ export function BookPicker({
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-md p-1.5 text-muted hover:text-ink"
-                aria-label="Close"
+                aria-label={t("Close")}
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -125,7 +120,7 @@ export function BookPicker({
               <div className="max-h-[62vh] overflow-y-auto p-4">
                 <p className="mb-3 text-sm text-muted">
                   {selected.chapterCount}{" "}
-                  {selected.chapterCount === 1 ? "chapter" : "chapters"}
+                  {selected.chapterCount === 1 ? t("chapter") : t("chapters")}
                 </p>
                 <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
                   {Array.from({ length: selected.chapterCount }, (_, index) => index + 1).map(
@@ -154,7 +149,7 @@ export function BookPicker({
                   onClick={() => setOpen(false)}
                   className="mt-4 inline-flex text-sm text-burgundy hover:underline"
                 >
-                  Open {selected.name} overview
+                  {selected.name}
                 </Link>
               </div>
             ) : (
@@ -173,8 +168,8 @@ export function BookPicker({
                       }`}
                     >
                       {value === "OT"
-                        ? `Old Testament (${oldTestamentCount})`
-                        : `New Testament (${books.length - oldTestamentCount})`}
+                        ? `${t("Old Testament")} (${oldTestamentCount})`
+                        : `${t("New Testament")} (${books.length - oldTestamentCount})`}
                     </button>
                   ))}
                 </div>
@@ -196,14 +191,14 @@ export function BookPicker({
                   ))}
                   {visible.length === 0 ? (
                     <p className="px-3 py-4 text-sm text-muted">
-                      No book matches “{filter}”.
+                      {t("No book matches “{query}”.", { query: filter })}
                     </p>
                   ) : null}
                 </div>
               </div>
             )}
           </div>
-        </div>
+        </Modal>
       ) : null}
     </>
   );

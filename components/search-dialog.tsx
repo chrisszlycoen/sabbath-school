@@ -1,14 +1,17 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { Modal } from "@/components/modal";
 
 import type { SearchResponse } from "@/lib/search-types";
 
 export function SearchDialog() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [data, setData] = useState<SearchResponse | null>(null);
@@ -76,7 +79,7 @@ export function SearchDialog() {
         signal: controller.signal,
       })
         .then(async (response) => {
-          if (!response.ok) throw new Error("Search is unavailable right now.");
+          if (!response.ok) throw new Error(t("Search is unavailable right now."));
           return (await response.json()) as SearchResponse;
         })
         .then((payload) => setData(payload))
@@ -90,7 +93,7 @@ export function SearchDialog() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [activeTranslation, query, open]);
+  }, [activeTranslation, query, open, t]);
 
   return (
     <>
@@ -100,24 +103,15 @@ export function SearchDialog() {
         className="group inline-flex items-center gap-2 rounded-lg border border-rule bg-parchment px-3 py-2 text-sm text-muted transition-colors hover:border-rule-strong hover:text-ink md:w-56"
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden md:inline">Search</span>
-        <span className="sr-only md:hidden">Search</span>
-        <kbd className="ml-auto hidden rounded border border-rule bg-paper px-1.5 py-0.5 text-[0.65rem] text-muted md:inline">
+        <span className="hidden md:inline">{t("Search")}</span>
+        <span className="sr-only md:hidden">{t("Search")}</span>
+        <kbd className="ml-auto hidden rounded border border-rule bg-paper px-1.5 py-0.5 text-xs text-muted md:inline">
           ⌘K
         </kbd>
       </button>
 
       {open
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[80] overflow-y-auto bg-black/40 px-3 py-4 backdrop-blur-[2px] sm:px-6 sm:py-10"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Search the platform"
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) close();
-              }}
-            >
+        ? <Modal label={t("Search the platform")} onClose={close}>
               <div className="mx-auto w-full max-w-2xl overflow-hidden card border-rule bg-paper shadow-[0_24px_60px_rgba(0,0,0,0.25)]">
             <div className="flex items-center gap-3 border-b border-rule px-4">
               <Search className="size-4 shrink-0 text-muted" aria-hidden />
@@ -125,9 +119,9 @@ export function SearchDialog() {
                 ref={inputRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="John 3:16, hymn 300, “Sabbath rest”…"
+                placeholder={t("Search the platform…")}
                 className="h-14 w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-muted"
-                aria-label="Search Scripture, hymns and Sabbath School lessons"
+                aria-label={t("Search Scripture, hymns and Sabbath School lessons")}
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -138,7 +132,7 @@ export function SearchDialog() {
                 type="button"
                 onClick={close}
                 className="rounded-md p-1.5 text-muted hover:text-ink"
-                aria-label="Close search"
+                aria-label={t("Close search")}
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -147,32 +141,21 @@ export function SearchDialog() {
             <div className="max-h-[62vh] overflow-y-auto">
               {query.trim().length < 2 ? (
                 <div className="px-4 py-5 text-sm text-muted">
-                  <p className="text-ink-soft">Try a reference, a hymn number, or a word.</p>
-                  <ul className="mt-2 space-y-1 text-[0.85rem]">
-                    <li>
-                      <span className="text-ink">John 3:16</span> — opens the passage
-                    </li>
-                    <li>
-                      <span className="text-ink">Amazing Grace</span> — finds the hymn
-                    </li>
-                    <li>
-                      <span className="text-ink">Sabbath</span> — searches lessons and Scripture
-                    </li>
-                  </ul>
+                  <p className="text-ink-soft">{t("Try a reference, a hymn number, or a word.")}</p>
+
                 </div>
               ) : error ? (
                 <p className="px-4 py-5 text-sm text-burgundy">{error}</p>
               ) : data && data.total === 0 ? (
                 <p className="px-4 py-5 text-sm text-muted">
-                  Nothing found for “{data.query}”. Check the spelling or try a different
-                  reference.
+                  {t("Nothing found for “{query}”. Check the spelling or try a different reference.", { query: data.query })}
                 </p>
               ) : data ? (
                 <div className="divide-y divide-rule">
                   {data.groups.map((group) => (
                     <section key={group.category} className="px-2 py-2">
-                      <p className="px-2 py-1 text-[0.68rem] font-medium tracking-[0.08em] text-muted uppercase">
-                        {group.label}
+                      <p className="px-2 py-1 text-sm font-medium tracking-[0.08em] text-muted uppercase">
+                        {t(group.label)}
                         <span className="ml-2 text-muted/70">{group.total}</span>
                       </p>
                       <ul>
@@ -214,19 +197,17 @@ export function SearchDialog() {
                       onClick={close}
                       className="inline-flex items-center gap-1.5 text-sm text-burgundy hover:underline"
                     >
-                      All results for “{query.trim()}”
+                      {t("Results for “{query}”", { query: query.trim() })}
                       <ArrowRight className="size-3.5" aria-hidden />
                     </Link>
                   </div>
                 </div>
               ) : (
-                <p className="px-4 py-5 text-sm text-muted">Searching…</p>
+                <p className="px-4 py-5 text-sm text-muted">{t("Searching…")}</p>
               )}
             </div>
               </div>
-            </div>,
-            document.body,
-          )
+          </Modal>
         : null}
     </>
   );

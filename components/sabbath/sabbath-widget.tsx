@@ -3,6 +3,8 @@
 import { ExternalLink, LoaderCircle, RefreshCw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import type { SabbathDayContent, SabbathWeek } from "@/lib/adventech";
 
 type Loadable<T> =
@@ -47,7 +49,8 @@ export function SabbathSchoolWidget({
   lessonId?: string;
   showHeader?: boolean;
 }) {
-  const selectionQuery = buildSelectionQuery(quarterId, lessonId);
+  const { locale, t } = useI18n();
+  const selectionQuery = new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(buildSelectionQuery(quarterId, lessonId))), language: locale }).toString();
   const weekUrl = `/api/sabbath-school/current${selectionQuery ? `?${selectionQuery}` : ""}`;
   const [week, setWeek] = useState<Loadable<SabbathWeek>>({ status: "loading" });
   const [selectedDay, setSelectedDay] = useState("");
@@ -114,9 +117,7 @@ export function SabbathSchoolWidget({
     return (
       <section className="card flex min-h-[18rem] flex-col items-center justify-center gap-3 bg-paper p-8 text-center">
         <LoaderCircle className="size-6 animate-spin text-burgundy" aria-hidden />
-        <p className="text-sm text-muted" role="status">
-          Loading the lesson…
-        </p>
+        <p className="text-sm text-muted" role="status">{t("Loading the lesson…")}</p>
       </section>
     );
   }
@@ -124,16 +125,14 @@ export function SabbathSchoolWidget({
   if (week.status === "error") {
     return (
       <section className="card flex min-h-[18rem] flex-col items-center justify-center gap-3 bg-paper p-8 text-center">
-        <p className="font-serif text-xl text-ink">The lesson is unavailable right now</p>
-        <p className="max-w-md text-sm leading-relaxed text-muted">{week.message}</p>
+        <p className="font-serif text-xl text-ink">{t("The lesson is unavailable right now")}</p>
+        <p className="max-w-md text-sm leading-relaxed text-muted">{t("Some content is unavailable. Please try again shortly.")}</p>
         <button
           type="button"
           onClick={() => setWeekAttempt((attempt) => attempt + 1)}
           className="btn btn-primary btn-sm"
         >
-          <RefreshCw className="size-3.5" aria-hidden />
-          Try again
-        </button>
+          <RefreshCw className="size-3.5" aria-hidden />{t("Try again")}</button>
       </section>
     );
   }
@@ -151,16 +150,15 @@ export function SabbathSchoolWidget({
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[0.68rem] font-medium tracking-[0.1em] text-burgundy uppercase">
-              {quarterId && lessonId
-                ? "Sabbath School · Lesson reader"
-                : "Sabbath School · Current week"}
+            <p className="text-sm font-medium tracking-[0.1em] text-burgundy uppercase">
+              {(quarterId && lessonId) || !lesson.isCurrent
+                ? t("Sabbath School · Lesson reader")
+                : t("Sabbath School · Current week")}
             </p>
             <h2 className="mt-1.5 font-serif text-[1.65rem] leading-tight text-ink">
               {lesson.lesson.title}
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Lesson {lesson.lesson.number} · {lesson.quarter.title} ·{" "}
+            <p className="mt-1 text-sm text-muted">{t("Lesson")} {lesson.lesson.number} · {lesson.quarter.title} ·{" "}
               {lesson.lesson.dateRange}
             </p>
           </div>
@@ -169,9 +167,7 @@ export function SabbathSchoolWidget({
             target="_blank"
             rel="noreferrer"
             className="btn btn-secondary btn-sm shrink-0"
-          >
-            Official guide
-            <ExternalLink className="size-3.5" aria-hidden />
+          >{t("Official guide")}<ExternalLink className="size-3.5" aria-hidden />
           </a>
         </div>
       </header>
@@ -181,10 +177,8 @@ export function SabbathSchoolWidget({
           <div className="lg:hidden">
             <label
               htmlFor={selectId}
-              className="text-[0.68rem] font-medium tracking-[0.1em] text-muted uppercase"
-            >
-              Day
-            </label>
+              className="text-sm font-medium tracking-[0.1em] text-muted uppercase"
+            >{t("Day")}</label>
             <select
               id={selectId}
               value={selectedDay}
@@ -200,10 +194,8 @@ export function SabbathSchoolWidget({
           </div>
 
           <div className="hidden lg:block">
-            <p className="text-[0.68rem] font-medium tracking-[0.1em] text-muted uppercase">
-              This week
-            </p>
-            <div className="mt-2 space-y-1" role="tablist" aria-label="Lesson days">
+            <p className="text-sm font-medium tracking-[0.1em] text-muted uppercase">{t("This week")}</p>
+            <div className="mt-2 space-y-1" role="tablist" aria-label={t("Lesson days")}>
               {lesson.days.map((entry) => {
                 const active = entry.id === selectedDay;
                 return (
@@ -222,12 +214,10 @@ export function SabbathSchoolWidget({
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium">{entry.label}</span>
                       {entry.isToday ? (
-                        <span className="text-[0.58rem] font-medium tracking-wide uppercase">
-                          Today
-                        </span>
+                        <span className="text-xs font-medium tracking-wide uppercase">{t("Today")}</span>
                       ) : null}
                     </span>
-                    <span className="mt-0.5 block text-[0.7rem] text-muted">
+                    <span className="mt-0.5 block text-sm text-muted">
                       {entry.date}
                     </span>
                   </button>
@@ -245,24 +235,22 @@ export function SabbathSchoolWidget({
           {day.status === "loading" ? (
             <div className="flex min-h-[14rem] flex-col items-center justify-center gap-3 text-center">
               <LoaderCircle className="size-5 animate-spin text-burgundy" aria-hidden />
-              <p className="text-sm text-muted">Loading the reading…</p>
+              <p className="text-sm text-muted">{t("Loading the reading…")}</p>
             </div>
           ) : day.status === "error" ? (
             <div className="flex min-h-[14rem] flex-col items-center justify-center gap-3 text-center">
-              <p className="font-serif text-lg text-ink">This reading could not be loaded</p>
-              <p className="max-w-md text-sm leading-relaxed text-muted">{day.message}</p>
+              <p className="font-serif text-lg text-ink">{t("This reading could not be loaded")}</p>
+              <p className="max-w-md text-sm leading-relaxed text-muted">{t("Some content is unavailable. Please try again shortly.")}</p>
               <button
                 type="button"
                 onClick={() => setDayAttempt((attempt) => attempt + 1)}
                 className="btn btn-secondary btn-sm"
               >
-                <RefreshCw className="size-3.5" aria-hidden />
-                Try again
-              </button>
+                <RefreshCw className="size-3.5" aria-hidden />{t("Try again")}</button>
             </div>
           ) : (
             <article className="page-in">
-              <p className="text-[0.68rem] font-medium tracking-[0.1em] text-muted uppercase">
+              <p className="text-sm font-medium tracking-[0.1em] text-muted uppercase">
                 {day.data.label} · {day.data.date}
               </p>
               <h3 className="mt-1 font-serif text-[1.5rem] leading-tight text-ink">
@@ -278,7 +266,7 @@ export function SabbathSchoolWidget({
         </div>
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-surface/40 px-5 py-3 text-[0.68rem] leading-relaxed text-muted md:px-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-surface/40 px-5 py-3 text-sm leading-relaxed text-muted md:px-6">
         <p className="max-w-xl">{lesson.source.note}</p>
         <a
           href={lesson.source.url}

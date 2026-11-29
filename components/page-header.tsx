@@ -29,7 +29,7 @@ export function PageHeader({
           {eyebrow ? (
             <div className="flex items-center gap-2.5">
               <span className="h-px w-6 bg-gold" aria-hidden />
-              <p className="text-[0.7rem] font-medium tracking-[0.1em] text-burgundy uppercase">
+              <p className="text-sm font-medium tracking-[0.1em] text-burgundy uppercase">
                 {eyebrow}
               </p>
             </div>
@@ -54,6 +54,7 @@ export function PageHeader({
                 src={photo.src}
                 alt={photo.alt}
                 fill
+                priority
                 sizes="(min-width: 1024px) 20rem, (min-width: 768px) 16rem, 100vw"
                 className="media-settle object-cover"
                 style={photo.position ? { objectPosition: photo.position } : undefined}
@@ -118,7 +119,7 @@ export function VerificationBadge({
   const Icon = tone.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.7rem] font-medium ${tone.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-medium ${tone.className}`}
     >
       <Icon className="size-3.5" aria-hidden />
       {label ?? tone.label}

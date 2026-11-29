@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowLeft, ArrowRight, CircleSlash, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function HymnCollectionPage({ params, searchParams }: Props) {
+  const { t } = await getI18n();
   const { collection: collectionId } = await params;
   const { q, page } = await searchParams;
   const collection = await getHymnCollection(collectionId);
@@ -33,10 +35,10 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
     return (
       <div>
         <PageHeader
-          eyebrow="Hymnal"
+          eyebrow={t("Hymnal")}
           title={collection.name}
           description={
-            collection.languageCode === "rw" ? "Ikinyarwanda" : "English"
+            collection.languageCode === "rw" ? "Ikinyarwanda" : t("English")
           }
           photo={PHOTOS.hymnal}
           actions={<VerificationBadge status={collection.verificationStatus} />}
@@ -46,23 +48,17 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
             <span className="flex size-10 items-center justify-center rounded-lg bg-surface text-muted">
               <CircleSlash className="size-5" aria-hidden />
             </span>
-            <h2 className="mt-4 font-serif text-2xl text-ink">
-              No authorised text is available
-            </h2>
+            <h2 className="mt-4 font-serif text-2xl text-ink">{t("No authorised text is available")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               {collection.availabilityNote}
             </p>
             <dl className="mt-5 grid gap-3 border-t border-rule pt-5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">
-                  Publisher
-                </dt>
+                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">{t("Publisher")}</dt>
                 <dd className="mt-1 text-ink-soft">{collection.publisher}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">
-                  Licence
-                </dt>
+                <dt className="text-xs font-medium tracking-[0.06em] text-muted uppercase">{t("Licence")}</dt>
                 <dd className="mt-1 text-ink-soft">{collection.license}</dd>
               </div>
             </dl>
@@ -70,16 +66,12 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
               <Link
                 href="/hymnal/hymnary-pd-en"
                 className="btn btn-primary"
-              >
-                Open the public-domain library
-                <ArrowRight className="size-4" aria-hidden />
+              >{t("Open the public-domain library")}<ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/about"
                 className="btn btn-secondary"
-              >
-                Sourcing policy
-              </Link>
+              >{t("Sourcing policy")}</Link>
             </div>
           </div>
         </div>
@@ -95,7 +87,7 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
   return (
     <div>
       <PageHeader
-        eyebrow={`Hymnal · ${collection.languageCode === "rw" ? "Ikinyarwanda" : "English"}`}
+        eyebrow={`Hymnal · ${collection.languageCode === "rw" ? "Ikinyarwanda" : t("English")}`}
         title={collection.name}
         description={`${collection.hymnCount.toLocaleString()} ${collection.hymnCount === 1 ? "hymn" : "hymns"}.`}
         photo={PHOTOS.hymnal}
@@ -113,29 +105,23 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
             href="/hymnal"
             className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
           >
-            <ArrowLeft className="size-3.5" aria-hidden />
-            All collections
-          </Link>
+            <ArrowLeft className="size-3.5" aria-hidden />{t("All collections")}</Link>
           <form action={`/hymnal/${collection.id}`} className="flex flex-1 gap-2 sm:max-w-md">
             <div className="flex flex-1 items-center gap-2 rounded-lg border border-rule bg-paper px-3">
               <Search className="size-4 shrink-0 text-muted" aria-hidden />
-              <label htmlFor="collection-search" className="sr-only">
-                Search this collection
-              </label>
+              <label htmlFor="collection-search" className="sr-only">{t("Search this collection")}</label>
               <input
                 id="collection-search"
                 name="q"
                 defaultValue={results.query}
-                placeholder="Title, first line, author or number…"
+                placeholder={t("Title, first line, author or number…")}
                 className="h-10 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
               />
             </div>
             <button
               type="submit"
               className="btn btn-secondary btn-sm"
-            >
-              Search
-            </button>
+            >{t("Search")}</button>
           </form>
         </div>
 
@@ -145,17 +131,14 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
             {results.total === 1 ? "hymn" : "hymns"}
             {results.query ? ` matching “${results.query}”` : ""}
           </p>
-          <p className="text-xs text-muted">
-            Page {results.page} of {results.pages}
+          <p className="text-xs text-muted">{t("Page")}{results.page} of {results.pages}
           </p>
         </div>
 
         {results.hymns.length === 0 ? (
           <div className="mt-8 card border-dashed border-rule-strong bg-parchment px-5 py-10 text-center">
-            <h2 className="font-serif text-xl text-ink">No hymn found</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
-              Try a shorter title, first line, author or number.
-            </p>
+            <h2 className="font-serif text-xl text-ink">{t("No hymn found")}</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">{t("Try a shorter title, first line, author or number.")}</p>
           </div>
         ) : (
           <ul className="mt-2 divide-y divide-rule">
@@ -196,9 +179,7 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
                 href={pageHref(collection.id, results.query, results.page - 1)}
                 className="btn btn-secondary btn-sm"
               >
-                <ArrowLeft className="size-3.5" aria-hidden />
-                Previous
-              </Link>
+                <ArrowLeft className="size-3.5" aria-hidden />{t("Previous")}</Link>
             ) : (
               <span />
             )}
@@ -209,9 +190,7 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
               <Link
                 href={pageHref(collection.id, results.query, results.page + 1)}
                 className="btn btn-secondary btn-sm"
-              >
-                Next
-                <ArrowRight className="size-3.5" aria-hidden />
+              >{t("Next")}<ArrowRight className="size-3.5" aria-hidden />
               </Link>
             ) : (
               <span />

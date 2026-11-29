@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function HymnPage({ params }: Props) {
+  const { t } = await getI18n();
   const { collection: collectionId, number: rawNumber } = await params;
   const number = Number(rawNumber);
   if (!Number.isInteger(number)) notFound();
@@ -59,7 +61,7 @@ export default async function HymnPage({ params }: Props) {
         {hymn.collection.verificationStatus !== "VERIFIED" ||
         hymn.verificationStatus !== "VERIFIED" ? (
           <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
-            <p className="font-medium">Verification pending</p>
+            <p className="font-medium">{t("Verification pending")}</p>
             <p className="mt-1">{hymn.collection.availabilityNote}</p>
           </div>
         ) : null}
@@ -72,7 +74,7 @@ export default async function HymnPage({ params }: Props) {
             {hymn.collection.name}
           </Link>
           <p className="text-xs text-muted">
-            {hymn.languageCode === "rw" ? "Ikinyarwanda" : "English"}
+            {hymn.languageCode === "rw" ? "Ikinyarwanda" : t("English")}
             {hymn.author ? ` · ${hymn.author}` : ""}
           </p>
         </div>

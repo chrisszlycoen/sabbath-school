@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function QuarterPage({ params }: Props) {
+  const { t } = await getI18n();
   const { quarter: quarterId } = await params;
   const quarter = await getQuarterWithLessons(quarterId);
   if (!quarter) notFound();
@@ -34,8 +36,7 @@ export default async function QuarterPage({ params }: Props) {
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary"
-          >
-            Official guide <ExternalLink className="size-4" aria-hidden />
+          >{t("Official guide")}<ExternalLink className="size-4" aria-hidden />
           </a>
         }
       />
@@ -45,9 +46,7 @@ export default async function QuarterPage({ params }: Props) {
           href="/sabbath-school"
           className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
         >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          Current quarter
-        </Link>
+          <ArrowLeft className="size-3.5" aria-hidden />{t("Current quarter")}</Link>
 
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-ink-soft">
           {quarter.description}

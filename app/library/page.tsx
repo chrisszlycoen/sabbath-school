@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/page-header";
 import { LibraryView } from "@/components/library/library-view";
 import { getSessionUser } from "@/lib/auth";
@@ -12,14 +13,15 @@ export const metadata = {
 };
 
 export default async function LibraryPage() {
+  const { t } = await getI18n();
   const user = await getSessionUser();
 
   return (
     <div>
       <PageHeader
         eyebrow="Personal"
-        title="Your library"
-        description="Everything you have saved, noted and read. Works without an account; sign in to sync across devices."
+        title={t("Your library")}
+        description={t("Keep your bookmarks, notes and reading history together.")}
         photo={PHOTOS.library}
       />
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">

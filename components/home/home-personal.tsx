@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { ArrowRight, BookOpen, Music4 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import { useLibrary } from "@/lib/library";
 import { PHOTOS } from "@/lib/photos";
 
 export function ContinueReadingCard() {
+  const { t } = useI18n();
   const { ready, snapshot } = useLibrary();
   const latest = snapshot.history[0];
 
@@ -15,7 +18,7 @@ export function ContinueReadingCard() {
     return (
       <div className="card flex h-full flex-col overflow-hidden border-rule bg-paper">
         <CardPhoto />
-        <p className="p-5 text-sm text-muted">Loading your reading history…</p>
+        <p className="p-5 text-sm text-muted">{t("Loading your reading history…")}</p>
       </div>
     );
   }
@@ -28,21 +31,15 @@ export function ContinueReadingCard() {
           <div>
             <div className="flex items-center gap-2 text-burgundy">
               <BookOpen className="size-4" aria-hidden />
-              <span className="text-[0.68rem] font-medium tracking-[0.1em] uppercase">
-                Continue reading
-              </span>
+              <span className="text-sm font-medium tracking-[0.1em] uppercase">{t("Continue reading")}</span>
             </div>
-            <h3 className="mt-2 font-serif text-xl text-ink">Start reading</h3>
-            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-              Pick up where you left off.
-            </p>
+            <h3 className="mt-2 font-serif text-xl text-ink">{t("Start reading")}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t("Pick up where you left off.")}</p>
           </div>
           <Link
             href="/bible"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-burgundy hover:underline"
-          >
-            Open the Bible
-            <ArrowRight
+          >{t("Open the Bible")}<ArrowRight
               className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
               aria-hidden
             />
@@ -57,10 +54,8 @@ export function ContinueReadingCard() {
       <CardPhoto />
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <p className="flex items-center gap-2 text-[0.68rem] font-medium tracking-[0.08em] text-burgundy uppercase">
-            <BookOpen className="size-3.5" aria-hidden />
-            Continue reading
-          </p>
+          <p className="flex items-center gap-2 text-sm font-medium tracking-[0.08em] text-burgundy uppercase">
+            <BookOpen className="size-3.5" aria-hidden />{t("Continue reading")}</p>
           <h3 className="mt-1.5 font-serif text-xl leading-snug text-ink">
             {latest.title}
           </h3>
@@ -71,9 +66,7 @@ export function ContinueReadingCard() {
         <Link
           href={latest.href}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-burgundy hover:underline"
-        >
-          Resume
-          <ArrowRight
+        >{t("Resume")}<ArrowRight
             className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
             aria-hidden
           />
@@ -101,16 +94,14 @@ function CardPhoto() {
 }
 
 export function RecentHymns() {
+  const { t } = useI18n();
   const { ready, snapshot } = useLibrary();
   const hymns = snapshot.history.filter((entry) => entry.kind === "hymn").slice(0, 4);
 
   if (!ready || hymns.length === 0) {
     return (
-      <p className="text-sm leading-relaxed text-muted">
-        Recently opened hymns will appear here.{" "}
-        <Link href="/hymnal" className="text-burgundy hover:underline">
-          Browse
-        </Link>
+      <p className="text-sm leading-relaxed text-muted">{t("Recently opened hymns will appear here.")}{" "}
+        <Link href="/hymnal" className="text-burgundy hover:underline">{t("Browse")}</Link>
       </p>
     );
   }

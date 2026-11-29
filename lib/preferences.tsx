@@ -14,7 +14,7 @@ import type { ReaderFont, Theme } from "./types";
 const STORAGE_KEY = "rca-sda:preferences";
 
 export const MIN_READER_SIZE = 16;
-export const MAX_READER_SIZE = 26;
+export const MAX_READER_SIZE = 32;
 export const READER_STEP = 1;
 
 type Prefs = {
@@ -60,7 +60,7 @@ export function readStoredPreferences(): Prefs {
     return {
       theme: isTheme(parsed.theme) ? parsed.theme : DEFAULTS.theme,
       readerSize:
-        typeof parsed.readerSize === "number"
+        typeof parsed.readerSize === "number" && Number.isFinite(parsed.readerSize)
           ? Math.min(MAX_READER_SIZE, Math.max(MIN_READER_SIZE, parsed.readerSize))
           : DEFAULTS.readerSize,
       readerFont: isReaderFont(parsed.readerFont)

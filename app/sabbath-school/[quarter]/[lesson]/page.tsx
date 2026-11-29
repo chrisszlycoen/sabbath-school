@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function LessonPage({ params }: Props) {
+  const { t } = await getI18n();
   const { quarter: quarterId, lesson: rawLesson } = await params;
   const lessonNumber = Number(rawLesson);
   if (!Number.isInteger(lessonNumber) || lessonNumber < 1) notFound();
@@ -40,8 +42,7 @@ export default async function LessonPage({ params }: Props) {
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary"
-          >
-            Official lesson <ExternalLink className="size-4" aria-hidden />
+          >{t("Official lesson")}<ExternalLink className="size-4" aria-hidden />
           </a>
         }
       />
@@ -81,8 +82,7 @@ export default async function LessonPage({ params }: Props) {
                 className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-rule px-3 py-2 text-sm text-ink-soft hover:border-rule-strong hover:text-ink"
               >
                 <ArrowLeft className="size-4 shrink-0" aria-hidden />
-                <span className="min-w-0 truncate">
-                  Lesson {neighbours.previous.number}: {neighbours.previous.title}
+                <span className="min-w-0 truncate">{t("Lesson")} {neighbours.previous.number}: {neighbours.previous.title}
                 </span>
               </Link>
             ) : (
@@ -93,8 +93,7 @@ export default async function LessonPage({ params }: Props) {
                 href={`/sabbath-school/${quarterId}/${String(neighbours.next.number).padStart(2, "0")}`}
                 className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-rule px-3 py-2 text-sm text-ink-soft hover:border-rule-strong hover:text-ink"
               >
-                <span className="min-w-0 truncate">
-                  Lesson {neighbours.next.number}: {neighbours.next.title}
+                <span className="min-w-0 truncate">{t("Lesson")} {neighbours.next.number}: {neighbours.next.title}
                 </span>
                 <ArrowRight className="size-4 shrink-0" aria-hidden />
               </Link>
@@ -104,20 +103,18 @@ export default async function LessonPage({ params }: Props) {
 
         <aside className="space-y-4">
           <div className="card border-rule bg-paper p-5">
-            <p className="text-[0.68rem] font-medium tracking-[0.1em] text-muted uppercase">
-              Quarter
-            </p>
+            <p className="text-sm font-medium tracking-[0.1em] text-muted uppercase">{t("Quarter")}</p>
             <p className="mt-1 font-serif text-lg text-ink">{lesson.quarter.title}</p>
             <p className="text-sm text-muted">{lesson.quarter.humanDate}</p>
             <dl className="mt-4 space-y-3 border-t border-rule pt-4 text-sm">
               <div>
-                <dt className="text-xs text-muted">Lesson dates</dt>
+                <dt className="text-xs text-muted">{t("Lesson dates")}</dt>
                 <dd className="mt-0.5 text-ink-soft">
                   {formatRange(lesson.startDate, lesson.endDate)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Memory verse</dt>
+                <dt className="text-xs text-muted">{t("Memory verse")}</dt>
                 <dd className="mt-0.5 text-ink-soft">
                   {lesson.memoryVerseRef ??
                     "See the official lesson for the memory text."}

@@ -1,3 +1,5 @@
+import { isLocale } from "@/lib/i18n/messages";
+
 import { NextResponse } from "next/server";
 
 import { getDayContent, SabbathApiError } from "@/lib/adventech";
@@ -16,6 +18,8 @@ export function OPTIONS() {
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  const language = params.get("language") ?? "en";
+  if (!isLocale(language)) return NextResponse.json({ error: "Unsupported language" }, { status: 400, headers: CORS });
   const day = params.get("day") ?? "";
   const quarterId = params.get("quarter") ?? undefined;
   const lessonId = params.get("lesson") ?? undefined;
@@ -42,7 +46,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const content = await getDayContent(day, { quarterId, lessonId });
+    const content = await getDayContent(day, { quarterId, lessonId, language });
     return NextResponse.json(content, {
       headers: {
         ...CORS,

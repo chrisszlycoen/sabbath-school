@@ -1,0 +1,112 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS loader compiles the source under test. */
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+
+// Use the project's TypeScript compiler so these contract tests need no extra runner.
+require.extensions[".ts"] = (module, filename) => {
+  const { outputText } = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  module._compile(outputText, filename);
+};
+const { messages, LOCALES, translate, isLocale } = require("../lib/i18n/messages.ts");
+const { getWeek, getDayContent, sanitizeLessonHtml } = require("../lib/adventech.ts");
+const { sabbathDates, getSabbathSunset } = require("../lib/sunset.ts");
+
+test("all four interface languages have complete, nonempty entries and matching placeholders", () => {
+  assert.deepEqual(LOCALES, ["rw", "en", "fr", "sw"]);
+  const tokens = (value) => [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  for (const [key, row] of Object.entries(messages)) {
+    assert.equal(row.length, 3, key);
+    for (const text of row) {
+      assert.ok(text.trim(), key);
+      assert.deepEqual(tokens(text), tokens(key), key);
+    }
+  }
+  assert.equal(isLocale("kin"), false);
+  assert.equal(isLocale("../../en"), false);
+  assert.equal(translate("rw", "Chapter {number}", { number: 3 }), "Igice cya 3");
+  assert.equal(translate("fr", "Published source text outside UI catalogue"), "Published source text outside UI catalogue");
+});
+
+test("Sabbath calendar uses Rwanda dates at the UTC day boundary and handles Saturdays", () => {
+  assert.deepEqual(sabbathDates(new Date("2026-11-26T23:30:00Z")), { friday: "2026-11-27", saturday: "2026-11-28" });
+  assert.deepEqual(sabbathDates(new Date("2026-11-28T10:00:00Z")), { friday: "2026-11-27", saturday: "2026-11-28" });
+  assert.deepEqual(sabbathDates(new Date("2026-11-29T10:00:00Z")), { friday: "2026-12-04", saturday: "2026-12-05" });
+});
+
+test("official lesson requests use the correct language code and preserve publisher text", async () => {
+  const original = global.fetch;
+  try {
+    for (const [language, apiCode] of [["rw", "kin"], ["en", "en"], ["fr", "fr"], ["sw", "sw"]]) {
+      const requests = [];
+      global.fetch = async (url) => {
+        requests.push(String(url));
+        assert.ok(String(url).includes(`/api/v2/${apiCode}/`));
+        const quarter = { id: "2026-04", title: "Publisher quarter", human_date: "2026", start_date: "26/09/2026", end_date: "25/12/2026" };
+        const lesson = { id: "10", title: "Publisher lesson", start_date: "28/11/2026", end_date: "04/12/2026" };
+        const result = String(url).includes("/read/") ? { id: "01", content: "<p>Publisher wording: unchanged.</p>" }
+          : String(url).includes("/lessons/") ? { lesson, days: [{ id: "01", date: "28/11/2026", title: "Publisher day" }] }
+          : { quarterly: quarter, lessons: [lesson] };
+        return Response.json(result);
+      };
+      const selection = { quarterId: "2026-04", lessonId: "10", language };
+      const week = await getWeek(selection);
+      const day = await getDayContent("01", selection);
+      assert.equal(week.lesson.title, "Publisher lesson");
+      assert.equal(day.contentHtml, "<p>Publisher wording: unchanged.</p>");
+      assert.equal(week.days[0].label, translate(language, "Sabbath"));
+      assert.ok(requests.every((url) => url.includes(`/${apiCode}/`)));
+    }
+  } finally { global.fetch = original; }
+});
+
+test("an unavailable published translation raises an error without English fallback", async () => {
+  const original = global.fetch;
+  const requested = [];
+  global.fetch = async (url) => { requested.push(String(url)); return new Response("Unavailable", { status: 404 }); };
+  try {
+    await assert.rejects(getWeek({ quarterId: "2026-04", lessonId: "10", language: "rw" }));
+    assert.equal(requested.length, 1);
+    assert.ok(requested[0].includes("/kin/"));
+  } finally { global.fetch = original; }
+});
+
+test("remote lesson markup cannot add scripts, event handlers or javascript links", () => {
+  const html = sanitizeLessonHtml('<script>alert(1)</script><p onclick="alert(1)">Text <strong>kept</strong><a href="javascript:alert(1)">link</a></p>');
+  assert.equal(html, "<p>Text <strong>kept</strong><a>link</a></p>");
+});
+
+test("sunset requests include Rwanda timezone and advance after Saturday sunset", async () => {
+  const original = global.fetch;
+  const requested = [];
+  global.fetch = async (url) => {
+    const parsed = new URL(url); requested.push(parsed);
+    const date = parsed.searchParams.get("date");
+    assert.equal(parsed.searchParams.get("tz"), "Africa/Kigali");
+    return Response.json({ sunset: `${date}T17:55:00+02:00` });
+  };
+  try {
+    const result = await getSabbathSunset("kigali", new Date("2026-11-28T17:00:00Z"));
+    assert.equal(result.friday, "2026-12-04");
+    assert.equal(result.saturday, "2026-12-05");
+    assert.equal(requested.length, 4);
+  } finally { global.fetch = original; }
+});
+
+test("offline worker only precaches the public offline screen and icons", () => {
+  const source = fs.readFileSync("public/sw.js", "utf8");
+  const assets = source.match(/const ASSETS = (\[[^;]+\]);/)[1];
+  const paths = JSON.parse(assets);
+  assert.ok(paths.every((path) => path === "/offline.html" || path.startsWith("/icons/")));
+  assert.ok(!source.includes("cache.put(request"));
+});
+
+
+test("Kinyarwanda dates remain translated even on browsers without rw locale data", () => {
+  const { formatCalendarDate } = require("../lib/i18n/dates.ts");
+  assert.equal(formatCalendarDate("2026-12-04T17:56:00+02:00", "rw"), "4 Ukuboza");
+  assert.equal(formatCalendarDate("2026-11-30T23:00:00Z", "rw", true), "1 Ukuboza 2026");
+});

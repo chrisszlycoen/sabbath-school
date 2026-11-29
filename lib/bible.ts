@@ -378,14 +378,14 @@ export type DailyVerse = {
   text: string;
 };
 
-export async function getDailyVerse(): Promise<DailyVerse | null> {
+export async function getDailyVerse(languageCode = "en"): Promise<DailyVerse | null> {
   const translation = await db.translation.findFirst({
-    where: { verificationStatus: "VERIFIED", isComplete: true },
+    where: { languageCode, verificationStatus: "VERIFIED", isComplete: true },
     orderBy: { sortOrder: "asc" },
   });
   if (!translation) return null;
 
-  const dayIndex = Math.floor(Date.now() / 86_400_000);
+  const dayIndex = Math.floor((Date.now() + 7_200_000) / 86_400_000);
   const target = DAILY_REFERENCES[dayIndex % DAILY_REFERENCES.length];
 
   const verse = await getVerse(
@@ -396,7 +396,7 @@ export async function getDailyVerse(): Promise<DailyVerse | null> {
   );
   if (!verse) return null;
 
-  const book = await getBook(target.bookId);
+  const book = await getBook(target.bookId, languageCode);
   return {
     translationId: translation.id,
     translationName: translation.name,
