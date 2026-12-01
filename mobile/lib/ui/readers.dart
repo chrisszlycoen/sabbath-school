@@ -842,6 +842,12 @@ class HymnReader extends StatelessWidget {
         load: _load,
         builder: (data) {
           final hymn = Map<String, dynamic>.from(data['hymn']);
+          final recording = state.hymnRecording(collection, hymnNumber);
+          final audioPath = field(hymn, 'audioUrl').isNotEmpty
+              ? field(hymn, 'audioUrl')
+              : recording == null
+              ? ''
+              : '/api/hymn-audio/v1?number=$recording';
           return ListView(
             padding: pagePadding,
             children: [
@@ -853,12 +859,12 @@ class HymnReader extends StatelessWidget {
                   height: 1.3,
                 ),
               ),
-              if (field(hymn, 'audioUrl').isNotEmpty)
+              if (audioPath.isNotEmpty)
                 HymnAudio(
                   key: ValueKey('$collection:$hymnNumber:${state.server}'),
                   state: state,
                   url:
-                      '${state.server.replaceAll(RegExp(r"/$"), "")}${field(hymn, 'audioUrl')}',
+                      '${state.server.replaceAll(RegExp(r"/$"), "")}$audioPath',
                 ),
               if (field(hymn, 'author').isNotEmpty)
                 Padding(
