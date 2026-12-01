@@ -6,6 +6,7 @@ The mobile reading API is hosted on the existing Diamond Hardware VPS as a separ
 - Health: `/api/health` (process liveness)
 - Reader: `/api/mobile/v1?resource=catalog&language=rw`
 - Supplied books: `/api/library/v1?resource=catalog`, with `book`, `page`, `image` and text `search` resources
+- English hymn recordings: `/api/hymn-audio/v1?number=341`, with GET, HEAD and byte ranges for seeking
 - Published lessons: `/api/sabbath-school/current` and `/api/sabbath-school/day`
 - Rwanda sunset: `/api/sunset?town=kigali`
 
@@ -29,21 +30,19 @@ The importer service is available only through the `tools` profile and is not a 
 
 ## Content and verification
 
-The initial installation imported two sourced English Bible editions and three reading plans. The updated catalogue adds HelloAO English BSB, French Louis Segond, Kiswahili ULB, and the Rufumbira New Testament. The latter contains only 27 New Testament books and is explicitly identified as a Uganda edition, not a complete Rwanda Kinyarwanda Bible. Published wording is preserved and source/licence details accompany the editions. Kinyarwanda daily verses use New Testament references that this edition actually contains.
+The VPS stores the complete supplied Kinyarwanda XML Bible (66 books, 1,189 chapters, 31,167 original numbered verses), the earlier Kinyarwanda PDF import, the supplied English, French and Kiswahili JSON editions, and the existing KJV and WEB editions. Daily verses prefer a complete stored edition in the requested language. Complete hosted editions replace external feed choices for that language. Rufumbira is removed from the catalogue and daily-verse fallback at the owner's request. The standalone Kinyarwanda JSON contains only a New Testament and is not imported.
 
-The supplied Kinyarwanda hymnal was imported as 500 numbered hymns and 2,142 stanzas, pending editorial review. The previous public-domain Hymnary collection is hidden from the catalogue; its database rows remain intact. The 13 supplied books are prepared using `scripts/prepare-publications.py`. Generated files live outside Git at `/opt/rcasda/library`, mounted read-only into the app. Search and adjustable text are available for text PDFs; three scanned books retain their printed page images and offer zoom. Original PDFs, generated pages and signing material must not be published in Git.
+Prepare the XML with `python3 scripts/prepare-kinyarwanda-xml.py --output bible/kinyarwanda-xml.json`; validate all four sources with `npm run ingest:supplied-bibles -- --check`. Import using the content service with the private source folder mounted read-only and `SUPPLIED_BIBLES_DIR` set to its container path. Exact file hashes are recorded with import metadata. XML verse numbers and published text are preserved; layout whitespace is normalized. Supplied edition metadata and editorial verification remain pending.
+
+The supplied Kinyarwanda hymnal contains 500 numbered hymns and 2,142 stanzas. The English hymnal contains 695 hymns followed by 225 responsive readings, imported with `npm run ingest:english-hymns` and `ENGLISH_HYMNS_FILE`. Original stanza order, text and chorus markers are preserved. All 695 instrumental recordings are stored at `/opt/rcasda/hymn-audio`, verified against the cevr/sda-hymns repository blob hashes, and mounted read-only. Their total size is 2,421,432,915 bytes. The server exposes an audio URL only when the verified manifest entry and file size match; readings 696–920 have no recording. Supplied content remains pending editorial review. The previous public-domain Hymnary collection is hidden from the catalogue; its database rows remain intact.
+
+The 13 supplied books are prepared using `scripts/prepare-publications.py`. Generated files live outside Git at `/opt/rcasda/library`, mounted read-only into the app. Search and adjustable text are available for text PDFs; three scanned books retain their printed page images and offer zoom. Original PDFs, generated pages, private imports and signing material must not be published in Git or copied into app images. The Docker build context includes only application source.
 
 Official lessons are fetched from Adventech in the selected language. A Kinyarwanda publication-in-progress notice returns HTTP 404 with `CONTENT_UNPUBLISHED`; it is never substituted with English or generated text. The lesson selector exposes other lessons and selects a published day when the current day is unavailable.
 
-Deployment status on 29 November 2026: the owner confirmed the VPS is unavailable because its subscription has not been paid. The latest application image is not active. The 500-hymn import and ten text-book uploads completed before the outage; three scanned-book uploads, backend rollout, ingress publication of the book endpoint, and public end-to-end checks remain pending. Do not treat local APK success as proof of live content availability.
+Deployment status on 1 December 2026: the VPS is reachable and `rcasda-app:1.2.0` is healthy. All four newly supplied complete Bible editions, both hymn collections, all 695 recordings and all 13 books are present. Public HTTPS checks passed for daily verses in Kinyarwanda, French and Kiswahili; complete Bible catalogues and passages; hymn lyrics and audio byte ranges; each book’s first, middle and last pages; current published lessons in all four languages; reading plans, sunset and private-route isolation. The on-server verifier checked every one of the 5,296 pages and 1,276 required images. Previous app images, the private environment and database backups are preserved.
 
-After the owner renews the VPS:
-
-1. Reconnect using the existing configured private key and agent. Preserve `/opt/rcasda/.env`, the database volume, and the previous `rcasda-app:1.0.0` image.
-2. Upload the latest source archive and resume both book archives. Compare SHA-256 hashes before extracting. Extract book parts into `/opt/rcasda/library`; extract the final metadata patch last, because the partial catalogue intentionally exposed only completed books. Ensure the app's non-root user can read these files.
-3. Build the versioned `rcasda-app:1.1.0` and `rcasda-content:1.1.0` images from the latest source. Run `npm run typecheck`, `npm run lint` and `npm run test:mobile` in the content container. The full application build also checks TypeScript.
-4. Recreate only the app service, check its internal health, then run `ops/vps/publish-api.py` to publish the book endpoint through the existing ingress.
-5. Run `node tests/live-mobile.mjs` through public HTTPS. It now checks four editions, daily verses, the 500-hymn catalogue, all 13 books including scanned pages, and route isolation. Restart the native app and verify a real lesson link through to the selected passage.
+For later updates, preserve the environment and database volume, back up and test restoration, verify private content hashes, build versioned images, run typecheck/lint/mobile API checks in the content container, recreate only the app service, validate ingress and run public live checks.
 
 The book source PDFs remain on the owner's computer. If temporary archives no longer exist, regenerate them from those PDFs using the preparation script; never upload an incomplete catalogue as the final library.
 
