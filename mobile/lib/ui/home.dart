@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
+import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'library.dart';
@@ -314,7 +315,7 @@ class _DailyVerse extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    field(value, 'translationName'),
+                    cleanBibleName(field(value, 'translationName')),
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       height: 1.5,

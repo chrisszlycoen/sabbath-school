@@ -16,8 +16,14 @@ void main() {
     state.api = ApiClient(
       'https://example.org/rcasda',
       client: MockClient(
-        (_) async =>
-            http.Response(jsonEncode({'translations': editions()}), 200),
+        (request) async => http.Response(
+          jsonEncode(
+            request.url.queryParameters['resource'] == 'books'
+                ? {'books': []}
+                : {'translations': editions()},
+          ),
+          200,
+        ),
       ),
     );
     return state;
@@ -56,7 +62,7 @@ void main() {
     });
   }
 
-  testWidgets('unavailable supplied Bible stays visible with its explanation', (
+  testWidgets('unavailable editions do not appear as selectable Bible choices', (
     tester,
   ) async {
     final state = (await tester.runAsync(
@@ -75,12 +81,14 @@ void main() {
       ),
     ))!;
     await open(tester, state);
-    expect(find.text('Bibiliya Yera'), findsOneWidget);
-    expect(find.text('This edition is not available yet.'), findsOneWidget);
-    await tester.tap(find.text('Bibiliya Yera'));
-    await tester.pumpAndSettle();
-    expect(find.text('The supplied text is being loaded.'), findsOneWidget);
-    expect(find.text('Pending verification'), findsNothing);
+    expect(find.text('Bibiliya Yera'), findsNothing);
+    expect(find.byType(BooksPage), findsNothing);
+    expect(
+      find.text(
+        'No Bible edition is available in this language yet. Choose another language or refresh.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

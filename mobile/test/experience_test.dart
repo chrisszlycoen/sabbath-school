@@ -24,6 +24,7 @@ Future<AppState> loadState({
   SharedPreferences.setMockInitialValues({
     'language': language,
     'appearance': appearance,
+    'sourceNoticeSeen:v1': true,
   });
   final state = await AppState.load(now: now);
   state.api.close();

@@ -1,6 +1,11 @@
 {
   "Playback speed": "Umuvuduko w’indirimbo",
   "Could not change playback speed. Try again.": "Ntibyashobotse guhindura umuvuduko. Ongera ugerageze.",
+  "This collection is not available yet.": "Iki gitabo cy’indirimbo ntikiraboneka.",
+  "Published texts and recordings belong to their respective publishers and rights holders.": "Inyandiko n’amajwi byatangajwe ni iby’ababifitiye uburenganzira n’ababisohoye.",
+  "Some supplied collections are awaiting editorial and permission review. Source details remain available in Settings.": "Bimwe mu bitabo byatanzwe biracyasuzumwa ku nyandiko n’uburenganzira bwo kubikoresha. Ibisobanuro ku nkomoko biboneka mu Igenamiterere.",
+  "View sources": "Reba inkomoko",
+  "Continue": "Komeza",
   "On this device": "Kuri iki gikoresho",
   "Reading history clears automatically after 2 days.": "Amateka yo gusoma yisiba nyuma y’iminsi 2.",
   "Bookmarks, notes and reading progress stay until you remove them.": "Ibimenyetso, inyandiko zawe n’aho ugeze usoma bigumaho kugeza ubisibye.",

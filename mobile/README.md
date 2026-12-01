@@ -15,6 +15,35 @@ flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://a
 
 The API base supports an HTTPS path prefix. Release builds connect directly to the configured VPS. An optional `ALLOW_BACKEND_OVERRIDE=true` build flag enables a server-address setting for development/review; distributed builds leave it disabled.
 
+## Reader update 1.2.1
+
+Bible navigation opens one readable edition in the app language directly, with
+KJV preferred for English, the complete supplied Bibiliya Yera for Kinyarwanda,
+and the supplied French and Kiswahili editions for their languages. Lessons,
+saved passages and reading plans use the same choice. Foreign-language and old
+saved edition choices cannot override it. Bible names hide XML, JSON and PDF
+format labels. Both hymn collections remain available in every app language.
+
+The supplied 500-song book provides 224 clear links to existing English hymn
+recordings; unresolved tunes remain without audio. See the [matching rules and
+source references](../docs/hymn-audio-matches.md). The shared player offers 0.5×,
+0.75×, 1×, 1.25×, 1.5× and 2× speeds, applies the selected speed when audio loads,
+and remembers the preference across songs and app restarts.
+
+The source/copyright notice appears once, after the first app launch (or the
+first update introducing the notice). Detailed attribution stays in Settings;
+repeated source cards are removed from Bible and hymn reading screens. The
+publisher's Sabbath School memory verse is bold in all four languages,
+including ICYOKWIBUKWA, without changing verse wording or Scripture links.
+
+Validation: 83 Flutter tests passed and Flutter analysis was clean. The tests
+cover automatic edition selection, KJV priority, format labels, language changes,
+saved passages/plans, source-backed recording URLs, speed persistence, one-time
+notices and rendered memory-verse weight. Live requests to the existing VPS
+returned HTTP 403 from the development environment, so live playback remains a
+device-testing item. The update uses the existing recording endpoint and does
+not require a server deployment.
+
 Android application ID: `rw.rcasda.app`. Release signing is read from the ignored `android/key.properties`. The private keystore and passwords must be preserved outside Git. An unsigned release must not be distributed. This installation keeps the signing key in the owner's private `~/.local/share/rcasda` directory.
 
 The generated APKs are under `build/app/outputs/flutter-apk`. `arm64-v8a` suits most current phones, `armeabi-v7a` supports older 32-bit ARM phones, and `x86_64` is for the Genymotion Pixel 9 emulator. Build output and signing files are excluded from version control.

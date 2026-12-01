@@ -12,7 +12,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<AppState> load({String language = 'rw'}) async {
-    SharedPreferences.setMockInitialValues({'language': language});
+    SharedPreferences.setMockInitialValues({
+      'language': language,
+      'sourceNoticeSeen:v1': true,
+    });
     final state = await AppState.load();
     state.api.close();
     state.api = ApiClient(

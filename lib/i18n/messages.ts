@@ -5,6 +5,11 @@
 export const messages = {
   "Playback speed": ["Umuvuduko w’indirimbo", "Vitesse de lecture", "Kasi ya uchezaji"],
   "Could not change playback speed. Try again.": ["Ntibyashobotse guhindura umuvuduko. Ongera ugerageze.", "Impossible de modifier la vitesse. Réessayez.", "Imeshindikana kubadili kasi. Jaribu tena."],
+  "This collection is not available yet.": ["Iki gitabo cy’indirimbo ntikiraboneka.", "Ce recueil n’est pas encore disponible.", "Mkusanyiko huu bado haupatikani."],
+  "Published texts and recordings belong to their respective publishers and rights holders.": ["Inyandiko n’amajwi byatangajwe ni iby’ababifitiye uburenganzira n’ababisohoye.", "Les textes et enregistrements publiés appartiennent à leurs éditeurs et titulaires de droits respectifs.", "Maandishi na rekodi zilizochapishwa ni mali ya wachapishaji na wenye haki husika."],
+  "Some supplied collections are awaiting editorial and permission review. Source details remain available in Settings.": ["Bimwe mu bitabo byatanzwe biracyasuzumwa ku nyandiko n’uburenganzira bwo kubikoresha. Ibisobanuro ku nkomoko biboneka mu Igenamiterere.", "Certains recueils fournis attendent une vérification éditoriale et des autorisations. Les sources restent consultables dans les Réglages.", "Baadhi ya mikusanyiko iliyotolewa inasubiri uhakiki wa uhariri na ruhusa. Maelezo ya vyanzo yanapatikana kwenye Mipangilio."],
+  "View sources": ["Reba inkomoko", "Voir les sources", "Tazama vyanzo"],
+  "Continue": ["Komeza", "Continuer", "Endelea"],
   "On this device": ["Kuri iki gikoresho", "Sur cet appareil", "Kwenye kifaa hiki"],
   "Reading history clears automatically after 2 days.": ["Amateka yo gusoma yisiba nyuma y’iminsi 2.", "L’historique de lecture s’efface automatiquement après 2 jours.", "Historia ya usomaji hufutwa kiotomatiki baada ya siku 2."],
   "Bookmarks, notes and reading progress stay until you remove them.": ["Ibimenyetso, inyandiko zawe n’aho ugeze usoma bigumaho kugeza ubisibye.", "Les signets, notes et progrès de lecture restent jusqu’à leur suppression.", "Alamisho, maelezo na maendeleo ya usomaji huhifadhiwa hadi utakapoviondoa."],
