@@ -12,9 +12,12 @@ const languageNames = {
 };
 
 class AppState extends ChangeNotifier {
-  AppState._(this.storage, this.messages);
+  AppState._(this.storage, this.messages, this._now);
   final SharedPreferences storage;
   final Map<String, Map<String, String>> messages;
+  final DateTime Function() _now;
+  static const historyLifetime = Duration(days: 2);
+  static const historyLimit = 40;
   String language = 'rw';
   String appearance = 'light';
   double readerSize = 20;
@@ -25,7 +28,10 @@ class AppState extends ChangeNotifier {
   final List<Json> history = [];
   final Set<String> completed = {};
 
-  static Future<AppState> load({SharedPreferences? preferences}) async {
+  static Future<AppState> load({
+    SharedPreferences? preferences,
+    DateTime Function()? now,
+  }) async {
     final messages = <String, Map<String, String>>{};
     for (final code in languageNames.keys) {
       messages[code] = Map<String, String>.from(
@@ -33,7 +39,7 @@ class AppState extends ChangeNotifier {
       );
     }
     final prefs = preferences ?? await SharedPreferences.getInstance();
-    final state = AppState._(prefs, messages);
+    final state = AppState._(prefs, messages, now ?? DateTime.now);
     final lang = prefs.getString('language');
     state.language = languageNames.containsKey(lang) ? lang! : 'rw';
     final theme = prefs.getString('appearance');
@@ -58,8 +64,11 @@ class AppState extends ChangeNotifier {
         entry.$2.addAll(records(jsonDecode(prefs.getString(entry.$1) ?? '[]')));
       } on FormatException {
         /* A damaged local value must not prevent reading. */
+      } on TypeError {
+        /* Ignore invalid legacy storage rather than blocking the app. */
       }
     }
+    await state.pruneHistory(notify: false);
     state.completed.addAll(prefs.getStringList('completed') ?? []);
     return state;
   }
@@ -127,11 +136,52 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> record(Json item) async {
+    await pruneHistory(notify: false);
     history.removeWhere((row) => row['id'] == item['id']);
-    history.insert(0, item);
-    if (history.length > 40) history.removeRange(40, history.length);
+    history.insert(0, {
+      ...item,
+      'recordedAt': _now().toUtc().toIso8601String(),
+    });
+    if (history.length > historyLimit) {
+      history.removeRange(historyLimit, history.length);
+    }
     await storage.setString('history', jsonEncode(history));
     notifyListeners();
+  }
+
+  /// Old entries without a reliable date also expire during migration.
+  Future<void> pruneHistory({bool notify = true}) async {
+    final now = _now().toUtc();
+    final before = history.length;
+    history.removeWhere((item) {
+      final date = DateTime.tryParse(field(item, 'recordedAt'))?.toUtc();
+      return date == null ||
+          date.isAfter(now) ||
+          !date.add(historyLifetime).isAfter(now);
+    });
+    if (history.length > historyLimit) {
+      history.removeRange(historyLimit, history.length);
+    }
+    if (history.length == before) return;
+    if (notify) notifyListeners();
+    await storage.setString('history', jsonEncode(history));
+  }
+
+  Duration? get timeUntilHistoryExpiry {
+    if (history.isEmpty) return null;
+    final expiries = history.map((item) {
+      final date = DateTime.tryParse(field(item, 'recordedAt'));
+      return date?.add(historyLifetime) ?? _now();
+    });
+    final first = expiries.reduce((a, b) => a.isBefore(b) ? a : b);
+    final remaining = first.difference(_now());
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
+
+  Future<void> clearHistory() async {
+    history.clear();
+    notifyListeners();
+    await storage.remove('history');
   }
 
   Future<void> toggleDay(String id) async {
