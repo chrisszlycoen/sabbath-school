@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { Check, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -22,6 +24,7 @@ export function PlanTracker({
   title: string;
   days: PlanDay[];
 }) {
+  const { t } = useI18n();
   const { ready, isPlanDayComplete, togglePlanDay, snapshot, recordHistory } =
     useLibrary();
   const completed = snapshot.planProgress.filter((entry) => entry.planId === planId);
@@ -48,10 +51,9 @@ export function PlanTracker({
             />
           </div>
           <p className="text-xs tabular-nums text-muted">
-            {completed.length} / {days.length} days
-          </p>
+            {completed.length} / {days.length} {t("days")}</p>
         </div>
-        {!ready ? <p className="mt-1 text-xs text-muted">Loading your progress…</p> : null}
+        {!ready ? <p className="mt-1 text-xs text-muted">{t("Loading your progress…")}</p> : null}
       </div>
 
       <ol className="mt-4 divide-y divide-rule overflow-hidden card border-rule bg-paper">
@@ -65,10 +67,10 @@ export function PlanTracker({
                 aria-pressed={done}
                 aria-label={
                   done
-                    ? `Mark day ${entry.day} as not complete`
-                    : `Mark day ${entry.day} as complete`
+                    ? t("Mark day {day} as not complete", { day: entry.day })
+                    : t("Mark day {day} as complete", { day: entry.day })
                 }
-                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                className={`mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                   done
                     ? "border-emerald-500 bg-emerald-500 text-white"
                     : "border-rule-strong text-transparent hover:border-burgundy"
@@ -78,8 +80,7 @@ export function PlanTracker({
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className={`text-sm ${done ? "text-muted line-through" : "text-ink"}`}>
-                    Day {entry.day}
+                  <p className={`text-sm ${done ? "text-muted line-through" : "text-ink"}`}>{t("Day")} {entry.day}
                   </p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
                     {entry.passages.map((passage) => (

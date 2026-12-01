@@ -28,7 +28,7 @@ export const DAY_LABELS: Record<LessonDayName, string> = {
  * opens an explanation instead of fabricated Scripture.
  */
 export async function listTranslations() {
-  return db.translation.findMany({ orderBy: { sortOrder: "asc" } });
+  return db.translation.findMany({ where: { id: { notIn: ['supplied-rw-nt', 'helloao-kin_ruf'] } }, orderBy: { sortOrder: "asc" } });
 }
 
 export async function getTranslation(id: string) {
@@ -46,7 +46,7 @@ export async function defaultTranslationId(): Promise<string | null> {
 }
 
 export async function listHymnCollections() {
-  return db.hymnCollection.findMany({ orderBy: { sortOrder: "asc" } });
+  return db.hymnCollection.findMany({ where: { id: { not: "hymnary-pd-en" } }, orderBy: { sortOrder: "asc" } });
 }
 
 export async function getHymnCollection(id: string) {

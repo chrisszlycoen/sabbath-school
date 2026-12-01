@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,6 +60,7 @@ export function BibleReader({
   }[];
   neighbours: { previous: Nav; next: Nav };
 }) {
+  const { t } = useI18n();
   const router = useRouter();
   const { prefs, setSideBySide, changeReaderSize } = usePreferences();
   const { recordHistory } = useLibrary();
@@ -106,9 +109,7 @@ export function BibleReader({
             currentBookId={book.id}
             currentChapter={chapter}
           />
-          <label className="sr-only" htmlFor="chapter-select">
-            Chapter
-          </label>
+          <label className="sr-only" htmlFor="chapter-select">{t("Chapter")}</label>
           <select
             id="chapter-select"
             value={chapter}
@@ -117,8 +118,7 @@ export function BibleReader({
           >
             {Array.from({ length: book.chapterCount }, (_, index) => index + 1).map(
               (value) => (
-                <option key={value} value={value}>
-                  Chapter {value}
+                <option key={value} value={value}>{t("Chapter {number}", { number: value })}
                 </option>
               ),
             )}
@@ -128,7 +128,7 @@ export function BibleReader({
               type="button"
               onClick={() => changeReaderSize(-1)}
               className="flex size-[38px] items-center justify-center rounded-l-lg text-ink-soft hover:text-ink"
-              aria-label="Decrease reading text size"
+              aria-label={t("Decrease reading text size")}
             >
               <Minus className="size-3.5" aria-hidden />
             </button>
@@ -137,7 +137,7 @@ export function BibleReader({
               type="button"
               onClick={() => changeReaderSize(1)}
               className="flex size-[38px] items-center justify-center rounded-r-lg text-ink-soft hover:text-ink"
-              aria-label="Increase reading text size"
+              aria-label={t("Increase reading text size")}
             >
               <Plus className="size-3.5" aria-hidden />
             </button>
@@ -154,8 +154,8 @@ export function BibleReader({
               }`}
             >
               <Columns2 className="size-4" aria-hidden />
-              <span className="hidden sm:inline">Side by side</span>
-              <span className="sr-only sm:hidden">Side by side reading</span>
+              <span className="hidden sm:inline">{t("Side by side")}</span>
+              <span className="sr-only sm:hidden">{t("Side by side reading")}</span>
             </button>
           ) : null}
         </div>
@@ -202,7 +202,7 @@ export function BibleReader({
                       text={verse.text}
                       translationName={translation.name}
                     />
-                    <span className="mt-1 block text-[0.7rem] text-muted md:hidden">
+                    <span className="mt-1 block text-sm text-muted md:hidden">
                       {parallelTranslation.abbreviation}
                     </span>
                   </div>
@@ -280,9 +280,7 @@ export function BibleReader({
           ) : null}
         </div>
         <p className="mt-5 text-xs text-muted">
-          <Link href="/about" className="link-underline">
-            About this edition
-          </Link>
+          <Link href="/about" className="link-underline">{t("About this edition")}</Link>
         </p>
       </div>
     </div>

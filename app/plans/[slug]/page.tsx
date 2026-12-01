@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n/server";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function PlanPage({ params }: Props) {
+  const { t } = await getI18n();
   const { slug } = await params;
   const unavailable = { unavailable: true } as const;
   const [planResult, booksResult, translationResult] = await Promise.all([
@@ -29,7 +31,7 @@ export default async function PlanPage({ params }: Props) {
     safeDb(() => getBooks("en"), unavailable),
     safeDb(defaultTranslationId, unavailable),
   ]);
-  if (planResult === unavailable || booksResult === unavailable || translationResult === unavailable) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-soft">Reading plan data is temporarily unavailable. Please try again shortly.</div>;
+  if (planResult === unavailable || booksResult === unavailable || translationResult === unavailable) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-soft">{t("Some content is unavailable. Please try again shortly.")}</div>;
   const plan = planResult as Awaited<ReturnType<typeof getPlan>>;
   const books = booksResult as Awaited<ReturnType<typeof getBooks>>;
   const translationId = translationResult as Awaited<ReturnType<typeof defaultTranslationId>>;
@@ -56,7 +58,7 @@ export default async function PlanPage({ params }: Props) {
   return (
     <div>
       <PageHeader
-        eyebrow="Reading plan"
+        eyebrow={t("Reading plan")}
         title={plan.title}
         description={`${plan.days} days · ${plan.description}`}
         photo={PHOTOS.plans}
@@ -67,9 +69,7 @@ export default async function PlanPage({ params }: Props) {
           href="/plans"
           className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
         >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          All plans
-        </Link>
+          <ArrowLeft className="size-3.5" aria-hidden />{t("All plans")}</Link>
 
         <div className="mt-5">
           <PlanTracker
@@ -80,9 +80,7 @@ export default async function PlanPage({ params }: Props) {
           />
         </div>
 
-        <p className="mt-6 text-xs text-muted">
-          Progress saves on this device and to your account when signed in.
-        </p>
+        <p className="mt-6 text-xs text-muted">{t("Progress saves on this device and to your account when signed in.")}</p>
       </div>
     </div>
   );

@@ -29,6 +29,8 @@ type ParsedHymnal = {
   title: string;
   languageCode: string;
   pageCount: number;
+  sourceFile?: string;
+  sourceSha256?: string;
   hymns: ParsedHymn[];
 };
 
@@ -251,7 +253,8 @@ async function main() {
         hymns: writtenHymns,
         stanzas: writtenStanzas,
         pages: hymnal.pageCount,
-        sourcePdf: "Indirimbo_Zo_Guhimbaza_Imana_za_500_SDA_compressed-*.pdf",
+        sourcePdf: hymnal.sourceFile ?? "Indirimbo_Zo_Guhimbaza_Imana_za_500_SDA_compressed-*.pdf",
+        sourceSha256: hymnal.sourceSha256,
         rights: "Supplied by project owner; not independently verified",
       }),
     },

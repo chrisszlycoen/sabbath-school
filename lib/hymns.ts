@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { db } from "./db";
+import { hymnAudio } from './hymn-audio';
 
 export type HymnSummary = {
   id: number;
@@ -19,7 +20,7 @@ export const HYMNS_PER_PAGE = 40;
  * lyrics.
  */
 export async function getHymnCollections() {
-  return db.hymnCollection.findMany({ orderBy: { sortOrder: "asc" } });
+  return db.hymnCollection.findMany({ where: { id: { not: "hymnary-pd-en" } }, orderBy: { sortOrder: "asc" } });
 }
 
 export async function getHymnCollection(id: string) {
@@ -84,13 +85,16 @@ export async function listHymns(
 }
 
 export async function getHymn(collectionId: string, number: number) {
-  return db.hymn.findUnique({
+  const hymn = await db.hymn.findUnique({
     where: { collectionId_number: { collectionId, number } },
     include: {
       collection: true,
       stanzas: { orderBy: { order: "asc" } },
     },
   });
+  if (!hymn) return null;
+  const audio = collectionId === 'sda-hymnal-en' ? await hymnAudio(number) : null;
+  return { ...hymn, audioUrl: audio ? `/api/hymn-audio/v1?number=${number}` : null };
 }
 
 export async function getHymnNeighbours(collectionId: string, number: number) {
@@ -112,7 +116,7 @@ export async function getHymnNeighbours(collectionId: string, number: number) {
 /** A small, deterministic selection for the hymnal landing page. */
 export async function getFeaturedHymns(limit = 6) {
   const collection = await db.hymnCollection.findFirst({
-    where: { verificationStatus: "VERIFIED", hymnCount: { gt: 0 } },
+    where: { id: { not: "hymnary-pd-en" }, verificationStatus: { not: "UNAVAILABLE" }, hymnCount: { gt: 0 } },
     orderBy: { sortOrder: "asc" },
   });
   if (!collection) return { collection: null, hymns: [] as HymnSummary[] };

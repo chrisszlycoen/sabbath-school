@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { Check, Copy, Heart, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -26,6 +28,7 @@ export function HymnToolbar({
   collectionName,
   text,
 }: ToolItem & { collectionId: string; text: string }) {
+  const { t } = useI18n();
   const { recordHistory, isSaved, toggleSaved } = useLibrary();
   const key = `favorite:${itemKey(collectionId, number)}`;
   const favorite = isSaved(key);
@@ -72,7 +75,7 @@ export function HymnToolbar({
         }`}
       >
         <Heart className="size-4" aria-hidden fill={favorite ? "currentColor" : "none"} />
-        {favorite ? "Saved to favourites" : "Save hymn"}
+        {favorite ? t("Saved to favourites") : t("Save hymn")}
       </button>
       <button
         type="button"
@@ -84,7 +87,7 @@ export function HymnToolbar({
         ) : (
           <Copy className="size-4" aria-hidden />
         )}
-        {copied ? "Copied" : "Copy hymn"}
+        {copied ? t("Copied") : t("Copy hymn")}
       </button>
     </div>
   );
@@ -97,6 +100,7 @@ export function HymnFavorite({
   subtitle,
   href,
 }: ToolItem & { collectionId: string }) {
+  const { t } = useI18n();
   const { isSaved, toggleSaved } = useLibrary();
   const key = `favorite:${itemKey(collectionId, number)}`;
   const favorite = isSaved(key);
@@ -116,7 +120,7 @@ export function HymnFavorite({
         });
       }}
       aria-pressed={favorite}
-      aria-label={favorite ? `Remove ${title} from favourites` : `Save ${title} to favourites`}
+      aria-label={favorite ? t("Remove {title} from favourites", { title }) : t("Save {title} to favourites", { title })}
       className={`flex size-8 items-center justify-center rounded-full transition-colors ${
         favorite
           ? "text-burgundy"

@@ -9,6 +9,36 @@ The project has one non-negotiable rule: **never invent religious content**. Eve
 text shown is either imported from a named, verifiable source or explicitly marked
 unavailable. Gaps are visible, not filled.
 
+## Rwanda mobile experience
+
+The app is now a phone-installable web app (PWA), with Kinyarwanda as the default
+interface and English, French and Kiswahili available from the header. The mobile
+navigation includes Home, Bible, Hymnal, Study and Library. `/settings` contains
+language, text size (16–32px), reading font, light/sepia/dark themes and installation
+instructions. Browser zoom remains enabled.
+
+Interface translations are **drafts pending independent native-speaker review**.
+Scripture, hymn lyrics and published lesson text retain their original wording;
+changing the interface language does not translate a Bible edition. A daily verse
+is shown only when a verified edition exists in the selected language. Existing
+Kinyarwanda text and redistribution rights still require the review described below.
+
+Sabbath School requests the published Adventech feed for each selected language
+(`rw` maps to Adventech's `kin`). Missing content produces a translated error;
+there is no silent English or machine-translated lesson fallback. The home screen
+also shows Friday and Saturday sunset estimates for seven Rwanda towns, using
+Africa/Kigali and the attributed Sunrise-Sunset.org API.
+
+Install from the browser menu on an HTTPS deployment, or use Settings → Install.
+A service worker supplies a four-language offline screen and caches public icons.
+**Bible chapters and lesson text are not downloaded for offline reading.**
+Personalised HTML, account requests, notes and API responses are never cached by
+this worker. Existing guest library storage remains local to the device.
+
+Run `npm run test:mobile`, `npm run typecheck`, `npm run lint` and `npm run build`.
+See [mobile release and language review notes](docs/mobile-experience.md) for API
+sources, required translation review, testing scope and deployment details.
+
 ## What is actually in the library
 
 | Content | Status | Source and rights |
@@ -51,7 +81,7 @@ for reference. They are not official hymnal numbers, and the interface says so.
 
 ## Getting started
 
-Requirements: Node.js 20+, npm and a network connection for the first content import.
+Requirements: Node.js 22+, npm and a network connection for the first content import.
 
 ```bash
 npm install

@@ -1,5 +1,9 @@
 "use client";
 
+import { formatCalendarDate } from "@/lib/i18n/dates";
+import type { Locale } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/client";
+
 import {
   Bookmark,
   BookOpen,
@@ -28,6 +32,7 @@ const TABS: { id: Tab; label: string; icon: typeof Bookmark }[] = [
 ];
 
 export function LibraryView({ user }: { user: SessionUser | null }) {
+  const { locale, t } = useI18n();
   const router = useRouter();
   const {
     ready,
@@ -66,24 +71,18 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
         {user ? (
           <div className="text-sm">
             <p className="font-medium text-ink">{user.name ?? user.email}</p>
-            <p className="text-xs text-muted">
-              Signed in{user.role === "ADMIN" ? " · administrator" : ""} ·{" "}
+            <p className="text-xs text-muted">{t("Signed in")}{user.role === "ADMIN" ? ` · ${t("administrator")}` : ""} ·{" "}
               {syncState === "offline"
-                ? "saved on this device while offline"
+                ? t("saved on this device while offline")
                 : syncState === "saving"
-                  ? "syncing…"
-                  : "synced to your account"}
+                  ? t("syncing…")
+                  : t("synced to your account")}
             </p>
           </div>
         ) : (
           <div className="text-sm">
-            <p className="font-medium text-ink">Saving on this device</p>
-            <p className="text-xs text-muted">
-              <Link href="/login" className="text-burgundy hover:underline">
-                Sign in
-              </Link>{" "}
-              to keep your library across devices.
-            </p>
+            <p className="font-medium text-ink">{t("Saving on this device")}</p>
+            <p className="text-xs text-muted"><Link href="/login" className="text-burgundy hover:underline">{t("Sign in to keep your library across devices.")}</Link></p>
           </div>
         )}
 
@@ -95,21 +94,19 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
             className="inline-flex items-center gap-1.5 rounded-full border border-rule px-3 py-1.5 text-xs text-ink-soft hover:border-rule-strong hover:text-ink disabled:opacity-60"
           >
             <LogOut className="size-3.5" aria-hidden />
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? t("Signing out…") : t("Sign out")}
           </button>
         ) : (
           <Link
             href="/register"
             className="btn btn-primary btn-sm"
-          >
-            Create account
-          </Link>
+          >{t("Create account")}</Link>
         )}
       </div>
 
       <div
         role="tablist"
-        aria-label="Library sections"
+        aria-label={t("Library sections")}
         className="mt-6 flex gap-1 overflow-x-auto border-b border-rule"
       >
         {TABS.map((entry) => {
@@ -130,30 +127,30 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
               }`}
             >
               <Icon className="size-3.5" aria-hidden />
-              {entry.label}
+              {t(entry.label)}
             </button>
           );
         })}
       </div>
 
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-6">
-        {!ready ? <p className="text-sm text-muted">Loading your library…</p> : null}
+        {!ready ? <p className="text-sm text-muted">{t("Loading your library…")}</p> : null}
 
         {ready && tab === "saved" ? (
           <div className="space-y-8">
             <ItemGroup
-              title="Bookmarks"
-              description="Verses and lessons you marked to return to."
+              title={t("Bookmarks")}
+              description={t("Verses and lessons you marked to return to.")}
               items={bookmarks}
               onRemove={removeItem}
-              empty="No bookmarks yet. Use the bookmark icon while reading."
+              empty={t("No bookmarks yet. Use the bookmark icon while reading.")}
             />
             <ItemGroup
-              title="Favourites"
-              description="Hymns, passages and lessons you love."
+              title={t("Favourites")}
+              description={t("Hymns, passages and lessons you love.")}
               items={favorites}
               onRemove={removeItem}
-              empty="No favourites yet. Tap the heart on a hymn or passage."
+              empty={t("No favourites yet. Tap the heart on a hymn or passage.")}
             />
           </div>
         ) : null}
@@ -163,8 +160,8 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
             {notes.length === 0 ? (
               <Empty
                 icon={NotebookPen}
-                title="No notes yet"
-                body="Personal notes written while reading a chapter appear here. They stay private to your account."
+                title={t("No notes yet")}
+                body={t("Personal notes written while reading appear here.")}
               />
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -172,7 +169,7 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
                   <li key={note.clientId} className="card border-rule bg-paper p-4">
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-medium text-ink">{note.title}</p>
-                      <RemoveButton onClick={() => removeItem(note.clientId)} label={`Delete note ${note.title}`} />
+                      <RemoveButton onClick={() => removeItem(note.clientId)} label={t("Delete note {title}", { title: note.title })} />
                     </div>
                     {note.subtitle ? (
                       <p className="mt-0.5 text-xs text-muted">{note.subtitle}</p>
@@ -183,9 +180,7 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
                     <Link
                       href={note.href}
                       className="mt-3 inline-block text-xs text-burgundy hover:underline"
-                    >
-                      Open passage
-                    </Link>
+                    >{t("Open passage")}</Link>
                   </li>
                 ))}
               </ul>
@@ -197,24 +192,22 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
           <div>
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted">
-                Your last {snapshot.history.length} reading visits.
+                {t("Reading visits: {count}", { count: snapshot.history.length })}
               </p>
               {snapshot.history.length ? (
                 <button
                   type="button"
                   onClick={clearHistory}
                   className="text-xs text-muted hover:text-burgundy"
-                >
-                  Clear history
-                </button>
+                >{t("Clear history")}</button>
               ) : null}
             </div>
             {snapshot.history.length === 0 ? (
               <div className="mt-4">
                 <Empty
                   icon={History}
-                  title="Nothing read yet"
-                  body="Chapters, hymns and lessons you open will appear here so you can pick up where you left off."
+                  title={t("Nothing read yet")}
+                  body={t("Your reading history appears here so you can pick up where you left off.")}
                 />
               </div>
             ) : (
@@ -233,7 +226,7 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
                       dateTime={entry.updatedAt}
                       className="shrink-0 text-xs text-muted"
                     >
-                      {formatDate(entry.updatedAt)}
+                      {formatDate(entry.updatedAt, locale)}
                     </time>
                   </li>
                 ))}
@@ -245,16 +238,11 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
         {ready && tab === "progress" ? (
           <div className="space-y-8">
             <section>
-              <h2 className="font-serif text-lg text-ink">Sabbath School lessons</h2>
-              <p className="mt-1 text-sm text-muted">
-                Days you completed in the current and recent lessons.
-              </p>
+              <h2 className="font-serif text-lg text-ink">{t("Sabbath School lessons")}</h2>
+              <p className="mt-1 text-sm text-muted">{t("Days you completed in the current and recent lessons.")}</p>
               {lessonGroups.size === 0 ? (
-                <p className="mt-3 text-sm text-muted">
-                  No completed lesson days yet.{" "}
-                  <Link href="/sabbath-school" className="text-burgundy hover:underline">
-                    Open this week&apos;s lesson
-                  </Link>
+                <p className="mt-3 text-sm text-muted">{t("No completed lesson days yet.")}{" "}
+                  <Link href="/sabbath-school" className="text-burgundy hover:underline">{t("Open this week’s lesson")}</Link>
                   .
                 </p>
               ) : (
@@ -263,12 +251,11 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
                     <li key={lessonId} className="flex items-center gap-3 px-4 py-3">
                       <BookOpen className="size-4 shrink-0 text-burgundy" aria-hidden />
                       <div className="min-w-0 flex-1">
-                        <Link href={lessonHrefForId(lessonId)} className="text-sm text-ink hover:text-burgundy">
-                          Lesson {lessonId.slice(8)}
+                        <Link href={lessonHrefForId(lessonId)} className="text-sm text-ink hover:text-burgundy">{t("Lesson")} {lessonId.slice(8)}
                         </Link>
-                        <p className="text-xs text-muted">{lessonId.slice(0, 7)} quarter</p>
+                        <p className="text-xs text-muted">{t("Quarter")} · {lessonId.slice(0, 7)}</p>
                       </div>
-                      <span className="text-xs tabular-nums text-muted">{count} days</span>
+                      <span className="text-xs tabular-nums text-muted">{count} {t("days")}</span>
                     </li>
                   ))}
                 </ul>
@@ -276,17 +263,11 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
             </section>
 
             <section>
-              <h2 className="font-serif text-lg text-ink">Reading plans</h2>
-              <p className="mt-1 text-sm text-muted">
-                Completed days across the plans you have started. Plan progress is shown in
-                full on each plan page.
-              </p>
+              <h2 className="font-serif text-lg text-ink">{t("Reading plans")}</h2>
+              <p className="mt-1 text-sm text-muted">{t("Completed days across the plans you have started. Plan progress is shown in full on each plan page.")}</p>
               {planGroups.size === 0 ? (
-                <p className="mt-3 text-sm text-muted">
-                  No plan days completed yet.{" "}
-                  <Link href="/plans" className="text-burgundy hover:underline">
-                    Choose a reading plan
-                  </Link>
+                <p className="mt-3 text-sm text-muted">{t("No plan days completed yet.")}{" "}
+                  <Link href="/plans" className="text-burgundy hover:underline">{t("Choose a reading plan")}</Link>
                   .
                 </p>
               ) : (
@@ -295,12 +276,10 @@ export function LibraryView({ user }: { user: SessionUser | null }) {
                     <li key={planId} className="flex items-center gap-3 px-4 py-3">
                       <CalendarCheck className="size-4 shrink-0 text-burgundy" aria-hidden />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm text-ink">{planTitle(planId)}</p>
-                        <p className="text-xs text-muted">{count} days completed</p>
+                        <p className="text-sm text-ink">{t(planTitle(planId))}</p>
+                        <p className="text-xs text-muted">{t("Days completed: {count}", { count })}</p>
                       </div>
-                      <Link href="/plans" className="text-xs text-burgundy hover:underline">
-                        Open plans
-                      </Link>
+                      <Link href="/plans" className="text-xs text-burgundy hover:underline">{t("Open plans")}</Link>
                     </li>
                   ))}
                 </ul>
@@ -326,6 +305,7 @@ function ItemGroup({
   onRemove: (key: string) => void;
   empty: string;
 }) {
+  const { t } = useI18n();
   return (
     <section>
       <h2 className="font-serif text-lg text-ink">{title}</h2>
@@ -354,7 +334,7 @@ function ItemGroup({
                   </p>
                 ) : null}
               </div>
-              <RemoveButton onClick={() => onRemove(item.clientId)} label={`Remove ${item.title}`} />
+              <RemoveButton onClick={() => onRemove(item.clientId)} label={t("Remove {title}", { title: item.title })} />
             </li>
           ))}
         </ul>
@@ -410,8 +390,8 @@ function planTitle(planId: string) {
   return PLAN_TITLES[planId] ?? planId;
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return formatCalendarDate(date, locale);
 }

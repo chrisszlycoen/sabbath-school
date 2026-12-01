@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import {
   Bookmark,
   Check,
@@ -11,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+import { Modal } from "@/components/modal";
 
 import { verseItemKey, useLibrary } from "@/lib/library";
 import { bibleHref } from "@/lib/routes";
@@ -25,6 +29,7 @@ export function VerseActions({
   text: string;
   translationName: string;
 }) {
+  const { t } = useI18n();
   const { itemFor, toggleSaved, saveItem } = useLibrary();
   const [open, setOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -71,9 +76,9 @@ export function VerseActions({
     const payload = `“${text}” — ${reference} (${translationName})`;
     try {
       await navigator.clipboard.writeText(payload);
-      setStatus("Verse copied");
+      setStatus(t("Verse copied"));
     } catch {
-      setStatus("Copy failed — select the text instead");
+      setStatus(t("Copy failed — select the text instead"));
     }
     setTimeout(() => setStatus(null), 2200);
   }
@@ -99,9 +104,9 @@ export function VerseActions({
     }
     try {
       await navigator.clipboard.writeText(`${payload.text}\n${url}`);
-      setStatus("Link copied");
+      setStatus(t("Link copied"));
     } catch {
-      setStatus("Could not copy the link");
+      setStatus(t("Could not copy the link"));
     }
     setTimeout(() => setStatus(null), 2200);
   }
@@ -114,8 +119,8 @@ export function VerseActions({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label={`Actions for ${reference}`}
-        className={`ml-1 inline-flex size-6 translate-y-[2px] items-center justify-center rounded-full text-muted transition-opacity hover:bg-surface hover:text-ink focus-visible:opacity-100 ${
+        aria-label={t("Actions for {reference}", { reference })}
+        className={`ml-1 inline-flex size-11 translate-y-[2px] items-center justify-center rounded-full text-muted transition-opacity hover:bg-surface hover:text-ink focus-visible:opacity-100 ${
           open ? "opacity-100" : "opacity-0 group-hover/verse:opacity-100 [@media(hover:none)]:opacity-60"
         }`}
       >
@@ -123,7 +128,7 @@ export function VerseActions({
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-full z-30 mt-1 w-56 rounded-lg border border-rule bg-paper p-1 text-left shadow-[var(--shadow-soft)]">
+        <div className="fixed inset-x-4 bottom-24 z-[60] mx-auto max-w-sm sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:w-64 sm:mt-1 rounded-lg border border-rule bg-paper p-1 text-left shadow-[var(--shadow-soft)]">
           <button
             type="button"
             onClick={() => {
@@ -135,7 +140,7 @@ export function VerseActions({
                 href,
                 ref: verseRef,
               });
-              setStatus(saved(bookmarkKey) ? "Bookmark removed" : "Bookmarked");
+              setStatus(saved(bookmarkKey) ? t("Bookmark removed") : t("Bookmarked"));
             }}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink hover:bg-surface"
           >
@@ -143,7 +148,7 @@ export function VerseActions({
               className={`size-4 ${saved(bookmarkKey) ? "fill-burgundy text-burgundy" : ""}`}
               aria-hidden
             />
-            {saved(bookmarkKey) ? "Remove bookmark" : "Bookmark verse"}
+            {saved(bookmarkKey) ? t("Remove bookmark") : t("Bookmark verse")}
           </button>
           <button
             type="button"
@@ -156,7 +161,7 @@ export function VerseActions({
                 href,
                 ref: verseRef,
               });
-              setStatus(saved(favoriteKey) ? "Removed from favourites" : "Added to favourites");
+              setStatus(saved(favoriteKey) ? t("Removed from favourites") : t("Added to favourites"));
             }}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink hover:bg-surface"
           >
@@ -164,7 +169,7 @@ export function VerseActions({
               className={`size-4 ${saved(favoriteKey) ? "fill-burgundy text-burgundy" : ""}`}
               aria-hidden
             />
-            {saved(favoriteKey) ? "Remove favourite" : "Favourite verse"}
+            {saved(favoriteKey) ? t("Remove favourite") : t("Favourite verse")}
           </button>
           <button
             type="button"
@@ -176,7 +181,7 @@ export function VerseActions({
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink hover:bg-surface"
           >
             <NotebookPen className="size-4" aria-hidden />
-            {noteSaved ? "Edit personal note" : "Add personal note"}
+            {noteSaved ? t("Edit personal note") : t("Add personal note")}
           </button>
           <div className="my-1 h-px bg-rule" />
           <button
@@ -184,17 +189,13 @@ export function VerseActions({
             onClick={copyVerse}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink hover:bg-surface"
           >
-            <Copy className="size-4" aria-hidden />
-            Copy verse
-          </button>
+            <Copy className="size-4" aria-hidden />{t("Copy verse")}</button>
           <button
             type="button"
             onClick={shareVerse}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink hover:bg-surface"
           >
-            <Share2 className="size-4" aria-hidden />
-            Share verse
-          </button>
+            <Share2 className="size-4" aria-hidden />{t("Share verse")}</button>
         </div>
       ) : null}
 
@@ -209,16 +210,11 @@ export function VerseActions({
       ) : null}
 
       {noteOpen ? (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Personal note on ${reference}`}
-        >
+        <Modal label={t("Personal note on {reference}", { reference })} onClose={() => setNoteOpen(false)}>
           <div className="w-full max-w-md card border-rule bg-paper p-4 shadow-[0_24px_60px_rgba(0,0,0,0.25)]">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-ink">Personal note</p>
+                <p className="text-sm font-medium text-ink">{t("Personal note")}</p>
                 <p className="mt-0.5 text-sm text-muted">
                   {reference} · {translationName}
                 </p>
@@ -227,7 +223,7 @@ export function VerseActions({
                 type="button"
                 onClick={() => setNoteOpen(false)}
                 className="rounded-md p-1 text-muted hover:text-ink"
-                aria-label="Close note editor"
+                aria-label={t("Close note editor")}
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -236,10 +232,10 @@ export function VerseActions({
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={5}
-              placeholder="What stood out to you?"
+              placeholder={t("What stood out to you?")}
               className="mt-3 w-full resize-y rounded-lg border border-rule bg-parchment p-3 text-sm text-ink outline-none focus:border-rule-strong"
             />
-            <p className="mt-1 text-xs text-muted">Private to your account.</p>
+            <p className="mt-1 text-xs text-muted">{t("Private to your account.")}</p>
             <div className="mt-3 flex items-center justify-end gap-2">
               {noteSaved ? (
                 <button
@@ -257,17 +253,13 @@ export function VerseActions({
                     setNoteOpen(false);
                   }}
                   className="btn btn-quiet btn-sm text-burgundy"
-                >
-                  Delete note
-                </button>
+                >{t("Delete note")}</button>
               ) : null}
               <button
                 type="button"
                 onClick={() => setNoteOpen(false)}
                 className="btn btn-quiet btn-sm"
-              >
-                Cancel
-              </button>
+              >{t("Cancel")}</button>
               <button
                 type="button"
                 onClick={() => {
@@ -283,12 +275,10 @@ export function VerseActions({
                   setNoteOpen(false);
                 }}
                 className="btn btn-primary btn-sm"
-              >
-                Save note
-              </button>
+              >{t("Save note")}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       ) : null}
     </div>
   );

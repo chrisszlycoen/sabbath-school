@@ -1,0 +1,26 @@
+# Only application source belongs in the image. Private imports, recordings,
+# database backups and credentials stay outside the build context.
+*
+!app/
+!app/**
+!components/
+!components/**
+!lib/
+!lib/**
+!ops/
+!ops/**
+!prisma/
+!prisma/**
+!public/
+!public/**
+!scripts/
+!scripts/**
+!tests/
+!tests/**
+!package.json
+!package-lock.json
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+!eslint.config.mjs
+!next-env.d.ts

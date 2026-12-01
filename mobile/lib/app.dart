@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/rw_material.dart';
+import 'state/app_state.dart';
+import 'ui/shell.dart';
+import 'ui/app_theme.dart';
+
+class RcaApp extends StatelessWidget {
+  const RcaApp({super.key, required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: state,
+    builder: (context, _) {
+      return MaterialApp(
+        title: 'RCA SDA',
+        debugShowCheckedModeBanner: false,
+        locale: Locale(state.language),
+        supportedLocales: languageNames.keys.map(Locale.new).toList(),
+        localizationsDelegates: const [
+          RwMaterialDelegate(),
+          RwCupertinoDelegate(),
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        theme: appTheme(state.appearance),
+        home: HomeShell(state: state),
+      );
+    },
+  );
+}

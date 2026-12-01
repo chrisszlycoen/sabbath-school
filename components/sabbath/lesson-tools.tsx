@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
+
 import { Bookmark, NotebookPen } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -18,6 +20,7 @@ export function LessonTools({
   lessonTitle: string;
   quarterTitle: string;
 }) {
+  const { t } = useI18n();
   const { isSaved, toggleSaved, saveItem, itemFor, recordHistory } = useLibrary();
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
@@ -68,7 +71,7 @@ export function LessonTools({
             aria-hidden
             fill={isSaved(bookmarkKey) ? "currentColor" : "none"}
           />
-          {isSaved(bookmarkKey) ? "Lesson bookmarked" : "Bookmark lesson"}
+          {isSaved(bookmarkKey) ? t("Lesson bookmarked") : t("Bookmark lesson")}
         </button>
         <button
           type="button"
@@ -77,24 +80,22 @@ export function LessonTools({
           className="btn btn-secondary btn-sm"
         >
           <NotebookPen className="size-4" aria-hidden />
-          {noteSaved ? "Edit personal note" : "Add personal note"}
+          {noteSaved ? t("Edit personal note") : t("Add personal note")}
         </button>
       </div>
 
       {noteOpen ? (
         <div className="card border-rule bg-parchment p-4">
-          <label htmlFor="lesson-note" className="text-sm font-medium text-ink">
-            Personal note
-          </label>
+          <label htmlFor="lesson-note" className="text-sm font-medium text-ink">{t("Personal note")}</label>
           <textarea
             id="lesson-note"
             value={note}
             onChange={(event) => setNote(event.target.value)}
             rows={4}
-            placeholder="What stood out to you this week?"
+            placeholder={t("What stood out to you this week?")}
             className="mt-2 w-full resize-y rounded-lg border border-rule bg-paper p-3 text-sm text-ink outline-none focus:border-rule-strong"
           />
-          <p className="mt-1 text-xs text-muted">Private to your account.</p>
+          <p className="mt-1 text-xs text-muted">{t("Private to your account.")}</p>
           <div className="mt-3 flex justify-end gap-2">
             {noteSaved ? (
               <button
@@ -111,9 +112,7 @@ export function LessonTools({
                   setNoteOpen(false);
                 }}
                 className="btn btn-quiet btn-sm text-burgundy"
-              >
-                Delete note
-              </button>
+              >{t("Delete note")}</button>
             ) : null}
             <button
               type="button"
@@ -129,9 +128,7 @@ export function LessonTools({
                 setNoteOpen(false);
               }}
               className="btn btn-primary btn-sm"
-            >
-              Save note
-            </button>
+            >{t("Save note")}</button>
           </div>
         </div>
       ) : null}

@@ -1,3 +1,6 @@
+import { formatCalendarDate } from "./i18n/dates";
+import { translate, INTL_LOCALES, type Locale } from "./i18n/messages";
+
 /**
  * Live Sabbath School reader data.
  *
@@ -7,9 +10,9 @@
  * HTML for display, with attribution and a link back to the source.
  */
 
+const ADVENTECH_LANGUAGES: Record<Locale, string> = { rw: "kin", en: "en", fr: "fr", sw: "sw" };
 const API_BASE = "https://sabbath-school.adventech.io/api/v2";
 const OFFICIAL_SITE = "https://absg.adventist.org";
-const LANGUAGE = "en";
 const TIME_ZONE = "Africa/Kigali";
 const CACHE_SECONDS = 900;
 
@@ -76,9 +79,11 @@ export type SabbathDaySummary = {
   date: string;
   title: string;
   isToday: boolean;
+  isAvailable?: boolean;
 };
 
 export type SabbathWeek = {
+  isCurrent: boolean;
   quarter: {
     id: string;
     title: string;
@@ -93,6 +98,8 @@ export type SabbathWeek = {
   };
   days: SabbathDaySummary[];
   todayDayId: string;
+  selectedDayId: string;
+  lessons: { id: string; title: string; dateRange: string }[];
   source: typeof SABBATH_SOURCE;
 };
 
@@ -108,6 +115,8 @@ export class SabbathApiError extends Error {
     this.name = "SabbathApiError";
   }
 }
+
+export class SabbathContentUnavailableError extends SabbathApiError {}
 
 function parseApiDate(value: string): Date {
   const [day, month, year] = value.split("/").map(Number);
@@ -143,8 +152,9 @@ function dateKey(value: string): string {
   return date.toISOString().slice(0, 10);
 }
 
-function formatDay(value: string): string {
-  return parseApiDate(value).toLocaleDateString("en-GB", {
+function formatDay(value: string, locale: Locale): string {
+  if (locale === "rw") return formatCalendarDate(parseApiDate(value), locale);
+  return parseApiDate(value).toLocaleDateString(INTL_LOCALES[locale], {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -152,14 +162,15 @@ function formatDay(value: string): string {
   });
 }
 
-function formatRange(start: string, end: string): string {
+function formatRange(start: string, end: string, locale: Locale): string {
+  if (locale === "rw") return `${formatCalendarDate(parseApiDate(start), locale)} – ${formatCalendarDate(parseApiDate(end), locale, true)}`;
   const startDate = parseApiDate(start);
   const endDate = parseApiDate(end);
-  return `${startDate.toLocaleDateString("en-GB", {
+  return `${startDate.toLocaleDateString(INTL_LOCALES[locale], {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
-  })} – ${endDate.toLocaleDateString("en-GB", {
+  })} – ${endDate.toLocaleDateString(INTL_LOCALES[locale], {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -172,12 +183,7 @@ function standardQuarterId(value: string): boolean {
 }
 
 function chooseQuarter(entries: ApiQuarter[], today: Date): ApiQuarter {
-  const standard = entries.filter(
-    (entry) =>
-      standardQuarterId(entry.id) &&
-      (!entry.quarterly_group?.name ||
-        /standard adult/i.test(entry.quarterly_group.name)),
-  );
+  const standard = entries.filter((entry) => standardQuarterId(entry.id));
 
   if (standard.length === 0) {
     throw new SabbathApiError("The official feed has no standard adult quarters.");
@@ -225,8 +231,8 @@ function chooseLesson(lessons: ApiLesson[], today: Date): ApiLesson {
   );
 }
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const url = `${API_BASE}/${LANGUAGE}/${path.replace(/^\/+/, "")}`;
+async function fetchJson<T>(path: string, locale: Locale): Promise<T> {
+  const url = `${API_BASE}/${ADVENTECH_LANGUAGES[locale]}/${path.replace(/^\/+/, "")}`;
   const response = await fetch(url, {
     headers: {
       Accept: "application/json",
@@ -255,6 +261,7 @@ async function fetchJson<T>(path: string): Promise<T> {
 export type SabbathSelection = {
   quarterId?: string;
   lessonId?: string;
+  language?: Locale;
 };
 
 function validateSelection(selection: SabbathSelection): void {
@@ -270,20 +277,22 @@ function validateSelection(selection: SabbathSelection): void {
 
 export async function getWeek(
   selection: SabbathSelection = {},
+  checkAvailability = true,
 ): Promise<SabbathWeek> {
   validateSelection(selection);
+  const locale = selection.language ?? "en";
   const today = todayInTimeZone();
 
   let index: ApiQuarterIndex;
   if (selection.quarterId) {
     index = await fetchJson<ApiQuarterIndex>(
-      `quarterlies/${encodeURIComponent(selection.quarterId)}/index.json`,
+      `quarterlies/${encodeURIComponent(selection.quarterId)}/index.json`, locale,
     );
   } else {
-    const quarterlies = await fetchJson<ApiQuarter[]>("quarterlies/index.json");
+    const quarterlies = await fetchJson<ApiQuarter[]>("quarterlies/index.json", locale);
     const quarter = chooseQuarter(quarterlies, today.date);
     index = await fetchJson<ApiQuarterIndex>(
-      `quarterlies/${encodeURIComponent(quarter.id)}/index.json`,
+      `quarterlies/${encodeURIComponent(quarter.id)}/index.json`, locale,
     );
     if (index.quarterly?.id !== quarter.id) {
       throw new SabbathApiError("The official quarter has an unexpected shape.");
@@ -304,16 +313,16 @@ export async function getWeek(
   }
 
   const lessonIndex = await fetchJson<ApiLessonIndex>(
-    `quarterlies/${encodeURIComponent(quarter.id)}/lessons/${encodeURIComponent(lesson.id)}/index.json`,
+    `quarterlies/${encodeURIComponent(quarter.id)}/lessons/${encodeURIComponent(lesson.id)}/index.json`, locale,
   );
 
   const days = [...lessonIndex.days]
     .filter((day) => /^0[1-7]$/.test(day.id))
     .sort((a, b) => Number(a.id) - Number(b.id))
-    .map((day, index) => ({
+    .map((day) => ({
       id: day.id,
-      label: DAY_LABELS[index] ?? day.title,
-      date: formatDay(day.date),
+      label: translate(locale, DAY_LABELS[Number(day.id) - 1] ?? day.title),
+      date: formatDay(day.date, locale),
       title: day.title,
       isToday: dateKey(day.date) === today.key,
     }));
@@ -323,9 +332,20 @@ export async function getWeek(
   }
 
   const todayDayId = days.find((day) => day.isToday)?.id ?? days[0].id;
-  const officialUrl = `${OFFICIAL_SITE}/${LANGUAGE}/${quarter.id}/${lesson.id}`;
+  const availableDays: SabbathDaySummary[] = locale === 'rw' && checkAvailability
+    ? await Promise.all(days.map(async day => {
+        try {
+          const reading = await fetchJson<ApiDayRead>(`quarterlies/${quarter.id}/lessons/${lesson.id}/days/${day.id}/read/index.json`, locale);
+          return { ...day, isAvailable: Boolean(reading.content) && !/Turacyari gukora aya migisho|Muze kugaruka nyuma/i.test(reading.content) };
+        } catch { return { ...day }; }
+      }))
+    : days;
+  const selectedDayId = availableDays.find(d => d.id === todayDayId && d.isAvailable !== false)?.id
+    ?? availableDays.find(d => d.isAvailable === true)?.id ?? todayDayId;
+  const officialUrl = `https://sabbath-school.adventech.io/${ADVENTECH_LANGUAGES[locale]}/${quarter.id}/${lesson.id}`;
 
   return {
+    isCurrent: today.date >= parseApiDate(lesson.start_date) && today.date <= parseApiDate(lesson.end_date),
     quarter: {
       id: quarter.id,
       title: index.quarterly.title || quarter.title,
@@ -335,11 +355,13 @@ export async function getWeek(
       id: lesson.id,
       number: Number(lesson.id),
       title: lesson.title,
-      dateRange: formatRange(lesson.start_date, lesson.end_date),
+      dateRange: formatRange(lesson.start_date, lesson.end_date, locale),
       officialUrl,
     },
-    days,
+    days: availableDays,
     todayDayId,
+    selectedDayId,
+    lessons: index.lessons.map(entry => ({ id: entry.id, title: entry.title, dateRange: formatRange(entry.start_date, entry.end_date, locale) })),
     source: SABBATH_SOURCE,
   };
 }
@@ -356,18 +378,23 @@ export async function getDayContent(
     throw new SabbathApiError("That day is not a valid lesson day.");
   }
 
-  const week = await getWeek(selection);
+  const week = await getWeek(selection, false);
   const summary = week.days.find((day) => day.id === dayId);
   if (!summary) {
     throw new SabbathApiError("That day is not part of this lesson.");
   }
 
   const payload = await fetchJson<ApiDayRead>(
-    `quarterlies/${encodeURIComponent(week.quarter.id)}/lessons/${encodeURIComponent(week.lesson.id)}/days/${encodeURIComponent(dayId)}/read/index.json`,
+    `quarterlies/${encodeURIComponent(week.quarter.id)}/lessons/${encodeURIComponent(week.lesson.id)}/days/${encodeURIComponent(dayId)}/read/index.json`, selection.language ?? "en",
   );
 
   if (!payload.content || typeof payload.content !== "string") {
     throw new SabbathApiError("The official feed did not include that reading.");
+  }
+
+  // The Kinyarwanda feed returns this notice while its reading is prepared.
+  if (/Turacyari gukora aya migisho|Muze kugaruka nyuma/i.test(payload.content)) {
+    throw new SabbathContentUnavailableError("The publisher has not released this reading yet.");
   }
 
   return {
