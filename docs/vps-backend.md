@@ -47,6 +47,14 @@ After the owner renews the VPS:
 
 The book source PDFs remain on the owner's computer. If temporary archives no longer exist, regenerate them from those PDFs using the preparation script; never upload an incomplete catalogue as the final library.
 
+Before publishing a complete library catalogue, verify every prepared page and original page image on the VPS:
+
+```sh
+python3 /opt/rcasda/scripts/verify-publications.py --root /opt/rcasda/library --expected-books 13 --expected-pages 5296
+```
+
+For an update, pass `--catalog /path/to/staged/catalog.json` to validate the final catalogue before replacing the active one. The verifier checks every page number, catalogue metadata, required cover and scanned image, WebP header, and exact image length. A partial upload cannot pass. The current supplied set contains 13 books, 5,296 pages and 1,276 required images. The public live checks also read the first, middle and last pages of each book and verify the supplied complete Bibiliya Yera catalogue and selected passages.
+
 The UI catalogue is complete in `rw`, `en`, `fr` and `sw`, but the Kinyarwanda, French and Kiswahili wording remains an editorial draft pending native-speaker and church terminology review.
 
 Local validation: `npm run lint`, `npm run typecheck`, `npm run test:mobile`. Live reading checks: `node tests/live-mobile.mjs`, with optional `RCA_API_BASE`. Check public HTTPS through the ingress as well as the internal application. An unpublished official reading is reported as unavailable, separately from a connection or service failure.

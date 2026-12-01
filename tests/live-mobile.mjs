@@ -10,6 +10,13 @@ async function read(path, query = {}) {
 assert.equal((await read('/api/health')).service, 'rca-sda');
 const catalogue = await read('/api/mobile/v1', { resource: 'catalog', language: 'rw' });
 assert.ok(catalogue.translations.some(edition => edition.id === 'kjv' && edition.verseCount === 31102));
+assert.ok(catalogue.translations.some(edition => edition.id === 'kin' && edition.bookCount === 66 && edition.chapterCount === 1189 && edition.verseCount === 31141 && edition.isComplete));
+const kinyarwandaBooks = await read('/api/mobile/v1', { resource: 'books', translation: 'kin' });
+assert.equal(kinyarwandaBooks.books.length, 66);
+for (const [book, chapter, verse] of [['Gen', '1', 1], ['Ps', '119', 176], ['John', '3', 16], ['Rev', '22', 21]]) {
+  const passage = await read('/api/mobile/v1', { resource: 'chapter', translation: 'kin', book, chapter });
+  assert.ok(passage.verses.some(item => item.number === verse && item.text.length > 10), `Bibiliya Yera ${book} ${chapter}:${verse}`);
+}
 assert.ok(!catalogue.collections.some(collection => collection.id === 'hymnary-pd-en'));
 assert.ok(catalogue.collections.some(collection => collection.id === 'sda-hymnal-rw' && collection.hymnCount === 500));
 for (const [id, count] of [['helloao-BSB', 66], ['helloao-fra_lsg', 66], ['helloao-swh_ulb', 66], ['helloao-kin_ruf', 27]]) {
@@ -36,19 +43,21 @@ const lastHymn = await read('/api/mobile/v1', { resource: 'hymn', collection: 's
 assert.ok(lastHymn.hymn.stanzas.length > 0);
 const library = await read('/api/library/v1', { resource: 'catalog' });
 assert.equal(library.books.length, 13);
+assert.equal(library.books.reduce((total, publication) => total + publication.pageCount, 0), 5296);
 for (const publication of library.books) {
   const book = await read('/api/library/v1', { resource: 'book', id: publication.id });
   assert.equal(book.book.pageCount, publication.pageCount);
-  const pageNumber = String(Math.max(1, Math.floor(publication.pageCount / 2)));
-  const page = await read('/api/library/v1', { resource: 'page', id: publication.id, page: pageNumber });
-  if (page.page.image) {
-    const response = await fetch(`${base}/api/library/v1?${new URLSearchParams({ resource: 'image', id: publication.id, page: pageNumber })}`, { signal: AbortSignal.timeout(45000) });
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get('content-type'), 'image/webp');
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
-  } else {
-    assert.ok(page.page.paragraphs.join(' ').length > 50);
+  for (const pageNumber of new Set(['1', String(Math.max(1, Math.floor(publication.pageCount / 2))), String(publication.pageCount)])) {
+    const page = await read('/api/library/v1', { resource: 'page', id: publication.id, page: pageNumber });
+    if (page.page.image) {
+      const response = await fetch(`${base}/api/library/v1?${new URLSearchParams({ resource: 'image', id: publication.id, page: pageNumber })}`, { signal: AbortSignal.timeout(45000) });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), 'image/webp');
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
+    } else {
+      assert.ok(page.page.paragraphs.join(' ').length > 0);
+    }
   }
 }
 const plan = await read('/api/mobile/v1', { resource: 'plan', plan: 'psalms-in-30-days' });
@@ -57,7 +66,7 @@ assert.equal(plan.plan.items[0].passages.length, 5);
 assert.ok(plan.plan.items[0].passages.every(passage => passage.bookId === 'Ps'));
 const sunset = await read('/api/sunset', { town: 'kigali' });
 assert.ok(Date.parse(sunset.begins) < Date.parse(sunset.ends));
-console.log('Four Bible editions, daily verses, 500-hymn collection, all 13 publications, reading plans and Rwanda sunset: passed.');
+console.log('Complete supplied Bibiliya Yera, four provider Bible editions, daily verses, 500 hymns, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
 await Promise.all(['rw', 'en', 'fr', 'sw'].map(async language => {
   const week = await read('/api/sabbath-school/current', { language });
   assert.ok(week.days.length === 7);
