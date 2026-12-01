@@ -3,6 +3,12 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Play hymn": ["Kina indirimbo", "Écouter le cantique", "Cheza wimbo"],
+  "Pause hymn": ["Hagarika indirimbo gato", "Mettre en pause", "Sitisha wimbo"],
+  "Retry audio": ["Ongera ugerageze ijwi", "Réessayer l’audio", "Jaribu sauti tena"],
+  "Hymn audio": ["Ijwi ry’indirimbo", "Audio du cantique", "Sauti ya wimbo"],
+  "Audio unavailable. Try again.": ["Ijwi ntiriboneka. Ongera ugerageze.", "Audio indisponible. Réessayez.", "Sauti haipatikani. Jaribu tena."],
+  "Playback position": ["Aho indirimbo igeze", "Position de lecture", "Nafasi ya uchezaji"],
   "Chorus": ["Gusubiramo", "Refrain", "Kiitikio"],
   "pages": ["amapaji", "pages", "kurasa"],
   "Books in Kinyarwanda": ["Ibitabo mu Kinyarwanda", "Livres en kinyarwanda", "Vitabu vya Kinyarwanda"],

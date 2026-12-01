@@ -37,7 +37,7 @@ for (const language of ['rw', 'fr', 'sw']) {
 }
 assert.ok(catalogue.translations.some(e => e.id === 'bysb' && e.verseCount === 31167 && e.isComplete));
 assert.ok(catalogue.collections.some(c => c.id === 'sda-hymnal-en' && c.hymnCount === 920));
-for (const number of [1, 695, 920]) {
+for (const number of [1, 341, 695, 920]) {
   const { hymn } = await read('/api/mobile/v1', { resource: 'hymn', collection: 'sda-hymnal-en', number: String(number) });
   assert.ok(hymn.stanzas.length > 0);
   if (number === 920) { assert.equal(hymn.audioUrl, null); continue; }
@@ -45,10 +45,12 @@ for (const number of [1, 695, 920]) {
   const head = await fetch(`${base}${hymn.audioUrl}`, { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal(head.headers.get('content-type'), 'audio/mpeg');
-  assert.ok(Number(head.headers.get('content-length')) > 1024);
+  assert.equal(head.headers.get('accept-ranges'), 'bytes');
+  assert.ok(head.headers.get('etag'));
   const audio = await fetch(`${base}${hymn.audioUrl}`, { headers: { Range: 'bytes=0-1023' } });
   assert.equal(audio.status, 206);
   assert.ok(audio.headers.get('content-range').startsWith('bytes 0-1023/'));
+  assert.ok(Number(audio.headers.get('content-range').split('/')[1]) > 1024);
   assert.equal((await audio.arrayBuffer()).byteLength, 1024);
 }
 assert.equal((await fetch(`${base}/api/hymn-audio/v1?number=1`, { headers: { Range: 'bytes=999999999-' } })).status, 416);
@@ -87,7 +89,7 @@ assert.equal(plan.plan.items[0].passages.length, 5);
 assert.ok(plan.plan.items[0].passages.every(passage => passage.bookId === 'Ps'));
 const sunset = await read('/api/sunset', { town: 'kigali' });
 assert.ok(Date.parse(sunset.begins) < Date.parse(sunset.ends));
-console.log('Full Kinyarwanda XML Bible, four supplied JSON editions, daily verses, 500 Kinyarwanda hymns, 920 English hymnal entries, audio streaming, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
+console.log('Full Kinyarwanda XML Bible, three supplied JSON editions, daily verses, 500 Kinyarwanda hymns, 920 English hymnal entries, audio streaming, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
 await Promise.all(['rw', 'en', 'fr', 'sw'].map(async language => {
   const week = await read('/api/sabbath-school/current', { language });
   assert.ok(week.days.length === 7);

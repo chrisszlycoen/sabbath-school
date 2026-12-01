@@ -1,4 +1,10 @@
 {
+  "Play hymn": "Écouter le cantique",
+  "Pause hymn": "Mettre en pause",
+  "Retry audio": "Réessayer l’audio",
+  "Hymn audio": "Audio du cantique",
+  "Audio unavailable. Try again.": "Audio indisponible. Réessayez.",
+  "Playback position": "Position de lecture",
   "Chorus": "Refrain",
   "pages": "pages",
   "Books in Kinyarwanda": "Livres en kinyarwanda",

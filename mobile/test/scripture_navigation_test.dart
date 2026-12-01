@@ -13,19 +13,22 @@ void main() {
     MapEntry('en', 'helloao-BSB'),
     MapEntry('fr', 'helloao-fra_lsg'),
     MapEntry('sw', 'helloao-swh_ulb'),
-    MapEntry('rw', 'helloao-kin_ruf'),
+    MapEntry('rw', 'bysb'),
     MapEntry('rw', 'kin'),
     MapEntry('en', 'kjv'),
   ]) {
     testWidgets(
       '${entry.key} ${entry.value}: lesson reference opens the selected verses in app',
       (tester) async {
-        SharedPreferences.setMockInitialValues({'language': entry.key});
+        SharedPreferences.setMockInitialValues({
+          'language': entry.key,
+          if (entry.value == 'bysb') 'bibleEdition:rw': 'helloao-kin_ruf',
+        });
         final state = (await tester.runAsync(AppState.load))!;
         state.api.close();
         final requests = <Uri>[];
-        final bookId = ['kin', 'kjv'].contains(entry.value) ? 'John' : 'JHN';
-        final bookName = entry.value == 'kin' ? 'Yohana' : 'John';
+        final bookId = ['kin', 'bysb', 'kjv'].contains(entry.value) ? 'John' : 'JHN';
+        final bookName = ['kin', 'bysb'].contains(entry.value) ? 'Yohana' : 'John';
         final edition = {
           'id': entry.value,
           'name': 'Published edition',
@@ -42,7 +45,7 @@ void main() {
             final data = resource == 'catalog'
                 ? {
                     'translations': [
-                      if (entry.value == 'kin')
+                      if (['kin', 'bysb'].contains(entry.value))
                         {
                           'id': 'helloao-kin_ruf',
                           'name': 'Rufumbira New Testament',

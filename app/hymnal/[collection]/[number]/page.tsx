@@ -79,6 +79,7 @@ export default async function HymnPage({ params }: Props) {
           </p>
         </div>
 
+        {hymn.audioUrl ? <audio className="mt-6 w-full" controls preload="none" src={hymn.audioUrl} aria-label={t("Hymn audio")} /> : null}
         <article className="hymn-text page-in mt-8">
           {hymn.stanzas.map((stanza) => {
             const label = stanza.kind === "chorus" ? "Refrain" : `Verse ${++verseCounter}`;

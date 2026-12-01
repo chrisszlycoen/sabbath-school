@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'hymn_audio.dart';
 import 'settings.dart';
 
 class BiblePage extends StatefulWidget {
@@ -41,7 +42,8 @@ class _BiblePageState extends State<BiblePage> {
         for (final edition in records(data['translations']).where(
           (item) =>
               item['languageCode'] == (language ?? state.language) &&
-              number(item, 'verseCount') > 0,
+              number(item, 'verseCount') > 0 &&
+              !['helloao-kin_ruf', 'supplied-rw-nt'].contains(item['id']),
         ))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -813,6 +815,13 @@ class HymnReader extends StatelessWidget {
                   height: 1.3,
                 ),
               ),
+              if (field(hymn, 'audioUrl').isNotEmpty)
+                HymnAudio(
+                  key: ValueKey('$collection:$hymnNumber:${state.server}'),
+                  state: state,
+                  url:
+                      '${state.server.replaceAll(RegExp(r"/$"), "")}${field(hymn, 'audioUrl')}',
+                ),
               if (field(hymn, 'author').isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),

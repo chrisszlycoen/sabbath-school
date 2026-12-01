@@ -51,10 +51,10 @@ Future<void> openScriptureLink(
   if (reference == null || !context.mounted) return;
   final selected = reference;
   final defaultEdition = {
-    'rw': 'kin',
-    'en': 'helloao-BSB',
-    'fr': 'helloao-fra_lsg',
-    'sw': 'helloao-swh_ulb',
+    'rw': 'bysb',
+    'en': 'kjv',
+    'fr': 'supplied-fr',
+    'sw': 'supplied-sw',
   }[state.language]!;
   var editionId =
       state.storage.getString('bibleEdition:${state.language}') ??
@@ -65,6 +65,7 @@ Future<void> openScriptureLink(
         .where(
           (e) =>
               number(e, 'verseCount') > 0 &&
+              !['helloao-kin_ruf', 'supplied-rw-nt'].contains(e['id']) &&
               e['verificationStatus'] != 'UNAVAILABLE',
         )
         .toList();
