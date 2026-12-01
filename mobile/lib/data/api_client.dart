@@ -73,6 +73,8 @@ class ApiClient {
     ...query,
   });
 
+  void clearCatalogue(String locale) => _catalogues.remove(locale);
+
   Future<Json> catalogue(String locale) {
     final cached = _catalogues[locale];
     if (cached != null && cached.expires.isAfter(_now())) return cached.data;

@@ -27,8 +27,12 @@ void main() {
         final state = (await tester.runAsync(AppState.load))!;
         state.api.close();
         final requests = <Uri>[];
-        final bookId = ['kin', 'bysb', 'kjv'].contains(entry.value) ? 'John' : 'JHN';
-        final bookName = ['kin', 'bysb'].contains(entry.value) ? 'Yohana' : 'John';
+        final bookId = ['kin', 'bysb', 'kjv'].contains(entry.value)
+            ? 'John'
+            : 'JHN';
+        final bookName = ['kin', 'bysb'].contains(entry.value)
+            ? 'Yohana'
+            : 'John';
         final edition = {
           'id': entry.value,
           'name': 'Published edition',

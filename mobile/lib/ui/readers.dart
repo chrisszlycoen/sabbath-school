@@ -16,94 +16,132 @@ class BiblePage extends StatefulWidget {
 
 class _BiblePageState extends State<BiblePage> {
   String? language;
+  int catalogueRevision = 0;
   AppState get state => widget.state;
+
+  void refreshCatalogue() {
+    state.api.clearCatalogue(state.language);
+    setState(() => catalogueRevision++);
+  }
+
   @override
   Widget build(BuildContext context) => RequestView(
     state: state,
-    cacheKey: '${state.server}:${state.language}:catalog',
+    cacheKey: '${state.server}:${state.language}:catalog:$catalogueRevision',
     load: () => state.api.catalogue(state.language),
-    builder: (data) => ListView(
-      padding: pagePadding,
-      children: [
-        SectionHeading(state.t('Choose a published edition to read.')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in languageNames.entries)
-              ChoiceChip(
-                label: Text(item.value),
-                selected: (language ?? state.language) == item.key,
-                onSelected: (_) => setState(() => language = item.key),
-              ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        for (final edition in records(data['translations']).where(
-          (item) =>
-              item['languageCode'] == (language ?? state.language) &&
-              number(item, 'verseCount') > 0 &&
-              !['helloao-kin_ruf', 'supplied-rw-nt'].contains(item['id']),
-        ))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(18),
-                leading: const Icon(Icons.menu_book_rounded),
-                title: Text(
-                  field(edition, 'name'),
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                  ),
+    builder: (data) {
+      final editions = records(data['translations'])
+          .where(
+            (item) =>
+                item['languageCode'] == (language ?? state.language) &&
+                !['helloao-kin_ruf', 'supplied-rw-nt'].contains(item['id']),
+          )
+          .toList();
+      return ListView(
+        padding: pagePadding,
+        children: [
+          SectionHeading(state.t('Choose a published edition to read.')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in languageNames.entries)
+                ChoiceChip(
+                  label: Text(item.value),
+                  selected: (language ?? state.language) == item.key,
+                  onSelected: (_) => setState(() => language = item.key),
                 ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    edition['id'] == 'helloao-kin_ruf'
-                        ? state.t('New Testament only · Rufumbira (Uganda)')
-                        : '${field(edition, 'language')} · ${edition['bookCount']} ${state.t('books')}',
-                    style: const TextStyle(height: 1.6),
-                  ),
-                ),
-                onTap: () {
-                  if (number(edition, 'verseCount') > 0 &&
-                      edition['verificationStatus'] != 'UNAVAILABLE') {
-                    state.storage.setString(
-                      'bibleEdition:${state.language}',
-                      field(edition, 'id'),
-                    );
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            BooksPage(state: state, edition: edition),
-                      ),
-                    );
-                  } else {
-                    showDialog<void>(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Text(field(edition, 'name')),
-                        content: SingleChildScrollView(
-                          child: SourceNote(state: state, data: edition),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(state.t('Close')),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: refreshCatalogue,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(state.t('Refresh')),
             ),
           ),
-      ],
-    ),
+          if (editions.isEmpty)
+            EmptyReading(
+              state: state,
+              messageKey:
+                  'No Bible edition is available in this language yet. Choose another language or refresh.',
+              onRetry: refreshCatalogue,
+            ),
+          for (final edition in editions)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(18),
+                  leading: const Icon(Icons.menu_book_rounded),
+                  title: Text(
+                    field(edition, 'name'),
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      number(edition, 'verseCount') == 0 ||
+                              edition['verificationStatus'] == 'UNAVAILABLE'
+                          ? state.t('This edition is not available yet.')
+                          : edition['id'] == 'helloao-kin_ruf'
+                          ? state.t('New Testament only · Rufumbira (Uganda)')
+                          : '${field(edition, 'language')} · ${edition['bookCount']} ${state.t('books')}',
+                      style: const TextStyle(height: 1.6),
+                    ),
+                  ),
+                  onTap: () {
+                    if (number(edition, 'verseCount') > 0 &&
+                        edition['verificationStatus'] != 'UNAVAILABLE') {
+                      state.storage.setString(
+                        'bibleEdition:${state.language}',
+                        field(edition, 'id'),
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              BooksPage(state: state, edition: edition),
+                        ),
+                      );
+                    } else {
+                      showDialog<void>(
+                        context: context,
+                        builder: (_) => AlertDialog(
+                          title: Text(field(edition, 'name')),
+                          content: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  state.t('This edition is not available yet.'),
+                                ),
+                                const SizedBox(height: 12),
+                                SourceNote(state: state, data: edition),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: Text(state.t('Close')),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 
