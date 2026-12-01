@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'adaptive_layout.dart';
 import 'settings.dart';
 
 Future<Json> publicationRequest(
@@ -39,78 +40,82 @@ class PublicationsShelf extends StatelessWidget {
           style: const TextStyle(height: 1.6),
         ),
         const SizedBox(height: 18),
-        for (final book in records(data['books']))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        PublicationDetails(state: state, book: book),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BookCover(book: book, width: 78),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              field(book, 'title'),
-                              style: const TextStyle(
-                                fontFamily: 'serif',
-                                fontSize: 21,
-                                height: 1.3,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (field(book, 'author').isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(field(book, 'author')),
-                              ),
-                            const SizedBox(height: 10),
-                            Text(
-                              '${book['pageCount']} ${state.t('pages')} · Ikinyarwanda',
-                              style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                                height: 1.5,
-                              ),
-                            ),
-                            if (state.storage.containsKey(
-                              'publication:${book['id']}',
-                            ))
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  '${state.t('Continue reading')} · ${state.t('Page')} ${state.storage.getInt('publication:${book['id']}')}',
+        AdaptiveTiles(
+          children: [
+            for (final book in records(data['books']))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            PublicationDetails(state: state, book: book),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          BookCover(book: book, width: 78),
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  field(book, 'title'),
+                                  style: const TextStyle(
+                                    fontFamily: 'serif',
+                                    fontSize: 21,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (field(book, 'author').isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(field(book, 'author')),
+                                  ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  '${book['pageCount']} ${state.t('pages')} · Ikinyarwanda',
                                   style: TextStyle(
                                     color: Theme.of(
                                       context,
-                                    ).colorScheme.primary,
+                                    ).colorScheme.onSurfaceVariant,
+                                    height: 1.5,
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
+                                if (state.storage.containsKey(
+                                  'publication:${book['id']}',
+                                ))
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      '${state.t('Continue reading')} · ${state.t('Page')} ${state.storage.getInt('publication:${book['id']}')}',
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
                       ),
-                      const Icon(Icons.chevron_right_rounded),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
+        ),
       ],
     ),
   );
@@ -156,6 +161,8 @@ class BookCover extends StatelessWidget {
             ExcludeSemantics(
               child: Text(
                 field(book, 'title'),
+                // Decorative cover type; the accessible title beside it scales.
+                textScaler: TextScaler.noScaling,
                 maxLines: 5,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

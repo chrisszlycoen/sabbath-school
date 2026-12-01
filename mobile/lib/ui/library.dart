@@ -147,6 +147,22 @@ class LibraryPage extends StatelessWidget {
           ),
         ),
       SectionHeading(state.t('History')),
+      Text(
+        state.t('Reading history clears automatically after 2 days.'),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          height: 1.6,
+        ),
+      ),
+      if (state.history.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: state.clearHistory,
+            icon: const Icon(Icons.delete_sweep_outlined),
+            label: Text(state.t('Clear reading history')),
+          ),
+        ),
       if (state.history.isEmpty)
         Text(
           state.t(

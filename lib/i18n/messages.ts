@@ -3,6 +3,11 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "On this device": ["Kuri iki gikoresho", "Sur cet appareil", "Kwenye kifaa hiki"],
+  "Reading history clears automatically after 2 days.": ["Amateka yo gusoma yisiba nyuma y’iminsi 2.", "L’historique de lecture s’efface automatiquement après 2 jours.", "Historia ya usomaji hufutwa kiotomatiki baada ya siku 2."],
+  "Bookmarks, notes and reading progress stay until you remove them.": ["Ibimenyetso, inyandiko zawe n’aho ugeze usoma bigumaho kugeza ubisibye.", "Les signets, notes et progrès de lecture restent jusqu’à leur suppression.", "Alamisho, maelezo na maendeleo ya usomaji huhifadhiwa hadi utakapoviondoa."],
+  "Clear reading history": ["Siba amateka yo gusoma", "Effacer l’historique de lecture", "Futa historia ya usomaji"],
+  "History cleared": ["Amateka yasibwe", "Historique effacé", "Historia imefutwa"],
   "Play hymn": ["Kina indirimbo", "Écouter le cantique", "Cheza wimbo"],
   "Pause hymn": ["Hagarika indirimbo gato", "Mettre en pause", "Sitisha wimbo"],
   "Retry audio": ["Ongera ugerageze ijwi", "Réessayer l’audio", "Jaribu sauti tena"],

@@ -111,24 +111,60 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           SectionHeading(state.t('Appearance')),
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            children: [
-              for (final value in [
-                ('light', 'Light'),
-                ('sepia', 'Sepia'),
-                ('dark', 'Dark'),
-              ])
-                ChoiceChip(
-                  label: Text(state.t(value.$2)),
-                  selected: state.appearance == value.$1,
-                  onSelected: (_) => state.setAppearance(value.$1),
-                ),
-            ],
+          _AppearancePicker(state: state),
+          SectionHeading(state.t('On this device')),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.auto_delete_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    state.t(
+                      'Reading history clears automatically after 2 days.',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    state.t(
+                      'Bookmarks, notes and reading progress stay until you remove them.',
+                    ),
+                    style: TextStyle(
+                      height: 1.6,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: state.history.isEmpty
+                        ? null
+                        : () async {
+                            await state.clearHistory();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(state.t('History cleared')),
+                                ),
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                    label: Text(state.t('Clear reading history')),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 20),
-          Text(state.t('Saved on this device.')),
           if (const bool.fromEnvironment('ALLOW_BACKEND_OVERRIDE')) ...[
             SectionHeading(state.t('Server address')),
             OutlinedButton(
@@ -157,7 +193,7 @@ class SettingsPage extends StatelessWidget {
             child: Text(state.t('Sources & licensing')),
           ),
           const SizedBox(height: 12),
-          const Text('RCA SDA · 1.1.0', style: TextStyle(fontSize: 13)),
+          const Text('RCA SDA · 1.2.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
@@ -197,6 +233,94 @@ class SettingsPage extends StatelessWidget {
     if (result != null) await state.setServer(result);
     controller.dispose();
   }
+}
+
+class _AppearancePicker extends StatelessWidget {
+  const _AppearancePicker({required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      for (final option in [
+        ('light', 'Light', const Color(0xFFFAF7F2), const Color(0xFF7B2836)),
+        ('sepia', 'Sepia', const Color(0xFFF0E3CF), const Color(0xFF795A40)),
+        ('dark', 'Dark', const Color(0xFF242024), const Color(0xFFF3B2BA)),
+      ])
+        Semantics(
+          selected: state.appearance == option.$1,
+          button: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => state.setAppearance(option.$1),
+              child: SizedBox(
+                width: 100,
+                child: Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      height: 100,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: option.$3,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            state.appearance == option.$1
+                                ? Icons.check_circle_rounded
+                                : Icons.menu_book_rounded,
+                            color: option.$4,
+                            size: 24,
+                          ),
+                          const Spacer(),
+                          Container(
+                            height: 5,
+                            width: 46,
+                            decoration: BoxDecoration(
+                              color: option.$4.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Container(
+                            height: 5,
+                            width: 32,
+                            decoration: BoxDecoration(
+                              color: option.$4.withValues(alpha: .25),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        state.t(option.$2),
+                        style: TextStyle(
+                          fontWeight: state.appearance == option.$1
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 class SourcesPage extends StatelessWidget {

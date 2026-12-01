@@ -1,4 +1,9 @@
 {
+  "On this device": "Sur cet appareil",
+  "Reading history clears automatically after 2 days.": "L’historique de lecture s’efface automatiquement après 2 jours.",
+  "Bookmarks, notes and reading progress stay until you remove them.": "Les signets, notes et progrès de lecture restent jusqu’à leur suppression.",
+  "Clear reading history": "Effacer l’historique de lecture",
+  "History cleared": "Historique effacé",
   "Play hymn": "Écouter le cantique",
   "Pause hymn": "Mettre en pause",
   "Retry audio": "Réessayer l’audio",

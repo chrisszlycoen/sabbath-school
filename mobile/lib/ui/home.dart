@@ -4,97 +4,259 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'library.dart';
 import 'readers.dart';
+import 'sunset_card.dart';
+import 'worship_art.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state, required this.onSelect});
   final AppState state;
   final ValueChanged<int> onSelect;
+
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: pagePadding,
-    children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/hero-open-bible.jpg',
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0xFF241416).withValues(alpha: .45),
-                      const Color(0xFF241416).withValues(alpha: .95),
-                    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 900;
+      final colors = Theme.of(context).colorScheme;
+      final hero = _Welcome(state: state, onRead: () => onSelect(1));
+      final verse = _DailyVerse(state: state, onBrowse: () => onSelect(1));
+      final worship = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeading(state.t('Make time for worship')),
+          for (final resource in [
+            (2, 'Songs for worship', 'Hymnal', Icons.music_note_rounded),
+            (3, 'This week’s lesson', 'Study', Icons.auto_stories_rounded),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onSelect(resource.$1),
+                  child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            resource.$4,
+                            color: colors.onPrimaryContainer,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                state.t(resource.$3),
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                state.t(resource.$2),
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded, size: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 36, 24, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    state.t('For you and your family'),
-                    style: const TextStyle(
-                      color: Color(0xFFE9CBB6),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+        ],
+      );
+      final reading = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          hero,
+          if (state.history.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                leading: Icon(Icons.history_rounded, color: colors.primary),
+                title: Text(
+                  state.t('Continue reading'),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colors.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    state.t('A little time with God.'),
-                    style: const TextStyle(
-                      fontFamily: 'serif',
-                      color: Colors.white,
-                      fontSize: 34,
-                      height: 1.2,
-                    ),
+                ),
+                subtitle: Text(
+                  field(state.history.first, 'title'),
+                  style: TextStyle(
+                    fontSize: 17,
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    state.t('Read, sing and study. At your own pace.'),
-                    style: const TextStyle(
-                      color: Color(0xFFF0E6E4),
-                      fontSize: 17,
-                      height: 1.65,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: () => onSelect(1),
-                    icon: const Icon(Icons.menu_book_rounded),
-                    label: Text(state.t('Open the Bible')),
-                  ),
-                ],
+                ),
+                trailing: const Icon(Icons.arrow_forward_rounded),
+                onTap: () => openSaved(context, state, state.history.first),
               ),
             ),
           ],
-        ),
+          verse,
+        ],
+      );
+      return ListView(
+        padding: EdgeInsets.fromLTRB(wide ? 28 : 20, 12, wide ? 32 : 20, 32),
+        children: [
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 6, child: reading),
+                const SizedBox(width: 24),
+                Expanded(
+                  flex: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SunsetCard(state: state),
+                      worship,
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            reading,
+            worship,
+            const SizedBox(height: 10),
+            SunsetCard(state: state),
+          ],
+          const SizedBox(height: 28),
+          Text(
+            state.t('No account needed to start.'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.state, required this.onRead});
+  final AppState state;
+  final VoidCallback onRead;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('welcome-panel'),
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF79313F), Color(0xFF432331), Color(0xFF30222E)],
       ),
-      if (state.history.isNotEmpty) ...[
-        SectionHeading(state.t('Continue reading')),
-        Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: const Icon(Icons.history_rounded),
-            title: Text(field(state.history.first, 'title')),
-            subtitle: Text(state.t('Pick up where you left off.')),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => openSaved(context, state, state.history.first),
+    ),
+    child: Stack(
+      children: [
+        const Positioned(right: 8, top: -8, child: PeaceDove(size: 120)),
+        Positioned(
+          right: -80,
+          bottom: -160,
+          child: Container(
+            width: 350,
+            height: 350,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: const Color(0xFFE8C99E).withValues(alpha: .12),
+                width: 35,
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 86),
+                child: Text(
+                  state.t('For you and your family'),
+                  style: const TextStyle(
+                    color: Color(0xFFECD1B1),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 42),
+              Text(
+                state.t('A little time with God.'),
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  color: Color(0xFFFFF5E8),
+                  fontSize: 38,
+                  height: 1.15,
+                  letterSpacing: -.7,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                state.t('Read, sing and study. At your own pace.'),
+                style: const TextStyle(
+                  color: Color(0xFFEAD8D8),
+                  fontSize: 16,
+                  height: 1.6,
+                ),
+              ),
+              const SizedBox(height: 26),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFF4E3C9),
+                  foregroundColor: const Color(0xFF4B2330),
+                ),
+                onPressed: onRead,
+                icon: const Icon(Icons.menu_book_rounded, size: 20),
+                label: Text(state.t('Open the Bible')),
+              ),
+            ],
           ),
         ),
       ],
+    ),
+  );
+}
+
+class _DailyVerse extends StatelessWidget {
+  const _DailyVerse({required this.state, required this.onBrowse});
+  final AppState state;
+  final VoidCallback onBrowse;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
       SectionHeading(state.t('Verse for today')),
       RequestView(
         state: state,
@@ -106,7 +268,7 @@ class HomePage extends StatelessWidget {
           if (verse is! Map) {
             return Card(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -116,7 +278,7 @@ class HomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     TextButton(
-                      onPressed: () => onSelect(1),
+                      onPressed: onBrowse,
                       child: Text(state.t('Browse Bible editions')),
                     ),
                   ],
@@ -125,22 +287,38 @@ class HomePage extends StatelessWidget {
             );
           }
           final value = Map<String, dynamic>.from(verse);
+          final colors = Theme.of(context).colorScheme;
           return Card(
             child: Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(26),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Icon(
+                    Icons.format_quote_rounded,
+                    size: 36,
+                    color: colors.primary,
+                  ),
+                  const SizedBox(height: 10),
                   SelectableText(
                     field(value, 'text'),
                     style: readingStyle(state),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   Text(
-                    '${value['bookName']} ${value['chapter']}:${value['verse']} · ${value['translationName']}',
+                    '${value['bookName']} ${value['chapter']}:${value['verse']}',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    field(value, 'translationName'),
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
                       height: 1.5,
+                      fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -157,7 +335,7 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    icon: const Icon(Icons.arrow_forward_rounded),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                     label: Text(state.t('Read the chapter')),
                   ),
                 ],
@@ -166,189 +344,6 @@ class HomePage extends StatelessWidget {
           );
         },
       ),
-      SectionHeading(state.t('Make time for worship')),
-      for (final resource in [
-        (
-          2,
-          'Songs for worship',
-          'hymnal-music-book.jpg',
-          Icons.music_note_rounded,
-        ),
-        (
-          3,
-          'This week’s lesson',
-          'study-together.jpg',
-          Icons.auto_stories_rounded,
-        ),
-      ])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => onSelect(resource.$1),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/images/${resource.$3}',
-                    width: 96,
-                    height: 116,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        state.t(resource.$2),
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.only(right: 12),
-                    child: Icon(Icons.chevron_right_rounded),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      const SizedBox(height: 10),
-      SunsetCard(state: state),
-      const SizedBox(height: 24),
-      Text(
-        state.t('No account needed to start.'),
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
     ],
   );
-}
-
-class SunsetCard extends StatefulWidget {
-  const SunsetCard({super.key, required this.state});
-  final AppState state;
-  @override
-  State<SunsetCard> createState() => _SunsetCardState();
-}
-
-class _SunsetCardState extends State<SunsetCard> {
-  static const towns = {
-    'kigali': 'Kigali',
-    'huye': 'Huye',
-    'musanze': 'Musanze',
-    'rubavu': 'Rubavu',
-    'rusizi': 'Rusizi',
-    'nyagatare': 'Nyagatare',
-    'rwamagana': 'Rwamagana',
-  };
-  late String town;
-  @override
-  void initState() {
-    super.initState();
-    final stored = widget.state.storage.getString('town');
-    town = towns.containsKey(stored) ? stored! : 'kigali';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.wb_twilight_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    state.t('Sunset in Rwanda'),
-                    style: const TextStyle(fontSize: 20, fontFamily: 'serif'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            DropdownButtonFormField<String>(
-              initialValue: town,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: state.t('Choose a town')),
-              items: [
-                for (final entry in towns.entries)
-                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => town = value);
-                state.storage.setString('town', value);
-              },
-            ),
-            const SizedBox(height: 18),
-            RequestView(
-              state: state,
-              cacheKey: '${state.server}:sunset:$town',
-              load: () => state.api.get('/api/sunset', {'town': town}),
-              builder: (data) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final entry in [
-                    ('Sabbath begins', 'begins'),
-                    ('Sabbath ends', 'ends'),
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(state.t(entry.$1)),
-                          const SizedBox(height: 4),
-                          Text(
-                            _sunsetTime(field(data, entry.$2)),
-                            style: TextStyle(
-                              fontSize: 25,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  Text(
-                    state.t(
-                      'Estimated sunset for the selected town. Local conditions may vary.',
-                    ),
-                    style: const TextStyle(fontSize: 13, height: 1.6),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        openPublishedLink('https://sunrise-sunset.org/'),
-                    child: const Text('Sunrise-Sunset.org'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _sunsetTime(String text) {
-    final value = DateTime.tryParse(
-      text,
-    )?.toUtc().add(const Duration(hours: 2));
-    if (value == null) return '—';
-    return '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year} · ${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
-  }
 }
