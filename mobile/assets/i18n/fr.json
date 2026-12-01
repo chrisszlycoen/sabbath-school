@@ -1,4 +1,11 @@
 {
+  "Playback speed": "Vitesse de lecture",
+  "Could not change playback speed. Try again.": "Impossible de modifier la vitesse. Réessayez.",
+  "This collection is not available yet.": "Ce recueil n’est pas encore disponible.",
+  "Published texts and recordings belong to their respective publishers and rights holders.": "Les textes et enregistrements publiés appartiennent à leurs éditeurs et titulaires de droits respectifs.",
+  "Some supplied collections are awaiting editorial and permission review. Source details remain available in Settings.": "Certains recueils fournis attendent une vérification éditoriale et des autorisations. Les sources restent consultables dans les Réglages.",
+  "View sources": "Voir les sources",
+  "Continue": "Continuer",
   "On this device": "Sur cet appareil",
   "Reading history clears automatically after 2 days.": "L’historique de lecture s’efface automatiquement après 2 jours.",
   "Bookmarks, notes and reading progress stay until you remove them.": "Les signets, notes et progrès de lecture restent jusqu’à leur suppression.",

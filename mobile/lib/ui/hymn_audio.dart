@@ -79,6 +79,8 @@ class _HymnAudioState extends State<HymnAudio> with WidgetsBindingObserver {
         subscriptions.add(audio.errorStream.listen((_) => error()));
         await audio.setUrl(widget.url).timeout(const Duration(seconds: 30));
         if (!mounted) return;
+        await audio.setSpeed(widget.state.playbackSpeed);
+        if (!mounted) return;
         setState(() => loading = false);
       }
       if (!mounted) return;
@@ -111,6 +113,25 @@ class _HymnAudioState extends State<HymnAudio> with WidgetsBindingObserver {
 
   String clock(Duration value) =>
       '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  Future<void> changeSpeed(double value) async {
+    try {
+      if (player != null && !failed) await player!.setSpeed(value);
+      if (!mounted) return;
+      await widget.state.setPlaybackSpeed(value);
+      refresh();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.state.t('Could not change playback speed. Try again.'),
+            ),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Card(
@@ -153,7 +174,54 @@ class _HymnAudioState extends State<HymnAudio> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
               Text('${clock(position)} / ${clock(duration)}'),
+              PopupMenuButton<double>(
+                tooltip: widget.state.t('Playback speed'),
+                enabled: !loading,
+                initialValue: widget.state.playbackSpeed,
+                onSelected: changeSpeed,
+                itemBuilder: (_) => [
+                  for (final value in AppState.playbackSpeeds)
+                    CheckedPopupMenuItem(
+                      value: value,
+                      checked: widget.state.playbackSpeed == value,
+                      child: Text(
+                        '${value.toString().replaceFirst(RegExp(r"\.0$"), "")}×',
+                      ),
+                    ),
+                ],
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.speed_rounded, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${widget.state.playbackSpeed.toString().replaceFirst(RegExp(r"\.0$"), "")}×',
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.expand_more_rounded, size: 18),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
           Slider(

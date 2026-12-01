@@ -6,6 +6,7 @@ import 'common.dart';
 import 'settings.dart';
 import 'scripture_links.dart';
 import '../data/scripture_reference.dart';
+import '../data/memory_verse.dart';
 
 class StudyPage extends StatefulWidget {
   const StudyPage({
@@ -216,7 +217,9 @@ class _LessonBodyState extends State<_LessonBody> {
               const SizedBox(height: 18),
               SelectionArea(
                 child: HtmlWidget(
-                  prepareScriptureHtml(field(data, 'contentHtml')),
+                  emphasizeMemoryVerse(
+                    prepareScriptureHtml(field(data, 'contentHtml')),
+                  ),
                   textStyle: readingStyle(state),
                   onTapUrl: (url) async {
                     await openScriptureLink(

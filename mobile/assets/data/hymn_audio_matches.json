@@ -1,0 +1,1868 @@
+{
+  "source": {
+    "title": "Indirimbo zo Guhimbaza Imana - 500 hymns",
+    "pageCount": 560,
+    "sha256": "5b1dc2a35d583f8fd941d745a749f2e25bd8fc17d0f239961095a54e6eedaa65",
+    "englishSha256": "3df5764679c9dc1b36492907581686b0f1d09c269be5552767d96321cbd6d95a"
+  },
+  "matches": [
+    {
+      "kinyarwanda": 1,
+      "english": 368,
+      "page": 10,
+      "basis": "printed-sdah",
+      "englishTitle": "Watchman, Blow the Gospel Trumpet"
+    },
+    {
+      "kinyarwanda": 3,
+      "english": 206,
+      "page": 12,
+      "basis": "printed-sdah",
+      "englishTitle": "Face to Face"
+    },
+    {
+      "kinyarwanda": 4,
+      "english": 442,
+      "page": 13,
+      "basis": "printed-sdah",
+      "englishTitle": "How Sweet Are the Tidings"
+    },
+    {
+      "kinyarwanda": 5,
+      "english": 439,
+      "page": 14,
+      "basis": "printed-sdah",
+      "englishTitle": "How Far From Home?"
+    },
+    {
+      "kinyarwanda": 6,
+      "english": 598,
+      "page": 15,
+      "basis": "printed-sdah",
+      "englishTitle": "Watch, Ye Saints"
+    },
+    {
+      "kinyarwanda": 7,
+      "english": 218,
+      "page": 16,
+      "basis": "printed-sdah",
+      "englishTitle": "When He Cometh"
+    },
+    {
+      "kinyarwanda": 8,
+      "english": 216,
+      "page": 17,
+      "basis": "printed-sdah",
+      "englishTitle": "When the Roll Is Called Up Yonder"
+    },
+    {
+      "kinyarwanda": 9,
+      "english": 213,
+      "page": 18,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus Is Coming Again"
+    },
+    {
+      "kinyarwanda": 10,
+      "english": 432,
+      "page": 19,
+      "basis": "printed-sdah",
+      "englishTitle": "Shall We Gather at the River"
+    },
+    {
+      "kinyarwanda": 11,
+      "english": 623,
+      "page": 20,
+      "basis": "printed-sdah",
+      "englishTitle": "I Will Follow Thee"
+    },
+    {
+      "kinyarwanda": 12,
+      "english": 336,
+      "page": 21,
+      "basis": "printed-sdah",
+      "englishTitle": "There Is a Fountain"
+    },
+    {
+      "kinyarwanda": 13,
+      "english": 318,
+      "page": 23,
+      "basis": "printed-sdah",
+      "englishTitle": "Whiter Than Snow"
+    },
+    {
+      "kinyarwanda": 15,
+      "english": 190,
+      "page": 25,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus Loves Me"
+    },
+    {
+      "kinyarwanda": 17,
+      "english": 579,
+      "page": 27,
+      "basis": "printed-sdah",
+      "englishTitle": "'Tis Love That Makes Us Happy"
+    },
+    {
+      "kinyarwanda": 18,
+      "english": 612,
+      "page": 28,
+      "basis": "printed-sdah",
+      "englishTitle": "Onward, Christian Soldiers!"
+    },
+    {
+      "kinyarwanda": 19,
+      "english": 605,
+      "page": 30,
+      "basis": "printed-sdah",
+      "englishTitle": "My Soul, Be on Thy Guard"
+    },
+    {
+      "kinyarwanda": 20,
+      "english": 611,
+      "page": 31,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Awake, My Soul"
+    },
+    {
+      "kinyarwanda": 21,
+      "english": 307,
+      "page": 32,
+      "basis": "printed-sdah",
+      "englishTitle": "I Am Coming to the Cross"
+    },
+    {
+      "kinyarwanda": 23,
+      "english": 260,
+      "page": 34,
+      "basis": "printed-sdah",
+      "englishTitle": "Hover O'er Me, Holy Spirit"
+    },
+    {
+      "kinyarwanda": 24,
+      "english": 483,
+      "page": 35,
+      "basis": "printed-sdah",
+      "englishTitle": "I Need Thee Every Hour"
+    },
+    {
+      "kinyarwanda": 25,
+      "english": 309,
+      "page": 36,
+      "basis": "printed-sdah",
+      "englishTitle": "I Surrender All"
+    },
+    {
+      "kinyarwanda": 26,
+      "english": 313,
+      "page": 37,
+      "basis": "printed-sdah",
+      "englishTitle": "Just as I Am"
+    },
+    {
+      "kinyarwanda": 28,
+      "english": 500,
+      "page": 39,
+      "basis": "printed-sdah",
+      "englishTitle": "Take Time to Be Holy"
+    },
+    {
+      "kinyarwanda": 29,
+      "english": 50,
+      "page": 40,
+      "basis": "printed-sdah",
+      "englishTitle": "Abide With Me"
+    },
+    {
+      "kinyarwanda": 30,
+      "english": 51,
+      "page": 41,
+      "basis": "printed-sdah",
+      "englishTitle": "Day Is Dying in the West"
+    },
+    {
+      "kinyarwanda": 31,
+      "english": 502,
+      "page": 43,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Sun of My Soul"
+    },
+    {
+      "kinyarwanda": 32,
+      "english": 528,
+      "page": 44,
+      "basis": "printed-sdah",
+      "englishTitle": "A Shelter in the Time of Storm"
+    },
+    {
+      "kinyarwanda": 33,
+      "english": 537,
+      "page": 45,
+      "basis": "printed-sdah",
+      "englishTitle": "He Leadeth Me"
+    },
+    {
+      "kinyarwanda": 34,
+      "english": 530,
+      "page": 46,
+      "basis": "printed-sdah",
+      "englishTitle": "It Is Well With My Soul"
+    },
+    {
+      "kinyarwanda": 35,
+      "english": 469,
+      "page": 48,
+      "basis": "printed-sdah",
+      "englishTitle": "Leaning on the Everlasting Arms"
+    },
+    {
+      "kinyarwanda": 36,
+      "english": 517,
+      "page": 49,
+      "basis": "printed-sdah",
+      "englishTitle": "My Faith Looks Up to Thee"
+    },
+    {
+      "kinyarwanda": 37,
+      "english": 473,
+      "page": 50,
+      "basis": "printed-sdah",
+      "englishTitle": "Nearer My God, to Thee"
+    },
+    {
+      "kinyarwanda": 39,
+      "english": 522,
+      "page": 52,
+      "basis": "printed-sdah",
+      "englishTitle": "My Hope Is Built on Nothing Less"
+    },
+    {
+      "kinyarwanda": 40,
+      "english": 590,
+      "page": 53,
+      "basis": "printed-sdah",
+      "englishTitle": "Trust and Obey"
+    },
+    {
+      "kinyarwanda": 41,
+      "english": 65,
+      "page": 54,
+      "basis": "printed-sdah",
+      "englishTitle": "God Be With You"
+    },
+    {
+      "kinyarwanda": 45,
+      "english": 272,
+      "page": 58,
+      "basis": "printed-sdah",
+      "englishTitle": "Give Me the Bible"
+    },
+    {
+      "kinyarwanda": 46,
+      "english": 286,
+      "page": 59,
+      "basis": "printed-sdah",
+      "englishTitle": "Wonderful Words of Life"
+    },
+    {
+      "kinyarwanda": 47,
+      "english": 620,
+      "page": 60,
+      "basis": "printed-sdah",
+      "englishTitle": "On Jordan's Stormy Banks"
+    },
+    {
+      "kinyarwanda": 48,
+      "english": 430,
+      "page": 61,
+      "basis": "printed-sdah",
+      "englishTitle": "Joy By and By"
+    },
+    {
+      "kinyarwanda": 51,
+      "english": 258,
+      "page": 64,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Baptize Us Anew"
+    },
+    {
+      "kinyarwanda": 52,
+      "english": 334,
+      "page": 65,
+      "basis": "printed-heading-and-tune-correction",
+      "englishTitle": "Come, Thou Fount of Every Blessing",
+      "printedSdah": 258,
+      "printedHeading": "COME, THOU FOUNT",
+      "printedTuneOrComposer": "Nettleton"
+    },
+    {
+      "kinyarwanda": 59,
+      "english": 490,
+      "page": 72,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, Lover of My Soul"
+    },
+    {
+      "kinyarwanda": 60,
+      "english": 242,
+      "page": 73,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, Thou Joy of Loving Hearts"
+    },
+    {
+      "kinyarwanda": 61,
+      "english": 245,
+      "page": 74,
+      "basis": "printed-sdah",
+      "englishTitle": "More About Jesus"
+    },
+    {
+      "kinyarwanda": 62,
+      "english": 321,
+      "page": 75,
+      "basis": "printed-sdah",
+      "englishTitle": "My Jesus, I Love Thee"
+    },
+    {
+      "kinyarwanda": 65,
+      "english": 524,
+      "page": 79,
+      "basis": "printed-sdah",
+      "englishTitle": "'Tis So Sweet to Trust in Jesus"
+    },
+    {
+      "kinyarwanda": 67,
+      "english": 422,
+      "page": 81,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Marching to Zion"
+    },
+    {
+      "kinyarwanda": 68,
+      "english": 338,
+      "page": 82,
+      "basis": "printed-sdah",
+      "englishTitle": "Redeemed!"
+    },
+    {
+      "kinyarwanda": 72,
+      "english": 416,
+      "page": 86,
+      "basis": "printed-sdah",
+      "englishTitle": "The Judgment Has Set"
+    },
+    {
+      "kinyarwanda": 75,
+      "english": 361,
+      "page": 89,
+      "basis": "printed-sdah",
+      "englishTitle": "Hark! 'Tis the Shepherd's Voice I Hear"
+    },
+    {
+      "kinyarwanda": 76,
+      "english": 367,
+      "page": 90,
+      "basis": "printed-sdah",
+      "englishTitle": "Rescue the Perishing"
+    },
+    {
+      "kinyarwanda": 77,
+      "english": 457,
+      "page": 91,
+      "basis": "printed-sdah",
+      "englishTitle": "I Love to Tell the Story"
+    },
+    {
+      "kinyarwanda": 78,
+      "english": 373,
+      "page": 93,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Seeking the Lost"
+    },
+    {
+      "kinyarwanda": 79,
+      "english": 358,
+      "page": 94,
+      "basis": "printed-sdah",
+      "englishTitle": "Far and Near the Fields Are Teeming"
+    },
+    {
+      "kinyarwanda": 81,
+      "english": 375,
+      "page": 96,
+      "basis": "printed-sdah",
+      "englishTitle": "Work For the Night Is Coming"
+    },
+    {
+      "kinyarwanda": 82,
+      "english": 39,
+      "page": 97,
+      "basis": "printed-sdah",
+      "englishTitle": "Lord, in the Morning"
+    },
+    {
+      "kinyarwanda": 83,
+      "english": 250,
+      "page": 98,
+      "basis": "printed-sdah",
+      "englishTitle": "O for a Thousand Tongues to Sing"
+    },
+    {
+      "kinyarwanda": 84,
+      "english": 694,
+      "page": 99,
+      "basis": "printed-sdah",
+      "englishTitle": "Praise God, From Whom All Blessings"
+    },
+    {
+      "kinyarwanda": 85,
+      "english": 88,
+      "page": 100,
+      "basis": "printed-sdah",
+      "englishTitle": "I Sing the Mighty Power of God"
+    },
+    {
+      "kinyarwanda": 86,
+      "english": 83,
+      "page": 101,
+      "basis": "printed-sdah",
+      "englishTitle": "O Worship the King"
+    },
+    {
+      "kinyarwanda": 88,
+      "english": 569,
+      "page": 103,
+      "basis": "printed-sdah",
+      "englishTitle": "Pass Me Not, O Gentle Savior"
+    },
+    {
+      "kinyarwanda": 89,
+      "english": 478,
+      "page": 104,
+      "basis": "printed-sdah",
+      "englishTitle": "Sweet Hour of Prayer"
+    },
+    {
+      "kinyarwanda": 91,
+      "english": 375,
+      "page": 106,
+      "basis": "printed-sdah",
+      "englishTitle": "Work For the Night Is Coming"
+    },
+    {
+      "kinyarwanda": 92,
+      "english": 388,
+      "page": 108,
+      "basis": "printed-sdah",
+      "englishTitle": "Don't Forget the Sabbath"
+    },
+    {
+      "kinyarwanda": 95,
+      "english": 384,
+      "page": 112,
+      "basis": "printed-sdah",
+      "englishTitle": "Safely Through Another Week"
+    },
+    {
+      "kinyarwanda": 96,
+      "english": 391,
+      "page": 113,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Welcome, Welcome, Day of Rest"
+    },
+    {
+      "kinyarwanda": 97,
+      "english": 340,
+      "page": 114,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus Saves"
+    },
+    {
+      "kinyarwanda": 100,
+      "english": 499,
+      "page": 117,
+      "basis": "printed-sdah",
+      "englishTitle": "What a Friend We Have in Jesus"
+    },
+    {
+      "kinyarwanda": 107,
+      "english": 152,
+      "page": 125,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Tell Me the Story of Jesus"
+    },
+    {
+      "kinyarwanda": 113,
+      "english": 287,
+      "page": 132,
+      "basis": "printed-sdah",
+      "englishTitle": "Softly and Tenderly"
+    },
+    {
+      "kinyarwanda": 115,
+      "english": 254,
+      "page": 134,
+      "basis": "printed-sdah",
+      "englishTitle": "The Great Physician Now Is Near"
+    },
+    {
+      "kinyarwanda": 117,
+      "english": 282,
+      "page": 136,
+      "basis": "printed-sdah",
+      "englishTitle": "I Hear Thy Welcome Voice"
+    },
+    {
+      "kinyarwanda": 118,
+      "english": 184,
+      "page": 137,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus Paid It All"
+    },
+    {
+      "kinyarwanda": 119,
+      "english": 332,
+      "page": 138,
+      "basis": "printed-sdah",
+      "englishTitle": "The Cleansing Wave"
+    },
+    {
+      "kinyarwanda": 120,
+      "english": 486,
+      "page": 139,
+      "basis": "printed-sdah",
+      "englishTitle": "I Do Believe"
+    },
+    {
+      "kinyarwanda": 122,
+      "english": 301,
+      "page": 141,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Nearer, Still Nearer"
+    },
+    {
+      "kinyarwanda": 124,
+      "english": 570,
+      "page": 143,
+      "basis": "printed-sdah",
+      "englishTitle": "Not I, but Christ"
+    },
+    {
+      "kinyarwanda": 130,
+      "english": 306,
+      "page": 151,
+      "basis": "printed-sdah",
+      "englishTitle": "Draw Me Nearer"
+    },
+    {
+      "kinyarwanda": 132,
+      "english": 312,
+      "page": 153,
+      "basis": "printed-sdah",
+      "englishTitle": "Near the Cross"
+    },
+    {
+      "kinyarwanda": 133,
+      "english": 554,
+      "page": 154,
+      "basis": "printed-sdah",
+      "englishTitle": "O Let Me Walk With Thee"
+    },
+    {
+      "kinyarwanda": 137,
+      "english": 329,
+      "page": 158,
+      "basis": "printed-sdah",
+      "englishTitle": "Take the World, but Give Me Jesus"
+    },
+    {
+      "kinyarwanda": 138,
+      "english": 330,
+      "page": 159,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Take My Life and Let It Be"
+    },
+    {
+      "kinyarwanda": 139,
+      "english": 186,
+      "page": 160,
+      "basis": "printed-sdah",
+      "englishTitle": "I've Found a Friend"
+    },
+    {
+      "kinyarwanda": 141,
+      "english": 308,
+      "page": 162,
+      "basis": "printed-sdah",
+      "englishTitle": "Wholly Thine"
+    },
+    {
+      "kinyarwanda": 143,
+      "english": 64,
+      "page": 164,
+      "basis": "printed-heading-and-tune-correction",
+      "englishTitle": "Lord, Dismiss Us With Thy Blessing",
+      "printedSdah": 69,
+      "printedHeading": "LORD, DISMISS US",
+      "printedTuneOrComposer": "Sicilian"
+    },
+    {
+      "kinyarwanda": 144,
+      "english": 625,
+      "page": 165,
+      "basis": "printed-sdah",
+      "englishTitle": "Higher Ground"
+    },
+    {
+      "kinyarwanda": 146,
+      "english": 316,
+      "page": 168,
+      "basis": "printed-sdah",
+      "englishTitle": "Live Out Thy Life Within Me"
+    },
+    {
+      "kinyarwanda": 148,
+      "english": 508,
+      "page": 170,
+      "basis": "printed-sdah",
+      "englishTitle": "Anywhere With Jesus"
+    },
+    {
+      "kinyarwanda": 150,
+      "english": 366,
+      "page": 172,
+      "basis": "printed-sdah",
+      "englishTitle": "O Where Are the Reapers?"
+    },
+    {
+      "kinyarwanda": 155,
+      "english": 573,
+      "page": 177,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "I'll Go Where You Want Me to Go"
+    },
+    {
+      "kinyarwanda": 161,
+      "english": 456,
+      "page": 184,
+      "basis": "printed-heading-and-tune-correction",
+      "englishTitle": "My Lord and I",
+      "printedSdah": 453,
+      "printedHeading": "I HAVE A FRIEND SO PRECIOUS",
+      "printedTuneOrComposer": "Hubert P. Main"
+    },
+    {
+      "kinyarwanda": 162,
+      "english": 516,
+      "page": 185,
+      "basis": "printed-sdah",
+      "englishTitle": "All the Way"
+    },
+    {
+      "kinyarwanda": 163,
+      "english": 359,
+      "page": 186,
+      "basis": "printed-sdah",
+      "englishTitle": "Hark! the Voice of Jesus Calling"
+    },
+    {
+      "kinyarwanda": 165,
+      "english": 236,
+      "page": 188,
+      "basis": "printed-sdah",
+      "englishTitle": "I Love Thee"
+    },
+    {
+      "kinyarwanda": 166,
+      "english": 300,
+      "page": 189,
+      "basis": "printed-sdah",
+      "englishTitle": "Rock of Ages"
+    },
+    {
+      "kinyarwanda": 167,
+      "english": 509,
+      "page": 190,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "How Firm A Foundation"
+    },
+    {
+      "kinyarwanda": 169,
+      "english": 594,
+      "page": 192,
+      "basis": "printed-sdah",
+      "englishTitle": "Heir of the Kingdom"
+    },
+    {
+      "kinyarwanda": 170,
+      "english": 15,
+      "page": 193,
+      "basis": "printed-sdah",
+      "englishTitle": "My Maker and My King"
+    },
+    {
+      "kinyarwanda": 172,
+      "english": 618,
+      "page": 195,
+      "basis": "printed-sdah",
+      "englishTitle": "Stand Up! Stand Up for Jesus!"
+    },
+    {
+      "kinyarwanda": 173,
+      "english": 533,
+      "page": 196,
+      "basis": "printed-sdah",
+      "englishTitle": "O for a Faith"
+    },
+    {
+      "kinyarwanda": 175,
+      "english": 545,
+      "page": 199,
+      "basis": "printed-sdah",
+      "englishTitle": "Savior, Like a Shepherd"
+    },
+    {
+      "kinyarwanda": 177,
+      "english": 427,
+      "page": 201,
+      "basis": "printed-sdah",
+      "englishTitle": "No Night There"
+    },
+    {
+      "kinyarwanda": 178,
+      "english": 207,
+      "page": 202,
+      "basis": "printed-sdah",
+      "englishTitle": "It May Be at Morn"
+    },
+    {
+      "kinyarwanda": 180,
+      "english": 604,
+      "page": 204,
+      "basis": "printed-sdah",
+      "englishTitle": "We Know Not the Hour"
+    },
+    {
+      "kinyarwanda": 182,
+      "english": 205,
+      "page": 206,
+      "basis": "printed-sdah",
+      "englishTitle": "Gleams of the Golden Morning"
+    },
+    {
+      "kinyarwanda": 183,
+      "english": 600,
+      "page": 207,
+      "basis": "printed-sdah",
+      "englishTitle": "Hold Fast Till I Come"
+    },
+    {
+      "kinyarwanda": 184,
+      "english": 125,
+      "page": 208,
+      "basis": "printed-sdah",
+      "englishTitle": "Joy to the World!"
+    },
+    {
+      "kinyarwanda": 185,
+      "english": 434,
+      "page": 209,
+      "basis": "printed-sdah",
+      "englishTitle": "We Speak of the Realms"
+    },
+    {
+      "kinyarwanda": 188,
+      "english": 295,
+      "page": 212,
+      "basis": "printed-sdah",
+      "englishTitle": "Chief of Sinners"
+    },
+    {
+      "kinyarwanda": 190,
+      "english": 474,
+      "page": 214,
+      "basis": "printed-sdah",
+      "englishTitle": "Take the Name of Jesus With You"
+    },
+    {
+      "kinyarwanda": 191,
+      "english": 462,
+      "page": 215,
+      "basis": "printed-sdah",
+      "englishTitle": "Blessed Assurance, Jesus Is Mine!"
+    },
+    {
+      "kinyarwanda": 194,
+      "english": 652,
+      "page": 218,
+      "basis": "printed-sdah",
+      "englishTitle": "Love at Home"
+    },
+    {
+      "kinyarwanda": 195,
+      "english": 264,
+      "page": 219,
+      "basis": "printed-sdah",
+      "englishTitle": "O for That Flame of Living Fire"
+    },
+    {
+      "kinyarwanda": 197,
+      "english": 208,
+      "page": 221,
+      "basis": "printed-heading-and-tune-correction",
+      "englishTitle": "There'll Be No Dark Valley",
+      "printedSdah": 218,
+      "printedHeading": "THERE WILL BE NO DARK VALLEY",
+      "printedTuneOrComposer": "Sankey"
+    },
+    {
+      "kinyarwanda": 199,
+      "english": 341,
+      "page": 223,
+      "basis": "printed-sdah",
+      "englishTitle": "To God Be the Glory"
+    },
+    {
+      "kinyarwanda": 200,
+      "english": 73,
+      "page": 224,
+      "basis": "printed-sdah",
+      "englishTitle": "Holy, Holy, Holy"
+    },
+    {
+      "kinyarwanda": 201,
+      "english": 538,
+      "page": 225,
+      "basis": "printed-sdah",
+      "englishTitle": "Guide Me, O Thou Great Jehovah"
+    },
+    {
+      "kinyarwanda": 202,
+      "english": 655,
+      "page": 226,
+      "basis": "printed-sdah",
+      "englishTitle": "Happy the Home"
+    },
+    {
+      "kinyarwanda": 203,
+      "english": 529,
+      "page": 227,
+      "basis": "printed-sdah",
+      "englishTitle": "Under His Wings"
+    },
+    {
+      "kinyarwanda": 205,
+      "english": 330,
+      "page": 230,
+      "basis": "printed-sdah",
+      "englishTitle": "Take My Life and Let It Be"
+    },
+    {
+      "kinyarwanda": 207,
+      "english": 159,
+      "page": 232,
+      "basis": "printed-sdah",
+      "englishTitle": "The Old Rugged Cross"
+    },
+    {
+      "kinyarwanda": 209,
+      "english": 495,
+      "page": 234,
+      "basis": "printed-sdah",
+      "englishTitle": "Near to the Heart of God"
+    },
+    {
+      "kinyarwanda": 210,
+      "english": 433,
+      "page": 235,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Ten Thousand Times Ten Thousand"
+    },
+    {
+      "kinyarwanda": 211,
+      "english": 82,
+      "page": 236,
+      "basis": "printed-sdah",
+      "englishTitle": "Before Jehovah's Awful Throne"
+    },
+    {
+      "kinyarwanda": 212,
+      "english": 567,
+      "page": 237,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Have Thine Own Way, Lord"
+    },
+    {
+      "kinyarwanda": 213,
+      "english": 479,
+      "page": 238,
+      "basis": "printed-sdah",
+      "englishTitle": "Tread Softly"
+    },
+    {
+      "kinyarwanda": 215,
+      "english": 34,
+      "page": 240,
+      "basis": "printed-sdah",
+      "englishTitle": "Wake the Song"
+    },
+    {
+      "kinyarwanda": 216,
+      "english": 518,
+      "page": 241,
+      "basis": "printed-sdah",
+      "englishTitle": "Standing on the Promises"
+    },
+    {
+      "kinyarwanda": 218,
+      "english": 328,
+      "page": 243,
+      "basis": "printed-sdah",
+      "englishTitle": "Must Jesus Bear the Cross Alone"
+    },
+    {
+      "kinyarwanda": 219,
+      "english": 166,
+      "page": 244,
+      "basis": "printed-sdah",
+      "englishTitle": "Christ the Lord Is Risen Today"
+    },
+    {
+      "kinyarwanda": 220,
+      "english": 181,
+      "page": 245,
+      "basis": "printed-sdah",
+      "englishTitle": "Does Jesus Care?"
+    },
+    {
+      "kinyarwanda": 221,
+      "english": 290,
+      "page": 246,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Turn Your Eyes Upon Jesus"
+    },
+    {
+      "kinyarwanda": 222,
+      "english": 458,
+      "page": 247,
+      "basis": "printed-sdah",
+      "englishTitle": "More Love to Thee"
+    },
+    {
+      "kinyarwanda": 229,
+      "english": 476,
+      "page": 254,
+      "basis": "printed-sdah",
+      "englishTitle": "Burdens Are Lifted At Calvary"
+    },
+    {
+      "kinyarwanda": 231,
+      "english": 645,
+      "page": 256,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "God of Our Fathers"
+    },
+    {
+      "kinyarwanda": 236,
+      "english": 487,
+      "page": 261,
+      "basis": "printed-sdah",
+      "englishTitle": "In the Garden"
+    },
+    {
+      "kinyarwanda": 237,
+      "english": 511,
+      "page": 262,
+      "basis": "printed-sdah",
+      "englishTitle": "I Know Whom I Have Believed"
+    },
+    {
+      "kinyarwanda": 241,
+      "english": 647,
+      "page": 266,
+      "basis": "printed-sdah",
+      "englishTitle": "Mine Eyes Have Seen the Glory"
+    },
+    {
+      "kinyarwanda": 243,
+      "english": 626,
+      "page": 268,
+      "basis": "printed-sdah",
+      "englishTitle": "In a Little While We're Going Home"
+    },
+    {
+      "kinyarwanda": 246,
+      "english": 684,
+      "page": 271,
+      "basis": "printed-sdah",
+      "englishTitle": "Hear Our Prayer, O Lord"
+    },
+    {
+      "kinyarwanda": 250,
+      "english": 551,
+      "page": 275,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, Savior, Pilot Me"
+    },
+    {
+      "kinyarwanda": 251,
+      "english": 285,
+      "page": 276,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus Calls Us"
+    },
+    {
+      "kinyarwanda": 252,
+      "english": 595,
+      "page": 277,
+      "basis": "printed-sdah",
+      "englishTitle": "Let Every Lamp Be Burning"
+    },
+    {
+      "kinyarwanda": 254,
+      "english": 423,
+      "page": 279,
+      "basis": "printed-sdah",
+      "englishTitle": "Glorious Things of Thee Are Spoken"
+    },
+    {
+      "kinyarwanda": 258,
+      "english": 195,
+      "page": 283,
+      "basis": "printed-sdah",
+      "englishTitle": "Showers of Blessing"
+    },
+    {
+      "kinyarwanda": 259,
+      "english": 534,
+      "page": 284,
+      "basis": "printed-sdah",
+      "englishTitle": "Will Your Anchor Hold?"
+    },
+    {
+      "kinyarwanda": 260,
+      "english": 253,
+      "page": 285,
+      "basis": "printed-sdah",
+      "englishTitle": "There's No Other Name Like Jesus"
+    },
+    {
+      "kinyarwanda": 265,
+      "english": 484,
+      "page": 290,
+      "basis": "printed-sdah",
+      "englishTitle": "I Need Thee, Precious Jesus"
+    },
+    {
+      "kinyarwanda": 268,
+      "english": 371,
+      "page": 293,
+      "basis": "printed-sdah",
+      "englishTitle": "Lift Him Up"
+    },
+    {
+      "kinyarwanda": 274,
+      "english": 86,
+      "page": 300,
+      "basis": "printed-sdah",
+      "englishTitle": "How Great Thou Art"
+    },
+    {
+      "kinyarwanda": 275,
+      "english": 311,
+      "page": 301,
+      "basis": "printed-sdah",
+      "englishTitle": "I Would Be Like Jesus"
+    },
+    {
+      "kinyarwanda": 276,
+      "english": 92,
+      "page": 302,
+      "basis": "printed-sdah",
+      "englishTitle": "This Is My Father's World"
+    },
+    {
+      "kinyarwanda": 284,
+      "english": 520,
+      "page": 312,
+      "basis": "printed-sdah",
+      "englishTitle": "He Hideth My Soul"
+    },
+    {
+      "kinyarwanda": 291,
+      "english": 292,
+      "page": 319,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, I Come"
+    },
+    {
+      "kinyarwanda": 294,
+      "english": 525,
+      "page": 322,
+      "basis": "printed-sdah",
+      "englishTitle": "Hiding in Thee"
+    },
+    {
+      "kinyarwanda": 295,
+      "english": 327,
+      "page": 323,
+      "basis": "printed-sdah",
+      "englishTitle": "I'd Rather Have Jesus"
+    },
+    {
+      "kinyarwanda": 296,
+      "english": 466,
+      "page": 324,
+      "basis": "printed-sdah",
+      "englishTitle": "Wonderful Peace"
+    },
+    {
+      "kinyarwanda": 305,
+      "english": 240,
+      "page": 333,
+      "basis": "printed-sdah",
+      "englishTitle": "Fairest Lord Jesus"
+    },
+    {
+      "kinyarwanda": 308,
+      "english": 289,
+      "page": 337,
+      "basis": "printed-sdah",
+      "englishTitle": "The Savior Is Waiting"
+    },
+    {
+      "kinyarwanda": 313,
+      "english": 212,
+      "page": 342,
+      "basis": "printed-sdah",
+      "englishTitle": "'Tis Almost Time for the Lord to Come"
+    },
+    {
+      "kinyarwanda": 321,
+      "english": 596,
+      "page": 352,
+      "basis": "printed-sdah",
+      "englishTitle": "Look for the Waymarks"
+    },
+    {
+      "kinyarwanda": 322,
+      "english": 552,
+      "page": 353,
+      "basis": "printed-sdah",
+      "englishTitle": "The Lord's My Shepherd"
+    },
+    {
+      "kinyarwanda": 324,
+      "english": 198,
+      "page": 356,
+      "basis": "printed-sdah",
+      "englishTitle": "And Can It Be?"
+    },
+    {
+      "kinyarwanda": 326,
+      "english": 214,
+      "page": 359,
+      "basis": "printed-sdah",
+      "englishTitle": "We Have This Hope"
+    },
+    {
+      "kinyarwanda": 328,
+      "english": 163,
+      "page": 361,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "At the Cross"
+    },
+    {
+      "kinyarwanda": 330,
+      "english": 485,
+      "page": 363,
+      "basis": "printed-sdah",
+      "englishTitle": "I Must Tell Jesus"
+    },
+    {
+      "kinyarwanda": 331,
+      "english": 262,
+      "page": 365,
+      "basis": "printed-sdah",
+      "englishTitle": "Sweet Sweet Spirit"
+    },
+    {
+      "kinyarwanda": 332,
+      "english": 426,
+      "page": 366,
+      "basis": "printed-sdah",
+      "englishTitle": "I Shall See the King"
+    },
+    {
+      "kinyarwanda": 333,
+      "english": 315,
+      "page": 367,
+      "basis": "printed-sdah",
+      "englishTitle": "O for a Closer Walk!"
+    },
+    {
+      "kinyarwanda": 334,
+      "english": 202,
+      "page": 368,
+      "basis": "printed-sdah",
+      "englishTitle": "Hail Him the King of Glory"
+    },
+    {
+      "kinyarwanda": 336,
+      "english": 112,
+      "page": 370,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Let Us With a Gladsome Mind"
+    },
+    {
+      "kinyarwanda": 340,
+      "english": 463,
+      "page": 375,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Peace, Perfect Peace"
+    },
+    {
+      "kinyarwanda": 343,
+      "english": 246,
+      "page": 379,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Worthy, Worthy Is the Lamb"
+    },
+    {
+      "kinyarwanda": 347,
+      "english": 271,
+      "page": 383,
+      "basis": "printed-sdah",
+      "englishTitle": "Break Thou the Bread of Life"
+    },
+    {
+      "kinyarwanda": 349,
+      "english": 441,
+      "page": 385,
+      "basis": "printed-sdah",
+      "englishTitle": "I Saw One Weary"
+    },
+    {
+      "kinyarwanda": 350,
+      "english": 602,
+      "page": 386,
+      "basis": "printed-sdah",
+      "englishTitle": "O Brother, Be Faithful"
+    },
+    {
+      "kinyarwanda": 352,
+      "english": 633,
+      "page": 388,
+      "basis": "printed-sdah",
+      "englishTitle": "When We All Get to Heaven"
+    },
+    {
+      "kinyarwanda": 355,
+      "english": 12,
+      "page": 392,
+      "basis": "printed-sdah",
+      "englishTitle": "Joyful, Joyful, We Adore Thee"
+    },
+    {
+      "kinyarwanda": 357,
+      "english": 190,
+      "page": 394,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Jesus Loves Me"
+    },
+    {
+      "kinyarwanda": 361,
+      "english": 108,
+      "page": 398,
+      "basis": "printed-sdah",
+      "englishTitle": "Amazing Grace"
+    },
+    {
+      "kinyarwanda": 363,
+      "english": 189,
+      "page": 400,
+      "basis": "printed-sdah",
+      "englishTitle": "All That Thrills My Soul"
+    },
+    {
+      "kinyarwanda": 364,
+      "english": 100,
+      "page": 401,
+      "basis": "printed-sdah",
+      "englishTitle": "Great Is Thy Faithfulness"
+    },
+    {
+      "kinyarwanda": 365,
+      "english": 454,
+      "page": 402,
+      "basis": "printed-sdah",
+      "englishTitle": "Don't You See My Jesus Coming"
+    },
+    {
+      "kinyarwanda": 368,
+      "english": 523,
+      "page": 405,
+      "basis": "printed-sdah",
+      "englishTitle": "My Faith Has Found a Resting Place"
+    },
+    {
+      "kinyarwanda": 369,
+      "english": 298,
+      "page": 406,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "I Lay My Sins On Jesus"
+    },
+    {
+      "kinyarwanda": 371,
+      "english": 109,
+      "page": 408,
+      "basis": "printed-sdah",
+      "englishTitle": "Marvelous Grace"
+    },
+    {
+      "kinyarwanda": 372,
+      "english": 304,
+      "page": 409,
+      "basis": "printed-sdah",
+      "englishTitle": "Faith of Our Fathers"
+    },
+    {
+      "kinyarwanda": 374,
+      "english": 11,
+      "page": 412,
+      "basis": "printed-sdah",
+      "englishTitle": "The God of Abraham Praise"
+    },
+    {
+      "kinyarwanda": 375,
+      "english": 656,
+      "page": 413,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "O Perfect Love"
+    },
+    {
+      "kinyarwanda": 381,
+      "english": 393,
+      "page": 419,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Lord of the Sabbath"
+    },
+    {
+      "kinyarwanda": 385,
+      "english": 382,
+      "page": 423,
+      "basis": "printed-sdah",
+      "englishTitle": "O Day of Rest and Gladness"
+    },
+    {
+      "kinyarwanda": 386,
+      "english": 560,
+      "page": 424,
+      "basis": "printed-sdah",
+      "englishTitle": "Let All Things Now Living"
+    },
+    {
+      "kinyarwanda": 388,
+      "english": 506,
+      "page": 426,
+      "basis": "printed-sdah",
+      "englishTitle": "A Mighty Fortress"
+    },
+    {
+      "kinyarwanda": 389,
+      "english": 610,
+      "page": 427,
+      "basis": "printed-sdah",
+      "englishTitle": "Stand Like the Brave"
+    },
+    {
+      "kinyarwanda": 391,
+      "english": 693,
+      "page": 429,
+      "basis": "printed-sdah",
+      "englishTitle": "Almighty Father"
+    },
+    {
+      "kinyarwanda": 398,
+      "english": 692,
+      "page": 436,
+      "basis": "printed-sdah",
+      "englishTitle": "The Lord Is in His Holy Temple"
+    },
+    {
+      "kinyarwanda": 399,
+      "english": 325,
+      "page": 437,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, I My Cross Have Taken"
+    },
+    {
+      "kinyarwanda": 401,
+      "english": 8,
+      "page": 439,
+      "basis": "printed-sdah",
+      "englishTitle": "We Gather Together"
+    },
+    {
+      "kinyarwanda": 408,
+      "english": 1,
+      "page": 448,
+      "basis": "printed-sdah",
+      "englishTitle": "Praise to the Lord"
+    },
+    {
+      "kinyarwanda": 410,
+      "english": 107,
+      "page": 450,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "God Moves in a Mysterious Way"
+    },
+    {
+      "kinyarwanda": 411,
+      "english": 539,
+      "page": 451,
+      "basis": "printed-sdah",
+      "englishTitle": "I Will Early Seek the Savior"
+    },
+    {
+      "kinyarwanda": 412,
+      "english": 279,
+      "page": 452,
+      "basis": "printed-sdah",
+      "englishTitle": "Only Trust Him"
+    },
+    {
+      "kinyarwanda": 414,
+      "english": 158,
+      "page": 454,
+      "basis": "printed-sdah",
+      "englishTitle": "Were You There?"
+    },
+    {
+      "kinyarwanda": 416,
+      "english": 447,
+      "page": 457,
+      "basis": "printed-sdah",
+      "englishTitle": "Long Upon the Mountains"
+    },
+    {
+      "kinyarwanda": 420,
+      "english": 374,
+      "page": 461,
+      "basis": "printed-sdah",
+      "englishTitle": "Jesus, With Thy Church Abide"
+    },
+    {
+      "kinyarwanda": 421,
+      "english": 249,
+      "page": 462,
+      "basis": "printed-sdah",
+      "englishTitle": "Praise Him! Praise Him!"
+    },
+    {
+      "kinyarwanda": 422,
+      "english": 532,
+      "page": 464,
+      "basis": "printed-sdah",
+      "englishTitle": "Day By Day"
+    },
+    {
+      "kinyarwanda": 424,
+      "english": 396,
+      "page": 467,
+      "basis": "printed-sdah",
+      "englishTitle": "Lord God, Your Love Has Called Us Here"
+    },
+    {
+      "kinyarwanda": 430,
+      "english": 255,
+      "page": 473,
+      "basis": "printed-sdah",
+      "englishTitle": "I Cannot Tell Why"
+    },
+    {
+      "kinyarwanda": 438,
+      "english": 445,
+      "page": 482,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "I'm But a Stranger Here"
+    },
+    {
+      "kinyarwanda": 440,
+      "english": 4,
+      "page": 484,
+      "basis": "printed-sdah",
+      "englishTitle": "Praise My Soul the King of Heaven"
+    },
+    {
+      "kinyarwanda": 443,
+      "english": 505,
+      "page": 487,
+      "basis": "printed-sdah",
+      "englishTitle": "I Need the Prayers"
+    },
+    {
+      "kinyarwanda": 446,
+      "english": 588,
+      "page": 490,
+      "basis": "printed-sdah",
+      "englishTitle": "Lord of All Nations"
+    },
+    {
+      "kinyarwanda": 447,
+      "english": 112,
+      "page": 491,
+      "basis": "printed-sdah",
+      "englishTitle": "Let Us With a Gladsome Mind"
+    },
+    {
+      "kinyarwanda": 451,
+      "english": 310,
+      "page": 496,
+      "basis": "printed-sdah",
+      "englishTitle": "I Would Draw Nearer to Jesus"
+    },
+    {
+      "kinyarwanda": 475,
+      "english": 362,
+      "page": 521,
+      "basis": "printed-sdah",
+      "englishTitle": "Lift High the Cross"
+    },
+    {
+      "kinyarwanda": 476,
+      "english": 211,
+      "page": 522,
+      "basis": "printed-sdah",
+      "englishTitle": "Lo! He Comes"
+    },
+    {
+      "kinyarwanda": 479,
+      "english": 7,
+      "page": 526,
+      "basis": "printed-sdah",
+      "englishTitle": "The Lord in Zion Reigneth"
+    },
+    {
+      "kinyarwanda": 480,
+      "english": 69,
+      "page": 527,
+      "basis": "printed-sdah",
+      "englishTitle": "Lord Make Us More Holy"
+    },
+    {
+      "kinyarwanda": 481,
+      "english": 70,
+      "page": 528,
+      "basis": "printed-sdah",
+      "englishTitle": "Praise Ye the Father"
+    },
+    {
+      "kinyarwanda": 482,
+      "english": 71,
+      "page": 529,
+      "basis": "printed-sdah",
+      "englishTitle": "Come Thou Almighty King"
+    },
+    {
+      "kinyarwanda": 486,
+      "english": 121,
+      "page": 533,
+      "basis": "printed-sdah",
+      "englishTitle": "Go Tell It On the Mountain"
+    },
+    {
+      "kinyarwanda": 490,
+      "english": 468,
+      "page": 537,
+      "basis": "printed-sdah",
+      "englishTitle": "A Child of the King"
+    },
+    {
+      "kinyarwanda": 499,
+      "english": 249,
+      "page": 549,
+      "basis": "unique-printed-english-heading",
+      "englishTitle": "Praise Him! Praise Him!"
+    }
+  ],
+  "unmatched": [
+    2,
+    14,
+    16,
+    22,
+    27,
+    38,
+    42,
+    43,
+    44,
+    49,
+    50,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    63,
+    64,
+    66,
+    69,
+    70,
+    71,
+    73,
+    74,
+    80,
+    87,
+    90,
+    93,
+    94,
+    98,
+    99,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    108,
+    109,
+    110,
+    111,
+    112,
+    114,
+    116,
+    121,
+    123,
+    125,
+    126,
+    127,
+    128,
+    129,
+    131,
+    134,
+    135,
+    136,
+    140,
+    142,
+    145,
+    147,
+    149,
+    151,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    160,
+    164,
+    168,
+    171,
+    174,
+    176,
+    179,
+    181,
+    186,
+    187,
+    189,
+    192,
+    193,
+    196,
+    198,
+    204,
+    206,
+    208,
+    214,
+    217,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    230,
+    232,
+    233,
+    234,
+    235,
+    238,
+    239,
+    240,
+    242,
+    244,
+    245,
+    247,
+    248,
+    249,
+    253,
+    255,
+    256,
+    257,
+    261,
+    262,
+    263,
+    264,
+    266,
+    267,
+    269,
+    270,
+    271,
+    272,
+    273,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    292,
+    293,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    306,
+    307,
+    309,
+    310,
+    311,
+    312,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    323,
+    325,
+    327,
+    329,
+    335,
+    337,
+    338,
+    339,
+    341,
+    342,
+    344,
+    345,
+    346,
+    348,
+    351,
+    353,
+    354,
+    356,
+    358,
+    359,
+    360,
+    362,
+    366,
+    367,
+    370,
+    373,
+    376,
+    377,
+    378,
+    379,
+    380,
+    382,
+    383,
+    384,
+    387,
+    390,
+    392,
+    393,
+    394,
+    395,
+    396,
+    397,
+    400,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    409,
+    413,
+    415,
+    417,
+    418,
+    419,
+    423,
+    425,
+    426,
+    427,
+    428,
+    429,
+    431,
+    432,
+    433,
+    434,
+    435,
+    436,
+    437,
+    439,
+    441,
+    442,
+    444,
+    445,
+    448,
+    449,
+    450,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469,
+    470,
+    471,
+    472,
+    473,
+    474,
+    477,
+    478,
+    483,
+    484,
+    485,
+    487,
+    488,
+    489,
+    491,
+    492,
+    493,
+    494,
+    495,
+    496,
+    497,
+    498,
+    500
+  ]
+}

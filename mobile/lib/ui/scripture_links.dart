@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
+import '../data/bible_selection.dart';
 import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
@@ -50,104 +51,35 @@ Future<void> openScriptureLink(
   }
   if (reference == null || !context.mounted) return;
   final selected = reference;
-  final defaultEdition = {
-    'rw': 'bysb',
-    'en': 'kjv',
-    'fr': 'supplied-fr',
-    'sw': 'supplied-sw',
-  }[state.language]!;
-  var editionId =
-      state.storage.getString('bibleEdition:${state.language}') ??
-      defaultEdition;
   try {
     final catalogue = await state.api.catalogue(state.language);
-    final available = records(catalogue['translations'])
-        .where(
-          (e) =>
-              number(e, 'verseCount') > 0 &&
-              !['helloao-kin_ruf', 'supplied-rw-nt'].contains(e['id']) &&
-              e['verificationStatus'] != 'UNAVAILABLE',
-        )
-        .toList();
-    if (!available.any((e) => e['id'] == editionId)) {
-      final sameLanguage = available
-          .where((e) => e['languageCode'] == state.language)
-          .firstOrNull;
-      if (sameLanguage != null) {
-        editionId = field(sameLanguage, 'id');
-      } else {
-        if (!context.mounted) return;
-        final choice = await showModalBottomSheet<String>(
-          context: context,
-          showDragHandle: true,
-          builder: (sheet) => SafeArea(
-            child: ListView(
-              shrinkWrap: true,
-              padding: pagePadding,
-              children: [
-                SectionHeading(state.t('Choose a Bible edition')),
-                for (final edition in available)
-                  ListTile(
-                    title: Text(field(edition, 'name')),
-                    subtitle: Text(field(edition, 'language')),
-                    onTap: () => Navigator.pop(sheet, field(edition, 'id')),
-                  ),
-              ],
+    final edition = bibleForLanguage(catalogue, state.language);
+    if (edition == null) throw const ApiFailure('CONTENT_UNAVAILABLE');
+    final editionId = field(edition, 'id');
+    final data = await state.api.read('books', state.language, {
+      'translation': editionId,
+    });
+    final book = _matchingBook(records(data['books']), selected.book);
+    if (book == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              state.t('This book is not included in the selected edition.'),
             ),
           ),
         );
-        if (choice == null) return;
-        editionId = choice;
       }
+      return;
     }
-    var data = await state.api.read('books', state.language, {
-      'translation': editionId,
-    });
-    Json? book = _matchingBook(records(data['books']), selected.book);
-    if (book == null) {
-      final catalogue = await state.api.catalogue(state.language);
-      final editions = records(catalogue['translations'])
-          .where((e) => number(e, 'verseCount') > 0 && e['isComplete'] == true)
-          .toList();
-      if (!context.mounted) return;
-      final choice = await showModalBottomSheet<String>(
-        context: context,
-        showDragHandle: true,
-        builder: (sheet) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: pagePadding,
-            children: [
-              SectionHeading(state.t('Choose a Bible edition')),
-              Text(
-                state.t('This book is not included in the selected edition.'),
-                style: const TextStyle(height: 1.6),
-              ),
-              for (final edition in editions)
-                ListTile(
-                  title: Text(field(edition, 'name')),
-                  subtitle: Text(field(edition, 'language')),
-                  onTap: () => Navigator.pop(sheet, field(edition, 'id')),
-                ),
-            ],
-          ),
-        ),
-      );
-      if (choice == null) return;
-      editionId = choice;
-      data = await state.api.read('books', state.language, {
-        'translation': editionId,
-      });
-      book = _matchingBook(records(data['books']), selected.book);
-    }
-    if (book == null || !context.mounted) return;
+    if (!context.mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) => BibleReader(
           state: state,
           translation: editionId,
-          book: field(book!, 'id'),
+          book: field(book, 'id'),
           chapter: selected.chapter,
           title: field(book, 'name'),
           firstVerse: selected.firstVerse,
