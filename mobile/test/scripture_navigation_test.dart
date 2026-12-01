@@ -9,19 +9,23 @@ import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/scripture_links.dart';
 
 void main() {
-  for (final entry in {
-    'en': 'helloao-BSB',
-    'fr': 'helloao-fra_lsg',
-    'sw': 'helloao-swh_ulb',
-    'rw': 'helloao-kin_ruf',
-  }.entries) {
+  for (final entry in const [
+    MapEntry('en', 'helloao-BSB'),
+    MapEntry('fr', 'helloao-fra_lsg'),
+    MapEntry('sw', 'helloao-swh_ulb'),
+    MapEntry('rw', 'helloao-kin_ruf'),
+    MapEntry('rw', 'kin'),
+    MapEntry('en', 'kjv'),
+  ]) {
     testWidgets(
-      '${entry.key}: lesson reference opens the selected verses in app',
+      '${entry.key} ${entry.value}: lesson reference opens the selected verses in app',
       (tester) async {
         SharedPreferences.setMockInitialValues({'language': entry.key});
         final state = (await tester.runAsync(AppState.load))!;
         state.api.close();
         final requests = <Uri>[];
+        final bookId = ['kin', 'kjv'].contains(entry.value) ? 'John' : 'JHN';
+        final bookName = entry.value == 'kin' ? 'Yohana' : 'John';
         final edition = {
           'id': entry.value,
           'name': 'Published edition',
@@ -37,17 +41,27 @@ void main() {
             final resource = request.url.queryParameters['resource'];
             final data = resource == 'catalog'
                 ? {
-                    'translations': [edition],
+                    'translations': [
+                      if (entry.value == 'kin')
+                        {
+                          'id': 'helloao-kin_ruf',
+                          'name': 'Rufumbira New Testament',
+                          'languageCode': 'rw',
+                          'verseCount': 7959,
+                          'verificationStatus': 'VERIFIED',
+                        },
+                      edition,
+                    ],
                   }
                 : resource == 'books'
                 ? {
                     'books': [
-                      {'id': 'JHN', 'name': 'John', 'chapterCount': 21},
+                      {'id': bookId, 'name': bookName, 'chapterCount': 21},
                     ],
                   }
                 : {
                     'translation': edition,
-                    'bookName': 'John',
+                    'bookName': bookName,
                     'chapterCount': 21,
                     'verses': [
                       {'number': 15, 'text': 'Earlier verse fixture'},
@@ -77,7 +91,7 @@ void main() {
         );
         await tester.tap(find.text('Open reference'));
         await tester.pumpAndSettle();
-        expect(find.text('John 3'), findsOneWidget);
+        expect(find.text('$bookName 3'), findsOneWidget);
         final visible = find.byWidgetPredicate(
           (widget) =>
               widget is SelectableText &&
@@ -106,7 +120,7 @@ void main() {
           (url) => url.queryParameters['resource'] == 'chapter',
         );
         expect(chapter.queryParameters['translation'], entry.value);
-        expect(chapter.queryParameters['book'], 'JHN');
+        expect(chapter.queryParameters['book'], bookId);
         expect(chapter.queryParameters['chapter'], '3');
         state.api.close();
       },

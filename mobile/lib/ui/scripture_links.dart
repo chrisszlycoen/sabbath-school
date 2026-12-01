@@ -51,7 +51,7 @@ Future<void> openScriptureLink(
   if (reference == null || !context.mounted) return;
   final selected = reference;
   final defaultEdition = {
-    'rw': 'helloao-kin_ruf',
+    'rw': 'kin',
     'en': 'helloao-BSB',
     'fr': 'helloao-fra_lsg',
     'sw': 'helloao-swh_ulb',
@@ -61,9 +61,13 @@ Future<void> openScriptureLink(
       defaultEdition;
   try {
     final catalogue = await state.api.catalogue(state.language);
-    final available = records(
-      catalogue['translations'],
-    ).where((e) => number(e, 'verseCount') > 0).toList();
+    final available = records(catalogue['translations'])
+        .where(
+          (e) =>
+              number(e, 'verseCount') > 0 &&
+              e['verificationStatus'] != 'UNAVAILABLE',
+        )
+        .toList();
     if (!available.any((e) => e['id'] == editionId)) {
       final sameLanguage = available
           .where((e) => e['languageCode'] == state.language)
@@ -164,9 +168,11 @@ Future<void> openScriptureLink(
 }
 
 Json? _matchingBook(List<Json> books, String usfm) {
-  final english = scriptureBooks[usfm]!.first.toLowerCase();
+  final names = scriptureBooks[usfm]!.map((name) => name.toLowerCase()).toSet();
   for (final book in books) {
-    if (book['id'] == usfm || field(book, 'name').toLowerCase() == english) {
+    if (book['id'] == usfm ||
+        book['id'] == scriptureDatabaseIds[usfm] ||
+        names.contains(field(book, 'name').toLowerCase())) {
       return book;
     }
   }
