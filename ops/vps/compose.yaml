@@ -16,7 +16,7 @@ services:
       retries: 20
     mem_limit: 768m
   app:
-    image: rcasda-app:1.1.0
+    image: rcasda-app:1.2.0
     build:
       context: ../..
       dockerfile: ops/vps/Dockerfile
@@ -32,6 +32,7 @@ services:
       - 127.0.0.1:3270:3000
     volumes:
       - /opt/rcasda/library:/app/content/cache/publications:ro
+      - /opt/rcasda/hymn-audio:/app/content/cache/hymn-audio:ro
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 30s
@@ -39,7 +40,7 @@ services:
       retries: 3
     mem_limit: 1536m
   content:
-    image: rcasda-content:1.1.0
+    image: rcasda-content:1.2.0
     build:
       context: ../..
       dockerfile: ops/vps/Dockerfile

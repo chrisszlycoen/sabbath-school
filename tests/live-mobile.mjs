@@ -19,19 +19,40 @@ for (const [book, chapter, verse] of [['Gen', '1', 1], ['Ps', '119', 176], ['Joh
 }
 assert.ok(!catalogue.collections.some(collection => collection.id === 'hymnary-pd-en'));
 assert.ok(catalogue.collections.some(collection => collection.id === 'sda-hymnal-rw' && collection.hymnCount === 500));
-for (const [id, count] of [['helloao-BSB', 66], ['helloao-fra_lsg', 66], ['helloao-swh_ulb', 66], ['helloao-kin_ruf', 27]]) {
+for (const [id, count] of [['bysb', 66], ['supplied-en', 66], ['supplied-fr', 66], ['supplied-sw', 66]]) {
   assert.ok(catalogue.translations.some(edition => edition.id === id && edition.bookCount === count));
   const books = await read('/api/mobile/v1', { resource: 'books', translation: id });
   assert.equal(books.books.length, count);
-  assert.ok(books.books.some(book => book.id === 'JHN' && book.testament === 'NT'));
-  const chapter = await read('/api/mobile/v1', { resource: 'chapter', translation: id, book: 'JHN', chapter: '3' });
+  assert.ok(books.books.some(book => book.id === 'John' && book.testament === 'NT'));
+  const chapter = await read('/api/mobile/v1', { resource: 'chapter', translation: id, book: 'John', chapter: '3' });
   assert.ok(chapter.verses.some(verse => verse.number === 16 && verse.text.length > 20));
+  if (id === 'bysb') assert.equal(chapter.verses.length, 36);
 }
-assert.equal(catalogue.translations.find(e => e.id === 'helloao-kin_ruf').isComplete, false);
+assert.ok(!catalogue.translations.some(e => ['helloao-kin_ruf', 'supplied-rw-nt'].includes(e.id)));
+assert.ok(!catalogue.translations.some(edition => edition.id.startsWith('helloao-')));
 for (const language of ['rw', 'fr', 'sw']) {
   const daily = await read('/api/mobile/v1', { resource: 'verse', language });
   assert.ok(daily.verse?.text.length > 10);
+  assert.equal(daily.verse.translationId, { rw: 'bysb', fr: 'supplied-fr', sw: 'supplied-sw' }[language]);
 }
+assert.ok(catalogue.translations.some(e => e.id === 'bysb' && e.verseCount === 31167 && e.isComplete));
+assert.ok(catalogue.collections.some(c => c.id === 'sda-hymnal-en' && c.hymnCount === 920));
+for (const number of [1, 695, 920]) {
+  const { hymn } = await read('/api/mobile/v1', { resource: 'hymn', collection: 'sda-hymnal-en', number: String(number) });
+  assert.ok(hymn.stanzas.length > 0);
+  if (number === 920) { assert.equal(hymn.audioUrl, null); continue; }
+  assert.equal(hymn.audioUrl, `/api/hymn-audio/v1?number=${number}`);
+  const head = await fetch(`${base}${hymn.audioUrl}`, { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('content-type'), 'audio/mpeg');
+  assert.ok(Number(head.headers.get('content-length')) > 1024);
+  const audio = await fetch(`${base}${hymn.audioUrl}`, { headers: { Range: 'bytes=0-1023' } });
+  assert.equal(audio.status, 206);
+  assert.ok(audio.headers.get('content-range').startsWith('bytes 0-1023/'));
+  assert.equal((await audio.arrayBuffer()).byteLength, 1024);
+}
+assert.equal((await fetch(`${base}/api/hymn-audio/v1?number=1`, { headers: { Range: 'bytes=999999999-' } })).status, 416);
+assert.equal((await fetch(`${base}/api/hymn-audio/v1?number=696`)).status, 400);
 const chapter = await read('/api/mobile/v1', { resource: 'chapter', translation: 'kjv', book: 'John', chapter: '3' });
 assert.equal(chapter.verses.length, 36);
 assert.ok(chapter.verses.find(verse => verse.number === 16).text.includes('For God so loved the world'));
@@ -66,7 +87,7 @@ assert.equal(plan.plan.items[0].passages.length, 5);
 assert.ok(plan.plan.items[0].passages.every(passage => passage.bookId === 'Ps'));
 const sunset = await read('/api/sunset', { town: 'kigali' });
 assert.ok(Date.parse(sunset.begins) < Date.parse(sunset.ends));
-console.log('Complete supplied Bibiliya Yera, four provider Bible editions, daily verses, 500 hymns, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
+console.log('Full Kinyarwanda XML Bible, four supplied JSON editions, daily verses, 500 Kinyarwanda hymns, 920 English hymnal entries, audio streaming, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
 await Promise.all(['rw', 'en', 'fr', 'sw'].map(async language => {
   const week = await read('/api/sabbath-school/current', { language });
   assert.ok(week.days.length === 7);

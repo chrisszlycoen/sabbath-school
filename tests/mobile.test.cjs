@@ -15,15 +15,55 @@ const { messages, LOCALES, translate, isLocale } = require("../lib/i18n/messages
 const { getWeek, getDayContent, sanitizeLessonHtml } = require("../lib/adventech.ts");
 const { sabbathDates, getSabbathSunset } = require("../lib/sunset.ts");
 const { helloaoTranslations, helloaoBooks, helloaoChapter, helloaoDailyVerse } = require("../lib/helloao.ts");
+const { parseSuppliedBible, hostedFirst } = require('../lib/supplied-bibles.ts');
+const { audioRange } = require('../lib/hymn-audio.ts');
 
-test("published Bible editions cover four language choices and identify the partial Rufumbira edition", () => {
+test('audio ranges support seeking and reject invalid requests', () => {
+  assert.deepEqual(audioRange(null, 100), { start: 0, end: 99, partial: false });
+  assert.deepEqual(audioRange('bytes=20-29', 100), { start: 20, end: 29, partial: true });
+  assert.deepEqual(audioRange('bytes=90-', 100), { start: 90, end: 99, partial: true });
+  assert.deepEqual(audioRange('bytes=-10', 100), { start: 90, end: 99, partial: true });
+  for (const range of ['bytes=-0', 'bytes=100-', 'bytes=20-10', 'bytes=0-2,5-7', 'bytes=-', 'other']) assert.equal(audioRange(range, 100), null);
+});
+
+test('hosted editions take priority without removing fallback for missing or partial languages', () => {
+  const local = [
+    { id: 'kjv', languageCode: 'en', isComplete: true, verseCount: 31102, verificationStatus: 'PENDING' },
+    { id: 'missing-fr', languageCode: 'fr', isComplete: true, verseCount: 0, verificationStatus: 'UNAVAILABLE' },
+    { id: 'partial-sw', languageCode: 'sw', isComplete: false, verseCount: 100, verificationStatus: 'PENDING' },
+  ];
+  const result = hostedFirst(local, helloaoTranslations());
+  assert.equal(result[0].id, 'kjv');
+  assert.ok(!result.some(e => e.id === 'helloao-BSB'));
+  assert.ok(result.some(e => e.id === 'helloao-fra_lsg'));
+  assert.ok(result.some(e => e.id === 'helloao-swh_ulb'));
+});
+
+test('supplied JSON keeps original text and maps a 27-book NT to the correct books', () => {
+  const nt = [['mt',28],['mc',16],['lc',24],['jo',21],['atos',28],['rm',16],['1co',16],['2co',13],['gl',6],['ef',6],['fp',4],['cl',4],['1ts',5],['2ts',3],['1tm',6],['2tm',4],['tt',3],['fm',1],['hb',13],['tg',5],['1pe',5],['2pe',3],['1jo',5],['2jo',1],['3jo',1],['jd',1],['ap',22]];
+  const original = "Published wording — unchanged.\nSecond printed line.";
+  const raw = nt.map(([abbrev, count]) => ({ abbrev, name: `Published ${abbrev}`, chapters: Array.from({length: count}, () => [original]) }));
+  const options = { books: 27, verses: 260, languageCode: 'rw' };
+  const result = parseSuppliedBible('\uFEFF' + JSON.stringify(raw), options);
+  assert.equal(result.books[0].id, 'Matt');
+  assert.equal(result.books[3].id, 'John');
+  assert.equal(result.books.at(-1).id, 'Rev');
+  assert.equal(result.books[3].chapters[2].verses[0].text, original);
+  assert.equal(result.chapterCount, 260);
+  const corrupt = structuredClone(raw);
+  corrupt[3].chapters[2][0] = '   ';
+  assert.throws(() => parseSuppliedBible(JSON.stringify(corrupt), options), /Empty or corrupt/);
+  assert.throws(() => parseSuppliedBible(JSON.stringify(raw.slice(1)), options), /book count/);
+  const reordered = structuredClone(raw);
+  [reordered[12], reordered[13]] = [reordered[13], reordered[12]];
+  assert.throws(() => parseSuppliedBible(JSON.stringify(reordered), options), /identity\/order/);
+  assert.throws(() => parseSuppliedBible(JSON.stringify(raw), {...options, verses: 261}), /Expected 261 verses/);
+});
+
+test("Rufumbira is removed from published Bible choices", () => {
   const editions = helloaoTranslations();
-  assert.deepEqual(editions.map(e => e.languageCode), ['en', 'fr', 'sw', 'rw']);
-  const rw = editions.find(e => e.languageCode === 'rw');
-  assert.equal(rw.bookCount, 27);
-  assert.equal(rw.isComplete, false);
-  assert.match(rw.availabilityNote, /not the complete Rwanda Kinyarwanda Bible/);
-  assert.ok(editions.every(e => e.sourceUrl.startsWith('https://bible.helloao.org/api/')));
+  assert.deepEqual(editions.map(e => e.languageCode), ["en", "fr", "sw"]);
+  assert.ok(!editions.some(e => /rufumbira/i.test(e.name)));
 });
 
 test("provider chapters preserve published words and classify NT books independently of edition order", async () => {
@@ -36,33 +76,18 @@ test("provider chapters preserve published words and classify NT books independe
     ] },
   });
   try {
-    assert.equal((await helloaoBooks('helloao-kin_ruf'))[0].testament, 'NT');
-    const result = await helloaoChapter('helloao-kin_ruf', 'MAT', 3);
+    assert.equal((await helloaoBooks('helloao-BSB'))[0].testament, 'NT');
+    const result = await helloaoChapter('helloao-BSB', 'MAT', 3);
     assert.deepEqual(result.verses, [{ number: 16, text: 'Original published wording.' }]);
-    await assert.rejects(helloaoChapter('helloao-kin_ruf', 'JHN', 3), /Unexpected published chapter/);
-    assert.equal(await helloaoChapter('helloao-kin_ruf', '../', 1), null);
+    await assert.rejects(helloaoChapter('helloao-BSB', 'JHN', 3), /Unexpected published chapter/);
+    assert.equal(await helloaoChapter('helloao-BSB', '../', 1), null);
   } finally { global.fetch = original; }
 });
 
-test("Kinyarwanda daily verses always request a book included in the NT edition", async () => {
+test("Kinyarwanda daily verse never requests the removed Rufumbira service", async () => {
   const original = global.fetch;
-  const now = Date.now;
-  const nt = new Set(['MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV']);
-  global.fetch = async url => {
-    const match = String(url).match(/\/kin_ruf\/([A-Z0-9]+)\/(\d+)\.json$/);
-    assert.ok(match);
-    assert.ok(nt.has(match[1]));
-    return Response.json({ book: { id: match[1], name: 'Published name', order: 1, numberOfChapters: 150 },
-      chapter: { number: Number(match[2]), content: Array.from({length: 176}, (_, i) => ({ type: 'verse', number: i+1, content: [`Published verse ${i+1}`] })) } });
-  };
-  try {
-    for (let day = 0; day < 30; day++) {
-      Date.now = () => Date.UTC(2026, 10, 1 + day);
-      const verse = await helloaoDailyVerse('rw');
-      assert.ok(verse.text.startsWith('Published verse '));
-      assert.equal(verse.translationId, 'helloao-kin_ruf');
-    }
-  } finally { global.fetch = original; Date.now = now; }
+  global.fetch = async () => { throw new Error("Unexpected external request"); };
+  try { assert.equal(await helloaoDailyVerse("rw"), null); } finally { global.fetch = original; }
 });
 
 test("all four interface languages have complete, nonempty entries and matching placeholders", () => {

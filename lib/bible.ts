@@ -135,7 +135,7 @@ export async function getBooks(
     ? await translationChapterCounts(translationId)
     : null;
 
-  return books.map((book) => {
+  return books.filter(book => !chapterCounts || chapterCounts.has(book.id)).map((book) => {
     const name = book.names[0] ?? fallbackMap.get(book.id);
     const counts = chapterCounts?.get(book.id);
     return {
@@ -349,7 +349,7 @@ export type DailyVerse = {
 
 export async function getDailyVerse(languageCode = "en"): Promise<DailyVerse | null> {
   const translation = await db.translation.findFirst({
-    where: { languageCode, verificationStatus: "VERIFIED", isComplete: true },
+    where: { languageCode, verificationStatus: { not: "UNAVAILABLE" }, isComplete: true, verseCount: { gt: 0 } },
     orderBy: { sortOrder: "asc" },
   });
   if (!translation) return null;

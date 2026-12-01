@@ -18,8 +18,8 @@ container = 'diamond-contabo-ingress-20261029-proxy-1'
 original = config.read_text()
 marker = '    server_name api.diamondhardware.co;\n'
 route = '''    # RCA SDA public reading API, isolated on its own loopback service.
-    location ~ ^/rcasda/api/(health|mobile/v1|library/v1|sunset|sabbath-school/(current|day))$ {
-      limit_except GET OPTIONS { deny all; }
+    location ~ ^/rcasda/api/(health|mobile/v1|library/v1|hymn-audio/v1|sunset|sabbath-school/(current|day))$ {
+      limit_except GET HEAD OPTIONS { deny all; }
       rewrite ^/rcasda(/api/.*)$ $1 break;
       proxy_pass http://127.0.0.1:3270;
       proxy_read_timeout 45s;
@@ -31,9 +31,12 @@ if route not in original:
         raise SystemExit('Unexpected ingress configuration; no change made.')
     backup = config.with_name('nginx.conf.before-rcasda-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
     backup.write_text(original)
-    previous_route = route.replace('mobile/v1|library/v1', 'mobile/v1')
+    library_route = route.replace('library/v1|hymn-audio/v1', 'library/v1').replace('GET HEAD OPTIONS', 'GET OPTIONS')
+    previous_route = library_route.replace('mobile/v1|library/v1', 'mobile/v1')
     old_route = previous_route.replace('limit_except GET OPTIONS', 'limit_except GET')
-    if previous_route in original:
+    if library_route in original:
+        updated = original.replace(library_route, route)
+    elif previous_route in original:
         updated = original.replace(previous_route, route)
     elif old_route in original:
         updated = original.replace(old_route, route)

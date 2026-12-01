@@ -50,6 +50,8 @@ next-env.d.ts
 
 # local content cache and SQLite database
 /content/cache/
+/bible/
+/Hymns-Enlgish/
 /prisma/dev.db
 /prisma/dev.db-journal
 

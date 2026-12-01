@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { db } from "./db";
+import { hymnAudio } from './hymn-audio';
 
 export type HymnSummary = {
   id: number;
@@ -84,13 +85,16 @@ export async function listHymns(
 }
 
 export async function getHymn(collectionId: string, number: number) {
-  return db.hymn.findUnique({
+  const hymn = await db.hymn.findUnique({
     where: { collectionId_number: { collectionId, number } },
     include: {
       collection: true,
       stanzas: { orderBy: { order: "asc" } },
     },
   });
+  if (!hymn) return null;
+  const audio = collectionId === 'sda-hymnal-en' ? await hymnAudio(number) : null;
+  return { ...hymn, audioUrl: audio ? `/api/hymn-audio/v1?number=${number}` : null };
 }
 
 export async function getHymnNeighbours(collectionId: string, number: number) {
