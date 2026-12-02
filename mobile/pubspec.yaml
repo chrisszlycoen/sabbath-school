@@ -31,6 +31,8 @@ flutter:
     - assets/fonts/Montserrat-OFL.txt
     - assets/fonts/Caveat-OFL.txt
     - assets/fonts/RobotoMono-OFL.txt
+    - assets/fonts/Poppins-OFL.txt
+    - assets/fonts/CoolJazz-Copyright.txt
   fonts:
     - family: RcaLora
       fonts:
@@ -38,9 +40,48 @@ flutter:
     - family: RcaMontserrat
       fonts:
         - asset: assets/fonts/Montserrat.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Montserrat-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Montserrat-BoldItalic.ttf
+          weight: 700
+          style: italic
     - family: RcaCaveat
       fonts:
         - asset: assets/fonts/Caveat.ttf
     - family: RcaRobotoMono
       fonts:
         - asset: assets/fonts/RobotoMono.ttf
+    - family: RcaPoppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Poppins-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Poppins-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: RcaCoolJazz
+      fonts:
+        - asset: assets/fonts/CoolJazz.ttf
+          weight: 400

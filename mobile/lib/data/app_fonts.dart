@@ -13,6 +13,8 @@ const appFonts = [
   AppFontOption('modern', 'Modern', 'RcaMontserrat'),
   AppFontOption('handwritten', 'Handwritten', 'RcaCaveat'),
   AppFontOption('typewriter', 'Typewriter', 'RcaRobotoMono'),
+  AppFontOption('poppins', 'Poppins', 'RcaPoppins'),
+  AppFontOption('cool-jazz', 'Cool Jazz', 'RcaCoolJazz'),
 ];
 
 AppFontOption appFontOption(String id) =>
@@ -23,10 +25,19 @@ void registerFontLicenses() {
   if (_registered) return;
   _registered = true;
   LicenseRegistry.addLicense(() async* {
-    for (final name in ['Lora', 'Montserrat', 'Caveat', 'RobotoMono']) {
+    for (final name in [
+      'Lora',
+      'Montserrat',
+      'Caveat',
+      'RobotoMono',
+      'Poppins',
+    ]) {
       yield LicenseEntryWithLineBreaks([
         name,
       ], await rootBundle.loadString('assets/fonts/$name-OFL.txt'));
     }
+    yield LicenseEntryWithLineBreaks([
+      'Cool Jazz',
+    ], await rootBundle.loadString('assets/fonts/CoolJazz-Copyright.txt'));
   });
 }

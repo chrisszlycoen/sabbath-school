@@ -23,6 +23,8 @@ void main() {
       'RcaMontserrat': 'Montserrat',
       'RcaCaveat': 'Caveat',
       'RcaRobotoMono': 'RobotoMono',
+      'RcaPoppins': 'Poppins-Regular',
+      'RcaCoolJazz': 'CoolJazz',
     }.entries) {
       await (FontLoader(
         entry.key,

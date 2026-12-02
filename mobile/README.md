@@ -108,5 +108,6 @@ reading retains text selection. The hero uses a clear-to-opaque theme-colored fo
 over the same photograph, so no separate solid panel edge covers the image.
 
 App-wide font preferences and the sharing editor’s independent font picker offer
-Classic, Modern, Handwritten and Typewriter styles, bundled for offline use.
+Classic, Modern, Handwritten, Typewriter and Poppins styles, bundled for offline use.
+The supplied Cool Jazz font is also bundled for offline use on every device.
 See [font sources and behavior](../docs/mobile-fonts.md).

@@ -3,6 +3,8 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Poppins": ["Poppins", "Poppins", "Poppins"],
+  "Cool Jazz": ["Cool Jazz", "Cool Jazz", "Cool Jazz"],
   "App font": ["Imyandikire ya porogaramu", "Police de l’application", "Fonti ya programu"],
   "Verse font": ["Imyandikire y’umurongo", "Police du verset", "Fonti ya aya"],
   "Applies to all app text.": ["Ikoreshwa mu nyandiko zose za porogaramu.", "S’applique à tous les textes de l’application.", "Inatumika kwa maandishi yote ya programu."],
