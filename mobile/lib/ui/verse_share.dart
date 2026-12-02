@@ -298,93 +298,123 @@ class VerseCard extends StatelessWidget {
         : null;
     return AspectRatio(
       aspectRatio: story ? 9 / 16 : 1,
-      child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: color),
-            if (image != null)
-              Image(
-                image: image,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            if (image != null)
-              ColoredBox(
-                color: (lightText ? Colors.black : Colors.white).withValues(
-                  alpha: photo != null ? .48 : .20,
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: constraints.maxWidth * .09,
-                vertical: constraints.maxHeight * .1,
-              ),
-              child: Column(
-                children: [
-                  Icon(Icons.format_quote_rounded, size: 32, color: foreground),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: SizedBox(
-                          width: constraints.maxWidth * .82,
-                          child: Text(
-                            text,
-                            textAlign: TextAlign.center,
-                            textScaler: TextScaler.noScaling,
-                            style: TextStyle(
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: 360,
+          height: story ? 640 : 360,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: color),
+                if (image != null)
+                  Image(
+                    image: image,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                if (image != null)
+                  ColoredBox(
+                    color: (lightText ? Colors.black : Colors.white).withValues(
+                      alpha: photo != null ? .48 : .20,
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: constraints.maxWidth * .09,
+                    vertical: constraints.maxHeight * .1,
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.format_quote_rounded,
+                        size: 32,
+                        color: foreground,
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, bounds) {
+                            final base = TextStyle(
                               fontFamily: 'serif',
                               color: foreground,
                               fontSize: story ? 28 : 25,
                               height: 1.5,
-                            ),
-                          ),
+                            );
+                            final painter = TextPainter(
+                              textDirection: Directionality.of(context),
+                              textAlign: TextAlign.center,
+                              textScaler: TextScaler.noScaling,
+                            );
+                            var low = 1.0, high = base.fontSize!;
+                            for (var i = 0; i < 12; i++) {
+                              final size = (low + high) / 2;
+                              painter.text = TextSpan(
+                                text: text,
+                                style: base.copyWith(fontSize: size),
+                              );
+                              painter.layout(maxWidth: bounds.maxWidth);
+                              if (painter.height <= bounds.maxHeight) {
+                                low = size;
+                              } else {
+                                high = size;
+                              }
+                            }
+                            painter.dispose();
+                            return Center(
+                              child: Text(
+                                text,
+                                textAlign: TextAlign.center,
+                                textScaler: TextScaler.noScaling,
+                                style: base.copyWith(fontSize: low),
+                              ),
+                            );
+                          },
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    reference,
-                    textAlign: TextAlign.center,
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.4,
-                      color: foreground,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (edition.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Text(
-                        edition,
+                      const SizedBox(height: 20),
+                      Text(
+                        reference,
                         textAlign: TextAlign.center,
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: foreground,
+                          fontSize: 16,
                           height: 1.4,
+                          color: foreground,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'RCA SDA',
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 3,
-                      color: foreground,
-                    ),
+                      if (edition.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Text(
+                            edition,
+                            textAlign: TextAlign.center,
+                            textScaler: TextScaler.noScaling,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: foreground,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'RCA SDA',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 10,
+                          letterSpacing: 3,
+                          color: foreground,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

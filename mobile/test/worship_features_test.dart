@@ -338,6 +338,49 @@ void main() {
     state.dispose();
   });
 
+  testWidgets(
+    'verse line wrapping stays readable when the editor preview is small',
+    (tester) async {
+      const text =
+          'And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.';
+      Size? firstLayout;
+      double? firstFont;
+      for (final width in [160.0, 420.0]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: width,
+                  child: const VerseCard(
+                    text: text,
+                    reference: 'Revelation 21:4',
+                    edition: 'King James Version',
+                    story: true,
+                    color: Color(0xFF542C3B),
+                    lightText: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final verse = find.text(text);
+        final layout = tester.getSize(verse);
+        final font = tester.widget<Text>(verse).style!.fontSize!;
+        expect(layout.width / font, greaterThan(10));
+        if (firstLayout != null) {
+          expect(layout, firstLayout);
+          expect(font, firstFont);
+        }
+        firstLayout = layout;
+        firstFont = font;
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
   for (final story in [true, false]) {
     testWidgets(
       '${story ? 'story' : 'square'} export preserves long verse and dimensions',
