@@ -6,6 +6,8 @@ import 'library.dart';
 import 'readers.dart';
 import 'sunset_card.dart';
 import 'worship_art.dart';
+import 'verse_share.dart';
+import 'content_labels.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state, required this.onSelect});
@@ -34,11 +36,11 @@ class HomePage extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onSelect(resource.$1),
                   child: Padding(
-                    padding: const EdgeInsets.all(22),
+                    padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(15),
+                          padding: const EdgeInsets.all(11),
                           decoration: BoxDecoration(
                             color: colors.primaryContainer,
                             borderRadius: BorderRadius.circular(20),
@@ -49,7 +51,7 @@ class HomePage extends StatelessWidget {
                             size: 28,
                           ),
                         ),
-                        const SizedBox(width: 18),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +67,7 @@ class HomePage extends StatelessWidget {
                               Text(
                                 state.t(resource.$2),
                                 style: const TextStyle(
-                                  fontSize: 20,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.w600,
                                   height: 1.3,
                                 ),
@@ -179,8 +181,8 @@ class _Welcome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(
-            aspectRatio: 1.35,
+          SizedBox(
+            height: 132,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -211,13 +213,13 @@ class _Welcome extends StatelessWidget {
                 const Positioned(
                   right: 14,
                   bottom: 0,
-                  child: PeaceDove(size: 94),
+                  child: PeaceDove(size: 70),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(26, 8, 26, 28),
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -230,27 +232,27 @@ class _Welcome extends StatelessWidget {
                     height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 Text(
                   state.t('A little time with God.'),
                   style: TextStyle(
                     fontFamily: 'serif',
                     color: colors.onSurface,
-                    fontSize: 34,
+                    fontSize: 28,
                     height: 1.15,
                     letterSpacing: -.7,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 Text(
                   state.t('Read, sing and study. At your own pace.'),
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
-                    fontSize: 16,
-                    height: 1.6,
+                    fontSize: 15,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: onRead,
                   icon: const Icon(Icons.menu_book_rounded, size: 20),
@@ -307,13 +309,13 @@ class _DailyVerse extends StatelessWidget {
           final colors = Theme.of(context).colorScheme;
           return Card(
             child: Padding(
-              padding: const EdgeInsets.all(26),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.format_quote_rounded,
-                    size: 36,
+                    size: 26,
                     color: colors.primary,
                   ),
                   const SizedBox(height: 10),
@@ -321,7 +323,7 @@ class _DailyVerse extends StatelessWidget {
                     field(value, 'text'),
                     style: readingStyle(state),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   Text(
                     '${value['bookName']} ${value['chapter']}:${value['verse']}',
                     style: TextStyle(
@@ -331,7 +333,10 @@ class _DailyVerse extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    field(value, 'translationName'),
+                    editionDisplayName({
+                      'id': value['translationId'],
+                      'name': value['translationName'],
+                    }),
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       height: 1.5,
@@ -339,21 +344,45 @@ class _DailyVerse extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => BibleReader(
-                          state: state,
-                          translation: field(value, 'translationId'),
-                          book: field(value, 'bookId'),
-                          chapter: number(value, 'chapter'),
-                          title: field(value, 'bookName'),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => VerseSharePage(
+                              state: state,
+                              text: field(value, 'text'),
+                              reference:
+                                  '${value['bookName']} ${value['chapter']}:${value['verse']}',
+                              edition: editionDisplayName({
+                                'id': value['translationId'],
+                                'name': value['translationName'],
+                              }),
+                            ),
+                          ),
                         ),
+                        icon: const Icon(Icons.share_rounded, size: 18),
+                        label: Text(state.t('Share verse')),
                       ),
-                    ),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                    label: Text(state.t('Read the chapter')),
+                      TextButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => BibleReader(
+                              state: state,
+                              translation: field(value, 'translationId'),
+                              book: field(value, 'bookId'),
+                              chapter: number(value, 'chapter'),
+                              title: field(value, 'bookName'),
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                        label: Text(state.t('Read the chapter')),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -176,27 +176,6 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      alignment: Alignment.centerLeft,
-                    ),
-                    onPressed: () =>
-                        openPublishedLink('https://sunrise-sunset.org/'),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            'Sunrise-Sunset.org',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        SizedBox(width: 6),
-                        Icon(Icons.open_in_new_rounded, size: 12),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -1,0 +1,404 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../data/api_client.dart';
+import '../data/hymn_slides.dart';
+import '../state/app_state.dart';
+import 'common.dart';
+import 'hymn_audio.dart';
+import 'settings.dart';
+
+class HymnReader extends StatefulWidget {
+  const HymnReader({
+    super.key,
+    required this.state,
+    required this.collection,
+    required this.hymnNumber,
+    this.title = '',
+    this.createPlayback,
+  });
+  final AppState state;
+  final String collection, title;
+  final int hymnNumber;
+  final HymnPlayback Function(String url)? createPlayback;
+  @override
+  State<HymnReader> createState() => _HymnReaderState();
+}
+
+class _HymnReaderState extends State<HymnReader> {
+  late int hymnNumber = widget.hymnNumber;
+  int? count;
+  double songDrag = 0;
+  HymnPlayback? playback;
+  Json? hymn;
+  AppState get state => widget.state;
+  Json get item => {
+    'id': 'hymn:${widget.collection}:$hymnNumber',
+    'kind': 'hymn',
+    'title': hymn == null ? widget.title : field(hymn!, 'title'),
+    'collection': widget.collection,
+    'number': hymnNumber,
+  };
+  Future<Json> load() async {
+    final requested = hymnNumber;
+    final data = await state.api.read('hymn', state.language, {
+      'collection': widget.collection,
+      'number': '$requested',
+    });
+    if (!mounted || requested != hymnNumber) return data;
+    hymn = Map<String, dynamic>.from(data['hymn']);
+    count = number(Map<String, dynamic>.from(hymn!['collection']), 'hymnCount');
+    playback?.dispose();
+    playback = null;
+    final audio = field(hymn!, 'audioUrl');
+    if (audio.isNotEmpty) {
+      final url = audio.startsWith('https://')
+          ? audio
+          : '${state.server.replaceAll(RegExp(r'/$'), '')}$audio';
+      playback = widget.createPlayback?.call(url) ?? HymnPlayback(url);
+    }
+    await state.record(item);
+    return data;
+  }
+
+  void next(int value) {
+    if (value < 1 || (count != null && value > count!)) return;
+    playback?.dispose();
+    playback = null;
+    setState(() {
+      hymnNumber = value;
+      hymn = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    playback?.dispose();
+    super.dispose();
+  }
+
+  void present({bool play = false}) {
+    if (hymn == null) return;
+    if (play && playback != null && !playback!.playing) {
+      unawaited(playback!.toggle());
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            HymnPresentation(state: state, hymn: hymn!, playback: playback),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: state,
+    builder: (context, _) => Scaffold(
+      appBar: AppBar(
+        title: Text('${state.t('Hymnal')} · $hymnNumber'),
+        actions: [
+          IconButton(
+            tooltip: state.t('Reading preferences'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => SettingsPage(state: state),
+              ),
+            ),
+            icon: const Icon(Icons.text_fields_rounded),
+          ),
+          IconButton(
+            tooltip: state.t('Save hymn'),
+            onPressed: () => state.toggleSaved(item),
+            icon: Icon(
+              state.isSaved(field(item, 'id'))
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+            ),
+          ),
+        ],
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (_) => songDrag = 0,
+        onHorizontalDragUpdate: (details) => songDrag += details.delta.dx,
+        onHorizontalDragEnd: (details) {
+          final velocity = details.primaryVelocity ?? 0;
+          if (songDrag.abs() >= 60 || velocity.abs() > 120) {
+            final direction = songDrag.abs() >= 60 ? songDrag : velocity;
+            next(hymnNumber + (direction < 0 ? 1 : -1));
+          }
+        },
+        child: RequestView(
+          state: state,
+          cacheKey: '${state.server}:${widget.collection}:$hymnNumber',
+          load: load,
+          builder: (data) {
+            final value = Map<String, dynamic>.from(data['hymn']);
+            final stanzas = records(value['stanzas']);
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    key: ValueKey(hymnNumber),
+                    padding: pagePadding,
+                    children: [
+                      Text(
+                        field(value, 'title'),
+                        style: const TextStyle(
+                          fontFamily: 'serif',
+                          fontSize: 30,
+                          height: 1.3,
+                        ),
+                      ),
+                      if (field(value, 'author').isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(field(value, 'author')),
+                        ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: present,
+                          icon: const Icon(Icons.slideshow_rounded),
+                          label: Text(state.t('Presentation mode')),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      for (final stanza in stanzas)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 26),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isRefrain(stanza)
+                                    ? state.t('Chorus')
+                                    : state.t('Verse {number}', {
+                                        'number':
+                                            stanzas
+                                                .where((s) => !isRefrain(s))
+                                                .toList()
+                                                .indexOf(stanza) +
+                                            1,
+                                      }),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                  fontStyle: isRefrain(stanza)
+                                      ? FontStyle.italic
+                                      : FontStyle.normal,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SelectableText(
+                                field(stanza, 'text'),
+                                style: readingStyle(state).copyWith(
+                                  fontStyle: isRefrain(stanza)
+                                      ? FontStyle.italic
+                                      : FontStyle.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (playback != null)
+                          HymnAudio(
+                            state: state,
+                            playback: playback!,
+                            onPlay: () => present(play: true),
+                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            IconButton(
+                              tooltip: state.t('Previous hymn'),
+                              onPressed: hymnNumber > 1
+                                  ? () => next(hymnNumber - 1)
+                                  : null,
+                              icon: const Icon(Icons.skip_previous_rounded),
+                            ),
+                            Flexible(
+                              child: Text(
+                                state.t('Swipe to change hymn'),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: state.t('Next hymn'),
+                              onPressed: count != null && hymnNumber < count!
+                                  ? () => next(hymnNumber + 1)
+                                  : null,
+                              icon: const Icon(Icons.skip_next_rounded),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+class HymnPresentation extends StatefulWidget {
+  const HymnPresentation({
+    super.key,
+    required this.state,
+    required this.hymn,
+    this.playback,
+  });
+  final AppState state;
+  final Json hymn;
+  final HymnPlayback? playback;
+  @override
+  State<HymnPresentation> createState() => _HymnPresentationState();
+}
+
+class _HymnPresentationState extends State<HymnPresentation> {
+  final pages = PageController();
+  int page = 0;
+  late final slides = hymnSlides(records(widget.hymn['stanzas']));
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  void move(int value) {
+    if (value < 0 || value >= slides.length) return;
+    pages.animateToPage(
+      value,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          field(widget.hymn, 'title'),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (slides.isNotEmpty)
+              LinearProgressIndicator(value: (page + 1) / slides.length),
+            Expanded(
+              child: PageView.builder(
+                controller: pages,
+                itemCount: slides.length,
+                onPageChanged: (value) => setState(() => page = value),
+                itemBuilder: (context, index) {
+                  final slide = slides[index];
+                  final chorus = isRefrain(slide);
+                  return LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.all(28),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 56).clamp(
+                            0,
+                            double.infinity,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              chorus
+                                  ? state.t('Chorus')
+                                  : state.t('Verse {number}', {
+                                      'number': number(slide, 'verseNumber'),
+                                    }),
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                                fontStyle: chorus
+                                    ? FontStyle.italic
+                                    : FontStyle.normal,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              field(slide, 'text'),
+                              textAlign: TextAlign.center,
+                              style: readingStyle(state).copyWith(
+                                fontSize: (state.readerSize + 8).clamp(24, 40),
+                                height: 1.6,
+                                fontStyle: chorus
+                                    ? FontStyle.italic
+                                    : FontStyle.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    tooltip: state.t('Previous'),
+                    onPressed: page > 0 ? () => move(page - 1) : null,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                  ),
+                  Text('${page + 1} / ${slides.length}'),
+                  IconButton(
+                    tooltip: state.t('Next'),
+                    onPressed: page + 1 < slides.length
+                        ? () => move(page + 1)
+                        : null,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.playback != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: HymnAudio(state: state, playback: widget.playback!),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

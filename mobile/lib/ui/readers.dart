@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
-import 'hymn_audio.dart';
+import 'content_labels.dart';
+import 'verse_share.dart';
+import 'hymn_reader.dart';
+export 'hymn_reader.dart' show HymnReader;
 import 'settings.dart';
 
 class BiblePage extends StatefulWidget {
@@ -52,7 +55,7 @@ class _BiblePageState extends State<BiblePage> {
                 contentPadding: const EdgeInsets.all(18),
                 leading: const Icon(Icons.menu_book_rounded),
                 title: Text(
-                  field(edition, 'name'),
+                  editionDisplayName(edition),
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w600,
@@ -85,7 +88,7 @@ class _BiblePageState extends State<BiblePage> {
                     showDialog<void>(
                       context: context,
                       builder: (_) => AlertDialog(
-                        title: Text(field(edition, 'name')),
+                        title: Text(editionDisplayName(edition)),
                         content: SingleChildScrollView(
                           child: SourceNote(state: state, data: edition),
                         ),
@@ -126,13 +129,9 @@ class BooksPage extends StatelessWidget {
           padding: pagePadding,
           children: [
             Text(
-              field(edition, 'name'),
+              editionDisplayName(edition),
               style: const TextStyle(fontFamily: 'serif', fontSize: 28),
             ),
-            if (edition['verificationStatus'] != 'VERIFIED') ...[
-              const SizedBox(height: 16),
-              SourceNote(state: state, data: edition),
-            ],
             for (final testament in [
               ('OT', 'Old Testament'),
               ('NT', 'New Testament'),
@@ -294,17 +293,12 @@ class BibleReader extends StatelessWidget {
             padding: pagePadding,
             children: [
               Text(
-                field(edition, 'name'),
+                editionDisplayName(edition),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                   height: 1.6,
                 ),
               ),
-              if (edition['verificationStatus'] != 'VERIFIED')
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SourceNote(state: state, data: edition),
-                ),
               const SizedBox(height: 18),
               if (firstVerse != null)
                 Padding(
@@ -397,8 +391,6 @@ class BibleReader extends StatelessWidget {
                   ),
                   child: Text(state.t('Read the full chapter')),
                 ),
-              const SizedBox(height: 24),
-              SourceNote(state: state, data: edition),
             ],
           );
         },
@@ -440,6 +432,26 @@ class BibleReader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionHeading(ref),
+              ListTile(
+                leading: const Icon(Icons.share_rounded),
+                title: Text(state.t('Share verse')),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => VerseSharePage(
+                        state: state,
+                        text: field(verse, 'text'),
+                        reference: ref,
+                        edition: editionDisplayName(
+                          Map<String, dynamic>.from(data['translation']),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
               ListTile(
                 leading: const Icon(Icons.bookmark_border_rounded),
                 title: Text(
@@ -665,8 +677,6 @@ class _HymnListState extends State<HymnList> {
               builder: (data) => ListView(
                 padding: pagePadding,
                 children: [
-                  if (widget.collection['verificationStatus'] != 'VERIFIED')
-                    SourceNote(state: state, data: widget.collection),
                   if (records(data['hymns']).isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(24),
@@ -738,145 +748,6 @@ class _HymnListState extends State<HymnList> {
       ),
     );
   }
-}
-
-class HymnReader extends StatelessWidget {
-  const HymnReader({
-    super.key,
-    required this.state,
-    required this.collection,
-    required this.hymnNumber,
-    this.title = '',
-  });
-  final AppState state;
-  final String collection, title;
-  final int hymnNumber;
-  Json get item => {
-    'id': 'hymn:$collection:$hymnNumber',
-    'kind': 'hymn',
-    'title': title,
-    'collection': collection,
-    'number': hymnNumber,
-  };
-  Future<Json> _load() async {
-    final data = await state.api.read('hymn', state.language, {
-      'collection': collection,
-      'number': '$hymnNumber',
-    });
-    await state.record({
-      ...item,
-      'title': field(Map<String, dynamic>.from(data['hymn']), 'title'),
-    });
-    return data;
-  }
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: state,
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: Text('${state.t('Hymnal')} · $hymnNumber'),
-        actions: [
-          IconButton(
-            tooltip: state.t('Reading preferences'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => SettingsPage(state: state),
-              ),
-            ),
-            icon: const Icon(Icons.text_fields_rounded),
-          ),
-          IconButton(
-            tooltip: state.t('Save hymn'),
-            onPressed: () => state.toggleSaved(item),
-            icon: Icon(
-              state.isSaved(field(item, 'id'))
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-            ),
-          ),
-        ],
-      ),
-      body: RequestView(
-        state: state,
-        cacheKey: '${state.server}:$collection:$hymnNumber',
-        load: _load,
-        builder: (data) {
-          final hymn = Map<String, dynamic>.from(data['hymn']);
-          return ListView(
-            padding: pagePadding,
-            children: [
-              Text(
-                field(hymn, 'title'),
-                style: const TextStyle(
-                  fontFamily: 'serif',
-                  fontSize: 30,
-                  height: 1.3,
-                ),
-              ),
-              if (field(hymn, 'audioUrl').isNotEmpty)
-                HymnAudio(
-                  key: ValueKey('$collection:$hymnNumber:${state.server}'),
-                  state: state,
-                  url:
-                      '${state.server.replaceAll(RegExp(r"/$"), "")}${field(hymn, 'audioUrl')}',
-                ),
-              if (field(hymn, 'author').isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(field(hymn, 'author')),
-                ),
-              const SizedBox(height: 28),
-              for (final stanza in records(hymn['stanzas']))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 26),
-                  child: SelectableText(
-                    '${stanza['kind'] == 'chorus' ? '${state.t('Chorus')}\n' : ''}${field(stanza, 'text')}',
-                    style: readingStyle(state),
-                  ),
-                ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  OutlinedButton(
-                    onPressed: hymnNumber > 1
-                        ? () => _next(context, hymnNumber - 1)
-                        : null,
-                    child: Text(state.t('Previous')),
-                  ),
-                  FilledButton(
-                    onPressed:
-                        hymnNumber <
-                            number(
-                              Map<String, dynamic>.from(hymn['collection']),
-                              'hymnCount',
-                            )
-                        ? () => _next(context, hymnNumber + 1)
-                        : null,
-                    child: Text(state.t('Next')),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              SourceNote(
-                state: state,
-                data: Map<String, dynamic>.from(hymn['collection']),
-              ),
-            ],
-          );
-        },
-      ),
-    ),
-  );
-
-  void _next(BuildContext context, int value) => Navigator.pushReplacement(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          HymnReader(state: state, collection: collection, hymnNumber: value),
-    ),
-  );
 }
 
 Future<void> editNote(BuildContext context, AppState state, Json entry) async {

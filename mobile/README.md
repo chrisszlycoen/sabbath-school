@@ -54,16 +54,37 @@ The Bible catalogue uses complete editions stored on the VPS, including the supp
 
 Lesson references recognize the abbreviated French and Kiswahili book names used by the
 publisher, including numbered books, nonbreaking spaces and spaced verse ranges. A list
-of passages offers a choice inside the app. Ordinary source links retain their published
-destination. Regression tests tap the rendered lesson text through to the selected Bible
+of passages offers a choice inside the app. Ordinary source links are shown as plain text in lessons. Regression tests tap the rendered lesson text through to the selected Bible
 edition, book, chapter and verse range. On 2 December 2026, all 75 Scripture anchors in the
 current French and Kiswahili week (2026-04, lesson 10) were recognized; one ordinary source
-link remained external. These checks do not independently verify the publisher's references.
+link was identified separately. These checks do not independently verify the publisher's references.
 
-The supplied Kinyarwanda hymnal contains 500 numbered hymns. The English hymnal contains 695 hymns and 225 responsive readings. Hymns 1–695 have instrumental recordings streamed from the VPS, with play/pause, seeking and retry controls. Recordings are loaded only after Play and playback stops when the reader closes or the app leaves the foreground. The supplied 13 books are prepared separately from application source using `scripts/prepare-publications.py`; text pages support adjustable type and search, while scanned pages preserve the original page and support zoom. Readers can jump to a page and resume their saved place. Source PDFs and generated publication files are excluded from Git. The public-domain hymn collection is hidden from the catalogue. Some Kinyarwanda lesson days remain unpublished; Study selects an available day and offers other lessons without substituting English.
+The supplied Kinyarwanda hymnal contains 500 numbered hymns. The English hymnal contains 695 hymns and 225 responsive readings. Hymns 1–695 have instrumental recordings streamed from the VPS, with play/pause, seeking, playback speed and retry controls. Recordings are loaded only after Play and playback stops when the reader closes or the app leaves the foreground. The supplied 13 books are prepared separately from application source using `scripts/prepare-publications.py`; text pages support adjustable type and search, while scanned pages preserve the original page and support zoom. Readers can jump to a page and resume their saved place. Source PDFs and generated publication files are excluded from Git. The public-domain hymn collection is hidden from the catalogue. Some Kinyarwanda lesson days remain unpublished; Study selects an available day and offers other lessons without substituting English.
 
 Backend status, 1 December 2026: version 1.2 is active on the VPS. The complete Bibles, both hymnals, 695 recordings and all 13 supplied books passed public API checks. Every prepared book page and required image passed the server file verifier.
 
 After adding Flutter web plugins, build from a clean web build directory or change a release define so the generated plugin registry is regenerated. Verify that `web_plugin_registrant.dart` contains `JustAudioPlugin.registerWith`; a cached registry can otherwise show lyrics while audio raises a missing-plugin error.
 
 The backend deployment and public API are described in [VPS backend](../docs/vps-backend.md).
+
+## Reading and sharing (1.3)
+
+Home uses a compact photo banner. Bible and hymn readers show clean edition names;
+import hashes and source-status panels are kept out of reading pages. Settings retains
+source information. Lessons use a single horizontal day selector and short guided
+sections, with highlighted publisher questions, a continuous-reading option and personal
+notes. Inside Story is requested from the publisher in the selected language only;
+unpublished translations display the existing availability message.
+
+A hymn reader owns its audio session, so scrolling and opening/closing presentation do
+not dispose playback. Play opens presentation, which alternates each published stanza
+with its italic refrain. Slides advance by swiping or arrows; recordings do not include
+reliable stanza timestamps, so slides are manually controlled. Normal reading supports
+previous/next song swipes. Closing the reader or leaving the foreground stops playback.
+
+Bible verse actions and the daily verse open the same sharing composer. It supports
+three generated backgrounds, solid colors, a gallery photo, light/dark text, square and
+9:16 story images, and plain text. PNG exports are 1080×1080 or 1080×1920, preserving
+the full selected text. Sharing opens the native device sheet; destination apps and
+story/message options depend on what the device has installed and those apps support.
+The app does not send messages automatically. Gallery access is initiated by the user.

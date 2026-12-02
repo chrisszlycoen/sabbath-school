@@ -15,3 +15,20 @@ Exact image-edit prompt:
 
 No Scripture or lesson wording was changed. The supplied photograph's original authorship
 and licence have not been independently established.
+
+## Verse sharing backgrounds
+
+Three original portrait backgrounds were generated using the built-in image generation
+tool on 2 December 2026. They contain no embedded text; the app places the exact selected
+verse, reference and edition on top. The same art supports square and story crops.
+
+- `mobile/assets/images/verse-sunrise.png`: peaceful sunrise above layered Rwanda hills,
+  a pale peach sky and misty valleys, with quiet open space for the verse.
+- `mobile/assets/images/verse-lake.png`: an East African lake at blue hour, indigo and plum
+  tones, distant low mountains and a soft golden horizon.
+- `mobile/assets/images/verse-leaves.png`: warm ivory paper with muted sage olive leaves
+  around the corners and a clear central area.
+
+The generation briefs requested photorealistic natural scenery for the first two and
+a subtle botanical paper background for the third, all in portrait 9:16, with generous
+negative space and no lettering, logos or watermarks.

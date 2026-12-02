@@ -121,7 +121,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       final link = find.text(fixture.label, findRichText: true);
-      await tester.scrollUntilVisible(link, 200);
+      await tester.scrollUntilVisible(link, 200, scrollable: find.byWidgetPredicate(
+        (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+      ).first);
       await tester.tapAt(tester.getTopLeft(link) + const Offset(12, 12));
       await tester.pumpAndSettle();
       if (fixture.choice != null) {
