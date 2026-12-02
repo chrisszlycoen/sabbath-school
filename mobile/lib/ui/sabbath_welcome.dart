@@ -311,9 +311,13 @@ class _SabbathWelcomeState extends State<SabbathWelcome>
       final refreshed = DateTime.tryParse(
         state.storage.getString('sabbathScheduleRefreshed') ?? '',
       );
+      final refreshAfter =
+          (state.storage.getInt('sabbathReminderWindows') ?? 1) < 8
+          ? const Duration(hours: 12)
+          : const Duration(days: 7);
       if (state.storage.getBool('sabbathReminders') == true &&
           (refreshed == null ||
-              DateTime.now().difference(refreshed).inDays >= 7)) {
+              DateTime.now().difference(refreshed) >= refreshAfter)) {
         await scheduleSabbathReminders(state);
         await state.storage.setString(
           'sabbathScheduleRefreshed',

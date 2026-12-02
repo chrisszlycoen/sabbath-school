@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import '../data/lesson_sections.dart';
+import '../data/memory_verse.dart';
 import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
@@ -67,7 +68,7 @@ class _LessonReadingState extends State<LessonReading> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    final prepared = prepareScriptureHtml(widget.html);
+    final prepared = emphasizeMemoryVerse(prepareScriptureHtml(widget.html));
     final sections = lessonSections(prepared);
     final labels = scriptureAnchorLabels(prepared);
     final colors = Theme.of(context).colorScheme;

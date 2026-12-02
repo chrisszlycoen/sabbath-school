@@ -43,7 +43,8 @@ The responsive readings numbered 696–920 do not acquire audio.
 The app streams the shared `/api/hymn-audio/v1?number=...` recording; it does not
 download duplicate audio files or require a backend schema change. Playback
 speed is shared across both collections and persists as a small preference.
-The existing recording/content attribution is available in Settings.
+The existing recording/content attribution is available in Settings and the
+one-time source notice.
 
 These source-backed matches were restored from commit `e2eec3b` when integrating
 the presentation player; the original matching work and its source hashes are preserved.

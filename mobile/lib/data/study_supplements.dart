@@ -19,7 +19,8 @@ Future<Json> readInsideStory(
     final index = await client.get('$root/index.json');
     final story = records(index['days'])
         .where(
-          (day) => RegExp(r'^(?:\d{2}-)?inside-story$').hasMatch(field(day, 'id')),
+          (day) =>
+              RegExp(r'^(?:\d{2}-)?inside-story$').hasMatch(field(day, 'id')),
         )
         .firstOrNull;
     if (story == null) throw const ApiFailure('CONTENT_UNPUBLISHED');

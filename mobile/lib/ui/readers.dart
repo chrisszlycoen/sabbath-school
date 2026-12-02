@@ -547,7 +547,9 @@ class HymnalPage extends StatelessWidget {
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          '${state.t('Hymns: {count}', {'count': number(collection, 'hymnCount')})}\n${state.t(collection['verificationStatus'] == 'VERIFIED' ? 'Verified' : 'Pending review')}',
+                          state.t('Hymns: {count}', {
+                            'count': number(collection, 'hymnCount'),
+                          }),
                           style: const TextStyle(height: 1.6),
                         ),
                       ),
@@ -568,10 +570,9 @@ class HymnalPage extends StatelessWidget {
                             context: context,
                             builder: (_) => AlertDialog(
                               title: Text(field(collection, 'name')),
-                              content: SingleChildScrollView(
-                                child: SourceNote(
-                                  state: state,
-                                  data: collection,
+                              content: Text(
+                                state.t(
+                                  'This collection is not available yet.',
                                 ),
                               ),
                               actions: [

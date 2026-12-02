@@ -3,6 +3,11 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Could not change playback speed. Try again.": ["Ntibyashobotse guhindura umuvuduko. Ongera ugerageze.", "Impossible de modifier la vitesse. Réessayez.", "Imeshindikana kubadili kasi. Jaribu tena."],
+  "This collection is not available yet.": ["Iki gitabo cy’indirimbo ntikiraboneka.", "Ce recueil n’est pas encore disponible.", "Mkusanyiko huu bado haupatikani."],
+  "Published texts and recordings belong to their respective publishers and rights holders.": ["Inyandiko n’amajwi byatangajwe ni iby’ababifitiye uburenganzira n’ababisohoye.", "Les textes et enregistrements publiés appartiennent à leurs éditeurs et titulaires de droits respectifs.", "Maandishi na rekodi zilizochapishwa ni mali ya wachapishaji na wenye haki husika."],
+  "Some supplied collections are awaiting editorial and permission review. Source details remain available in Settings.": ["Bimwe mu bitabo byatanzwe biracyasuzumwa ku nyandiko n’uburenganzira bwo kubikoresha. Ibisobanuro ku nkomoko biboneka mu Igenamiterere.", "Certains recueils fournis attendent une vérification éditoriale et des autorisations. Les sources restent consultables dans les Réglages.", "Baadhi ya mikusanyiko iliyotolewa inasubiri uhakiki wa uhariri na ruhusa. Maelezo ya vyanzo yanapatikana kwenye Mipangilio."],
+  "View sources": ["Reba inkomoko", "Voir les sources", "Tazama vyanzo"],
   "Poppins": ["Poppins", "Poppins", "Poppins"],
   "Cool Jazz": ["Cool Jazz", "Cool Jazz", "Cool Jazz"],
   "App font": ["Imyandikire ya porogaramu", "Police de l’application", "Fonti ya programu"],
@@ -53,6 +58,9 @@ export const messages = {
   "Hymn audio": ["Ijwi ry’indirimbo", "Audio du cantique", "Sauti ya wimbo"],
   "Audio unavailable. Try again.": ["Ijwi ntiriboneka. Ongera ugerageze.", "Audio indisponible. Réessayez.", "Sauti haipatikani. Jaribu tena."],
   "Playback position": ["Aho indirimbo igeze", "Position de lecture", "Nafasi ya uchezaji"],
+  "Refresh": ["Vugurura", "Actualiser", "Onyesha upya"],
+  "This edition is not available yet.": ["Iyi Bibiliya ntiraboneka.", "Cette version n’est pas encore disponible.", "Toleo hili bado halipatikani."],
+  "No Bible edition is available in this language yet. Choose another language or refresh.": ["Nta Bibiliya iraboneka muri uru rurimi. Hitamo urundi rurimi cyangwa uvugurure.", "Aucune version de la Bible n’est encore disponible dans cette langue. Choisissez une autre langue ou actualisez.", "Hakuna toleo la Biblia linalopatikana katika lugha hii bado. Chagua lugha nyingine au onyesha upya."],
   "Chorus": ["Gusubiramo", "Refrain", "Kiitikio"],
   "pages": ["amapaji", "pages", "kurasa"],
   "Books in Kinyarwanda": ["Ibitabo mu Kinyarwanda", "Livres en kinyarwanda", "Vitabu vya Kinyarwanda"],

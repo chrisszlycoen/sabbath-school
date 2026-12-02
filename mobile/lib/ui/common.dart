@@ -165,11 +165,11 @@ class SourceNote extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                state.t(
-                  field(data, 'verificationStatus') == 'VERIFIED'
-                      ? 'Verified'
-                      : 'Pending verification',
-                ),
+                state.t(switch (field(data, 'verificationStatus')) {
+                  'VERIFIED' => 'Verified',
+                  'UNAVAILABLE' => 'This edition is not available yet.',
+                  _ => 'Pending verification',
+                }),
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
             ),

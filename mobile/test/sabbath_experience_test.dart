@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -15,6 +17,65 @@ import 'package:rca_sda_mobile/ui/sabbath_welcome.dart';
 import 'package:rca_sda_mobile/ui/sunset_card.dart';
 
 void main() {
+  for (final legacy in [true, false]) {
+    test(
+      'reminders schedule unique windows with ${legacy ? 'the live legacy server' : 'future-week support'}',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'language': 'en',
+          'sabbathReminders': true,
+        });
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        MethodCall? scheduled;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(sabbathChannel, (call) async {
+              if (call.method == 'schedule') scheduled = call;
+              return null;
+            });
+        addTearDown(
+          () => TestDefaultBinaryMessengerBinding
+              .instance
+              .defaultBinaryMessenger
+              .setMockMethodCallHandler(sabbathChannel, null),
+        );
+        final state = await AppState.load();
+        state.api.close();
+        state.api = ApiClient(
+          'https://example.org',
+          client: MockClient((request) async {
+            final week = legacy
+                ? 0
+                : int.parse(request.url.queryParameters['week']!);
+            final start = DateTime.utc(
+              2026,
+              12,
+              4,
+              16,
+            ).add(Duration(days: 7 * week));
+            return http.Response(
+              jsonEncode({
+                'begins': start.toIso8601String(),
+                'ends': start.add(const Duration(days: 1)).toIso8601String(),
+              }),
+              200,
+            );
+          }),
+        );
+        await scheduleSabbathReminders(state);
+        final windows = (scheduled!.arguments as Map)['times'] as List;
+        expect(windows.length, legacy ? 1 : 8);
+        expect(
+          windows.map((row) => (row as Map)['start']).toSet().length,
+          windows.length,
+        );
+        expect(state.storage.getInt('sabbathReminderWindows'), windows.length);
+        state.api.close();
+        state.dispose();
+      },
+    );
+  }
+
   for (final reduced in [false, true]) {
     testWidgets(
       'Sabbath text uses the chosen app font and ${reduced ? 'respects reduced motion' : 'enters gently in sequence'}',

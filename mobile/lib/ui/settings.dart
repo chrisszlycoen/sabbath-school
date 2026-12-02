@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/app_fonts.dart';
+import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
@@ -270,7 +271,7 @@ class SettingsPage extends StatelessWidget {
                 showLicensePage(context: context, applicationName: 'RCA SDA'),
             child: Text(state.t('Font licenses')),
           ),
-          const Text('RCA SDA · 1.3.1', style: TextStyle(fontSize: 13)),
+          const Text('RCA SDA · 1.4.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
@@ -423,7 +424,11 @@ class SourcesPage extends StatelessWidget {
             ...records(data['translations']),
             ...records(data['collections']),
           ]) ...[
-            SectionHeading(field(item, 'name')),
+            SectionHeading(
+              item.containsKey('verseCount')
+                  ? bibleDisplayName(item)
+                  : field(item, 'name'),
+            ),
             SourceNote(state: state, data: item),
           ],
           SectionHeading(state.t('Sabbath School')),

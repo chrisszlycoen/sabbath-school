@@ -31,3 +31,22 @@ Json? bibleForLanguage(Json catalogue, String language) {
   }
   return choices.first;
 }
+
+String bibleDisplayName(Json edition) {
+  if (edition['id'] == 'kjv') return 'King James Version';
+  if (edition['languageCode'] == 'rw') return 'Bibiliya Yera';
+  return cleanBibleName(field(edition, 'name'));
+}
+
+String cleanBibleName(String name) => name
+    .replaceAll(RegExp(r'\.(xml|json|pdf)\b', caseSensitive: false), '')
+    .replaceAll(
+      RegExp(
+        r'\s*[·—–-]?\s*[\(\[]?\b(xml|json|pdf)\b[\)\]]?',
+        caseSensitive: false,
+      ),
+      '',
+    )
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .replaceAll(RegExp(r'[\s·—–-]+$'), '')
+    .trim();

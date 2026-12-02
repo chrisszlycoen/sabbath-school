@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
+import '../data/bible_selection.dart';
+import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'notebook.dart';
@@ -7,6 +10,7 @@ import 'readers.dart';
 import 'study.dart';
 import 'publications.dart';
 import 'content_labels.dart';
+import 'scripture_links.dart';
 
 void openSaved(BuildContext context, AppState state, Json item) {
   final kind = field(item, 'kind');
@@ -19,13 +23,28 @@ void openSaved(BuildContext context, AppState state, Json item) {
     );
   }
   if (kind == 'chapter' || kind == 'verse') {
-    page = BibleReader(
-      state: state,
-      translation: field(item, 'translation'),
-      book: field(item, 'book'),
-      chapter: number(item, 'chapter'),
-      title: field(item, 'bookName'),
+    final id = field(item, 'book');
+    final code = scriptureBooks.containsKey(id)
+        ? id
+        : scriptureDatabaseIds.entries
+              .where((e) => e.value == id)
+              .firstOrNull
+              ?.key;
+    final bookName = code == null
+        ? field(item, 'bookName')
+        : scriptureBooks[code]!.first;
+    final verse = number(item, 'verse');
+    final reference =
+        '$bookName ${number(item, 'chapter')}${verse > 0 ? ':$verse' : ''}';
+    unawaited(
+      openScriptureLink(
+        context,
+        state,
+        'rcasda://bible?reference=${Uri.encodeComponent(reference)}',
+        {},
+      ),
     );
+    return;
   }
   if (kind == 'hymn') {
     page = HymnReader(
@@ -258,8 +277,16 @@ class PlanReader extends StatelessWidget {
       appBar: AppBar(title: Text(title)),
       body: RequestView(
         state: state,
-        cacheKey: '${state.server}:$slug',
-        load: () => state.api.read('plan', state.language, {'plan': slug}),
+        cacheKey: '${state.server}:${state.language}:$slug',
+        load: () async {
+          final catalogue = await state.api.catalogue(state.language);
+          final edition = bibleForLanguage(catalogue, state.language);
+          if (edition == null) throw const ApiFailure('CONTENT_UNAVAILABLE');
+          return state.api.read('plan', state.language, {
+            'plan': slug,
+            'translation': field(edition, 'id'),
+          });
+        },
         builder: (data) {
           final plan = Map<String, dynamic>.from(data['plan']);
           final edition = Map<String, dynamic>.from(data['translation']);
