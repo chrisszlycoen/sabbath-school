@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/api_client.dart';
+import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'content_labels.dart';
@@ -18,106 +19,70 @@ class BiblePage extends StatefulWidget {
 }
 
 class _BiblePageState extends State<BiblePage> {
-  String? language;
+  int revision = 0;
   AppState get state => widget.state;
+
+  void refresh() {
+    state.api.clearCatalogue(state.language);
+    setState(() => revision++);
+  }
+
   @override
-  Widget build(BuildContext context) => RequestView(
-    state: state,
-    cacheKey: '${state.server}:${state.language}:catalog',
-    load: () => state.api.catalogue(state.language),
-    builder: (data) => ListView(
-      padding: pagePadding,
-      children: [
-        SectionHeading(state.t('Choose a published edition to read.')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in languageNames.entries)
-              ChoiceChip(
-                label: Text(item.value),
-                selected: (language ?? state.language) == item.key,
-                onSelected: (_) => setState(() => language = item.key),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: state,
+    builder: (context, _) => RequestView(
+      state: state,
+      cacheKey: '${state.server}:${state.language}:catalog:$revision',
+      load: () => state.api.catalogue(state.language),
+      builder: (data) {
+        final edition = bibleForLanguage(data, state.language);
+        if (edition == null) {
+          return ListView(
+            padding: pagePadding,
+            children: [
+              SectionHeading(state.t('Bible')),
+              Text(languageNames[state.language]!),
+              TextButton.icon(
+                onPressed: refresh,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(state.t('Refresh')),
               ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        for (final edition in records(data['translations']).where(
-          (item) =>
-              item['languageCode'] == (language ?? state.language) &&
-              number(item, 'verseCount') > 0 &&
-              !['helloao-kin_ruf', 'supplied-rw-nt'].contains(item['id']),
-        ))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(18),
-                leading: const Icon(Icons.menu_book_rounded),
-                title: Text(
-                  editionDisplayName(edition),
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    edition['id'] == 'helloao-kin_ruf'
-                        ? state.t('New Testament only · Rufumbira (Uganda)')
-                        : '${field(edition, 'language')} · ${edition['bookCount']} ${state.t('books')}',
-                    style: const TextStyle(height: 1.6),
-                  ),
-                ),
-                onTap: () {
-                  if (number(edition, 'verseCount') > 0 &&
-                      edition['verificationStatus'] != 'UNAVAILABLE') {
-                    state.storage.setString(
-                      'bibleEdition:${state.language}',
-                      field(edition, 'id'),
-                    );
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            BooksPage(state: state, edition: edition),
-                      ),
-                    );
-                  } else {
-                    showDialog<void>(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Text(editionDisplayName(edition)),
-                        content: SingleChildScrollView(
-                          child: SourceNote(state: state, data: edition),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(state.t('Close')),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
+              EmptyReading(
+                state: state,
+                messageKey:
+                    'No Bible edition is available in this language yet. Choose another language or refresh.',
+                onRetry: refresh,
               ),
-            ),
-          ),
-      ],
+            ],
+          );
+        }
+        return BooksPage(
+          key: ValueKey('${state.language}:${edition['id']}:$revision'),
+          state: state,
+          edition: edition,
+          embedded: true,
+          onRefresh: refresh,
+        );
+      },
     ),
   );
 }
 
 class BooksPage extends StatelessWidget {
-  const BooksPage({super.key, required this.state, required this.edition});
+  const BooksPage({
+    super.key,
+    required this.state,
+    required this.edition,
+    this.embedded = false,
+    this.onRefresh,
+  });
   final AppState state;
   final Json edition;
+  final bool embedded;
+  final VoidCallback? onRefresh;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(field(edition, 'abbreviation'))),
-    body: RequestView(
+  Widget build(BuildContext context) {
+    final body = RequestView(
       state: state,
       cacheKey: '${state.server}:${edition['id']}',
       load: () => state.api.read('books', state.language, {
@@ -132,6 +97,15 @@ class BooksPage extends StatelessWidget {
               editionDisplayName(edition),
               style: const TextStyle(fontFamily: 'serif', fontSize: 28),
             ),
+            if (onRefresh != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onRefresh,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(state.t('Refresh')),
+                ),
+              ),
             for (final testament in [
               ('OT', 'Old Testament'),
               ('NT', 'New Testament'),
@@ -153,8 +127,14 @@ class BooksPage extends StatelessWidget {
           ],
         );
       },
-    ),
-  );
+    );
+    return embedded
+        ? body
+        : Scaffold(
+            appBar: AppBar(title: Text(field(edition, 'abbreviation'))),
+            body: body,
+          );
+  }
 
   void _chapters(BuildContext context, Json book) => showModalBottomSheet<void>(
     context: context,

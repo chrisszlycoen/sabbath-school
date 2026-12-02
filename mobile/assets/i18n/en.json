@@ -387,5 +387,7 @@
   "Data temporarily unavailable. Please try again shortly.": "Data temporarily unavailable. Please try again shortly.",
   "The account could not be created. Please try again.": "The account could not be created. Please try again.",
   "Invalid request.": "Invalid request.",
-  "Cross-origin request refused.": "Cross-origin request refused."
+  "Cross-origin request refused.": "Cross-origin request refused.",
+  "Refresh": "Refresh",
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "No Bible edition is available in this language yet. Choose another language or refresh."
 }

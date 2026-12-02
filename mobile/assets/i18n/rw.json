@@ -387,5 +387,7 @@
   "Data temporarily unavailable. Please try again shortly.": "Amakuru ntabonetse ubu. Ongera ugerageze mu kanya.",
   "The account could not be created. Please try again.": "Konti ntiyafunguwe. Ongera ugerageze.",
   "Invalid request.": "Icyifuzo nticyemewe.",
-  "Cross-origin request refused.": "Icyifuzo nticyemewe. Ongera ufungure urupapuro."
+  "Cross-origin request refused.": "Icyifuzo nticyemewe. Ongera ufungure urupapuro.",
+  "Refresh": "Vugurura",
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "Nta Bibiliya iraboneka muri uru rurimi. Hitamo urundi rurimi cyangwa uvugurure."
 }

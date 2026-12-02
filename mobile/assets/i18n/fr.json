@@ -387,5 +387,7 @@
   "Data temporarily unavailable. Please try again shortly.": "Les données sont temporairement indisponibles. Réessayez dans un instant.",
   "The account could not be created. Please try again.": "Le compte n’a pas pu être créé. Réessayez.",
   "Invalid request.": "Requête non valide.",
-  "Cross-origin request refused.": "Requête refusée. Rechargez la page."
+  "Cross-origin request refused.": "Requête refusée. Rechargez la page.",
+  "Refresh": "Actualiser",
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "Aucune version de la Bible n’est encore disponible dans cette langue. Choisissez une autre langue ou actualisez."
 }

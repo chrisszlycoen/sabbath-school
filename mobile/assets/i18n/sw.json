@@ -387,5 +387,7 @@
   "Data temporarily unavailable. Please try again shortly.": "Taarifa hazipatikani kwa muda. Tafadhali jaribu tena baada ya muda mfupi.",
   "The account could not be created. Please try again.": "Akaunti imeshindwa kufunguliwa. Tafadhali jaribu tena.",
   "Invalid request.": "Ombi si halali.",
-  "Cross-origin request refused.": "Ombi limekataliwa. Pakia ukurasa tena."
+  "Cross-origin request refused.": "Ombi limekataliwa. Pakia ukurasa tena.",
+  "Refresh": "Onyesha upya",
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "Hakuna toleo la Biblia linalopatikana katika lugha hii bado. Chagua lugha nyingine au onyesha upya."
 }
