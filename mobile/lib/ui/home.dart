@@ -200,16 +200,16 @@ class _Welcome extends StatelessWidget {
                     // even when larger text makes the card taller.
                     stops: [
                       0,
-                      40 / constraints.maxHeight,
-                      96 / constraints.maxHeight,
-                      132 / constraints.maxHeight,
+                      80 / constraints.maxHeight,
+                      112 / constraints.maxHeight,
+                      144 / constraints.maxHeight,
                       1,
                     ],
                     colors: [
                       background.withValues(alpha: 0),
                       background.withValues(alpha: 0),
-                      background.withValues(alpha: .45),
-                      background.withValues(alpha: .93),
+                      background.withValues(alpha: .20),
+                      background.withValues(alpha: .90),
                       background,
                     ],
                   ),
