@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/rw_material.dart';
 import 'state/app_state.dart';
 import 'ui/shell.dart';
+import 'ui/sabbath_welcome.dart';
 import 'ui/app_theme.dart';
 
 class RcaApp extends StatelessWidget {
@@ -26,7 +27,10 @@ class RcaApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
         ],
         theme: appTheme(state.appearance, fontFamily: state.fontFamily),
-        home: HomeShell(state: state),
+        home: SabbathWelcome(
+          state: state,
+          child: HomeShell(state: state),
+        ),
       );
     },
   );

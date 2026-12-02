@@ -3,6 +3,7 @@ import '../data/api_client.dart';
 import '../data/app_fonts.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import '../data/sabbath.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -139,6 +140,50 @@ class SettingsPage extends StatelessWidget {
           ),
           SectionHeading(state.t('Appearance')),
           _AppearancePicker(state: state),
+          SectionHeading(state.t('Sabbath reminders')),
+          StatefulBuilder(
+            builder: (context, update) => SwitchListTile(
+              title: Text(state.t('Sabbath reminders')),
+              subtitle: Text(
+                state.t(
+                  'Remind me at sunset. Open the app regularly to refresh upcoming reminders.',
+                ),
+              ),
+              value: state.storage.getBool('sabbathReminders') ?? false,
+              onChanged: (enabled) async {
+                try {
+                  final allowed = await enableSabbathReminders(state, enabled);
+                  if (context.mounted) {
+                    update(() {});
+                    if (enabled && !allowed) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.t(
+                              'Allow notifications in your device settings.',
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    update(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          state.t(
+                            'Some content is unavailable. Please try again shortly.',
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ),
           SectionHeading(state.t('On this device')),
           Card(
             child: Padding(

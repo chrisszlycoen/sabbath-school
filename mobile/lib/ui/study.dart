@@ -198,27 +198,21 @@ class _LessonBodyState extends State<_LessonBody> {
           ],
         ),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final value in records(week['days']))
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(field(value, 'label')),
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    selected: !story && day == value['id'],
-                    onSelected: (_) => setState(() {
-                      day = field(value, 'id');
-                      story = false;
-                    }),
-                  ),
-                ),
-            ],
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final value in records(week['days']))
+              ChoiceChip(
+                label: Text(field(value, 'label')),
+                showCheckmark: false,
+                selected: !story && day == value['id'],
+                onSelected: (_) => setState(() {
+                  day = field(value, 'id');
+                  story = false;
+                }),
+              ),
+          ],
         ),
         const Divider(height: 24),
         RequestView(
