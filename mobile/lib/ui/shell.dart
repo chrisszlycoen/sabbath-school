@@ -122,13 +122,13 @@ class _HomeShellState extends State<HomeShell>
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
                 'RCA SDA',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'serif',
+                  fontFamily: headingFont(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),

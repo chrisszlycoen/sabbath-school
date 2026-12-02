@@ -68,8 +68,8 @@ class PublicationsShelf extends StatelessWidget {
                               children: [
                                 Text(
                                   field(book, 'title'),
-                                  style: const TextStyle(
-                                    fontFamily: 'serif',
+                                  style: TextStyle(
+                                    fontFamily: headingFont(context),
                                     fontSize: 21,
                                     height: 1.3,
                                     fontWeight: FontWeight.w600,
@@ -167,7 +167,7 @@ class BookCover extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'serif',
+                  fontFamily: headingFont(context),
                   color: const Color(0xFFFFF3DD),
                   fontSize: width * .115,
                   height: 1.2,
@@ -210,8 +210,8 @@ class PublicationDetails extends StatelessWidget {
         Text(
           field(book, 'title'),
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'serif',
+          style: TextStyle(
+            fontFamily: headingFont(context),
             fontSize: 30,
             height: 1.3,
           ),

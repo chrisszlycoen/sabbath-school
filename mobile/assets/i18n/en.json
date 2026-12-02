@@ -389,5 +389,15 @@
   "Invalid request.": "Invalid request.",
   "Cross-origin request refused.": "Cross-origin request refused.",
   "Refresh": "Refresh",
-  "No Bible edition is available in this language yet. Choose another language or refresh.": "No Bible edition is available in this language yet. Choose another language or refresh."
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "No Bible edition is available in this language yet. Choose another language or refresh.",
+  "App font": "App font",
+  "Verse font": "Verse font",
+  "Applies to all app text.": "Applies to all app text.",
+  "Default": "Default",
+  "Classic": "Classic",
+  "Modern": "Modern",
+  "Handwritten": "Handwritten",
+  "Typewriter": "Typewriter",
+  "Font licenses": "Font licenses",
+  "Reading follows the selected app language.": "Reading follows the selected app language."
 }

@@ -25,7 +25,7 @@ class RcaApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        theme: appTheme(state.appearance),
+        theme: appTheme(state.appearance, fontFamily: state.fontFamily),
         home: HomeShell(state: state),
       );
     },

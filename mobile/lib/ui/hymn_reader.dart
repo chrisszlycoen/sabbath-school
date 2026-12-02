@@ -157,8 +157,8 @@ class _HymnReaderState extends State<HymnReader> {
                     children: [
                       Text(
                         field(value, 'title'),
-                        style: const TextStyle(
-                          fontFamily: 'serif',
+                        style: TextStyle(
+                          fontFamily: headingFont(context),
                           fontSize: 30,
                           height: 1.3,
                         ),

@@ -369,6 +369,18 @@ void main() {
         final verse = find.text(text);
         final layout = tester.getSize(verse);
         final font = tester.widget<Text>(verse).style!.fontSize!;
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: verse, matching: find.byType(RichText)),
+        );
+        final lastLine = paragraph
+            .getBoxesForSelection(
+              const TextSelection(
+                baseOffset: text.length - 1,
+                extentOffset: text.length,
+              ),
+            )
+            .last;
+        expect(lastLine.bottom, lessThanOrEqualTo(paragraph.size.height));
         expect(layout.width / font, greaterThan(10));
         if (firstLayout != null) {
           expect(layout, firstLayout);

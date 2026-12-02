@@ -389,5 +389,15 @@
   "Invalid request.": "Icyifuzo nticyemewe.",
   "Cross-origin request refused.": "Icyifuzo nticyemewe. Ongera ufungure urupapuro.",
   "Refresh": "Vugurura",
-  "No Bible edition is available in this language yet. Choose another language or refresh.": "Nta Bibiliya iraboneka muri uru rurimi. Hitamo urundi rurimi cyangwa uvugurure."
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "Nta Bibiliya iraboneka muri uru rurimi. Hitamo urundi rurimi cyangwa uvugurure.",
+  "App font": "Imyandikire ya porogaramu",
+  "Verse font": "Imyandikire y’umurongo",
+  "Applies to all app text.": "Ikoreshwa mu nyandiko zose za porogaramu.",
+  "Default": "Isanzwe",
+  "Classic": "Ya kera",
+  "Modern": "Igezweho",
+  "Handwritten": "Iy’intoki",
+  "Typewriter": "Iy’imashini",
+  "Font licenses": "Uburenganzira bw’imyandikire",
+  "Reading follows the selected app language.": "Gusoma bikurikiza ururimi wahisemo muri porogaramu."
 }

@@ -389,5 +389,15 @@
   "Invalid request.": "Ombi si halali.",
   "Cross-origin request refused.": "Ombi limekataliwa. Pakia ukurasa tena.",
   "Refresh": "Onyesha upya",
-  "No Bible edition is available in this language yet. Choose another language or refresh.": "Hakuna toleo la Biblia linalopatikana katika lugha hii bado. Chagua lugha nyingine au onyesha upya."
+  "No Bible edition is available in this language yet. Choose another language or refresh.": "Hakuna toleo la Biblia linalopatikana katika lugha hii bado. Chagua lugha nyingine au onyesha upya.",
+  "App font": "Fonti ya programu",
+  "Verse font": "Fonti ya aya",
+  "Applies to all app text.": "Inatumika kwa maandishi yote ya programu.",
+  "Default": "Chaguo-msingi",
+  "Classic": "Ya kawaida",
+  "Modern": "Ya kisasa",
+  "Handwritten": "Ya mkono",
+  "Typewriter": "Ya mashine ya kuandika",
+  "Font licenses": "Leseni za fonti",
+  "Reading follows the selected app language.": "Usomaji unafuata lugha iliyochaguliwa ya programu."
 }

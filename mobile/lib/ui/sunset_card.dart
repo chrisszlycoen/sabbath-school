@@ -72,9 +72,9 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
                 Expanded(
                   child: Text(
                     state.t('Sunset in Rwanda'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
-                      fontFamily: 'serif',
+                      fontFamily: headingFont(context),
                       height: 1.3,
                     ),
                   ),

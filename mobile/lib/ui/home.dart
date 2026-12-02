@@ -250,7 +250,7 @@ class _Welcome extends StatelessWidget {
                     Text(
                       state.t('A little time with God.'),
                       style: TextStyle(
-                        fontFamily: 'serif',
+                        fontFamily: headingFont(context),
                         color: colors.onSurface,
                         fontSize: 28,
                         height: 1.15,

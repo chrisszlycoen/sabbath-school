@@ -102,3 +102,7 @@ or a second language selector. Missing content offers a retry without silently
 changing language. Focus reading supports left/right section swipes; continuous
 reading retains text selection. The hero uses a clear-to-opaque theme-colored fog
 over the same photograph, so no separate solid panel edge covers the image.
+
+App-wide font preferences and the sharing editor’s independent font picker offer
+Classic, Modern, Handwritten and Typewriter styles, bundled for offline use.
+See [font sources and behavior](../docs/mobile-fonts.md).

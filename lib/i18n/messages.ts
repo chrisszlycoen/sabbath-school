@@ -3,6 +3,16 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "App font": ["Imyandikire ya porogaramu", "Police de l’application", "Fonti ya programu"],
+  "Verse font": ["Imyandikire y’umurongo", "Police du verset", "Fonti ya aya"],
+  "Applies to all app text.": ["Ikoreshwa mu nyandiko zose za porogaramu.", "S’applique à tous les textes de l’application.", "Inatumika kwa maandishi yote ya programu."],
+  "Default": ["Isanzwe", "Par défaut", "Chaguo-msingi"],
+  "Classic": ["Ya kera", "Classique", "Ya kawaida"],
+  "Modern": ["Igezweho", "Moderne", "Ya kisasa"],
+  "Handwritten": ["Iy’intoki", "Manuscrite", "Ya mkono"],
+  "Typewriter": ["Iy’imashini", "Machine à écrire", "Ya mashine ya kuandika"],
+  "Font licenses": ["Uburenganzira bw’imyandikire", "Licences des polices", "Leseni za fonti"],
+  "Reading follows the selected app language.": ["Gusoma bikurikiza ururimi wahisemo muri porogaramu.", "La lecture suit la langue choisie pour l’application.", "Usomaji unafuata lugha iliyochaguliwa ya programu."],
   "Playback speed": ["Umuvuduko w’indirimbo", "Vitesse de lecture", "Kasi ya uchezaji"],
   "Presentation mode": ["Uburyo bwo kwerekana", "Mode présentation", "Hali ya kuonesha"],
   "Verse {number}": ["Igitero cya {number}", "Strophe {number}", "Ubeti {number}"],

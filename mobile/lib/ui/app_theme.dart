@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Clear whites in daylight, warm sepia paper, and layered plum after dark.
-ThemeData appTheme(String appearance) {
+ThemeData appTheme(String appearance, {String? fontFamily}) {
   final dark = appearance == 'dark';
   final sepia = appearance == 'sepia';
   final paper = dark
@@ -62,6 +62,8 @@ ThemeData appTheme(String appearance) {
   );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: fontFamily,
+    extensions: [AppTypography(fontFamily)],
     colorScheme: colors,
     scaffoldBackgroundColor: paper,
     splashFactory: InkSparkle.splashFactory,
@@ -132,13 +134,13 @@ ThemeData appTheme(String appearance) {
       selectedIconTheme: IconThemeData(color: colors.primary),
       unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
       selectedLabelTextStyle: TextStyle(
-        fontFamily: 'Roboto',
+        fontFamily: fontFamily ?? 'Roboto',
         fontSize: 12,
         color: colors.primary,
         fontWeight: FontWeight.w600,
       ),
       unselectedLabelTextStyle: TextStyle(
-        fontFamily: 'Roboto',
+        fontFamily: fontFamily ?? 'Roboto',
         fontSize: 12,
         color: colors.onSurfaceVariant,
       ),
@@ -156,3 +158,18 @@ ThemeData appTheme(String appearance) {
     ),
   );
 }
+
+@immutable
+class AppTypography extends ThemeExtension<AppTypography> {
+  const AppTypography(this.family);
+  final String? family;
+  @override
+  AppTypography copyWith({String? family}) =>
+      AppTypography(family ?? this.family);
+  @override
+  AppTypography lerp(covariant AppTypography? other, double t) =>
+      t < .5 ? this : other ?? this;
+}
+
+String headingFont(BuildContext context) =>
+    Theme.of(context).extension<AppTypography>()?.family ?? 'serif';

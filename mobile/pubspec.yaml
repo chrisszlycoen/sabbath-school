@@ -27,3 +27,20 @@ flutter:
     - assets/i18n/
     - assets/images/
     - assets/data/
+    - assets/fonts/Lora-OFL.txt
+    - assets/fonts/Montserrat-OFL.txt
+    - assets/fonts/Caveat-OFL.txt
+    - assets/fonts/RobotoMono-OFL.txt
+  fonts:
+    - family: RcaLora
+      fonts:
+        - asset: assets/fonts/Lora.ttf
+    - family: RcaMontserrat
+      fonts:
+        - asset: assets/fonts/Montserrat.ttf
+    - family: RcaCaveat
+      fonts:
+        - asset: assets/fonts/Caveat.ttf
+    - family: RcaRobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono.ttf

@@ -50,6 +50,9 @@ class _LessonReadingState extends State<LessonReading> {
     Widget content(int index) {
       final html = HtmlWidget(
         sections[index].html,
+        customStylesBuilder: state.fontFamily == null
+            ? null
+            : (_) => {'font-family': state.fontFamily!},
         textStyle: readingStyle(state).copyWith(
           color: sections[index].question
               ? colors.onPrimaryContainer

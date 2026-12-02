@@ -95,7 +95,7 @@ class BooksPage extends StatelessWidget {
           children: [
             Text(
               editionDisplayName(edition),
-              style: const TextStyle(fontFamily: 'serif', fontSize: 28),
+              style: TextStyle(fontFamily: headingFont(context), fontSize: 28),
             ),
             if (onRefresh != null)
               Align(
@@ -614,8 +614,8 @@ class _HymnListState extends State<HymnList> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
                 field(widget.collection, 'name'),
-                style: const TextStyle(
-                  fontFamily: 'serif',
+                style: TextStyle(
+                  fontFamily: headingFont(context),
                   fontSize: 25,
                   height: 1.3,
                 ),

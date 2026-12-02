@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../state/app_state.dart';
+import '../data/app_fonts.dart';
 
 class VerseSharePage extends StatefulWidget {
   const VerseSharePage({
@@ -25,6 +26,9 @@ class VerseSharePage extends StatefulWidget {
 class _VerseSharePageState extends State<VerseSharePage> {
   final preview = GlobalKey();
   int background = 0;
+  late String font = widget.state.appFont == 'system'
+      ? 'classic'
+      : widget.state.appFont;
   bool story = true, lightText = false, busy = false;
   Uint8List? photo;
   static const assets = [
@@ -147,6 +151,7 @@ class _VerseSharePageState extends State<VerseSharePage> {
                     reference: widget.reference,
                     edition: widget.edition,
                     story: story,
+                    fontFamily: appFontOption(font).family!,
                     asset: asset,
                     photo: background == -1 ? photo : null,
                     color: color,
@@ -176,6 +181,31 @@ class _VerseSharePageState extends State<VerseSharePage> {
                   onSelected: (value) => setState(() => lightText = value),
                 ),
               ],
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              initialValue: font,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: state.t('Verse font')),
+              items: [
+                for (final option in appFonts.where(
+                  (font) => font.family != null,
+                ))
+                  DropdownMenuItem(
+                    value: option.id,
+                    child: Text(
+                      state.t(option.label),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: option.family),
+                    ),
+                  ),
+              ],
+              onChanged: busy
+                  ? null
+                  : (value) {
+                      if (value != null) setState(() => font = value);
+                    },
             ),
             const SizedBox(height: 14),
             Text(
@@ -276,12 +306,13 @@ class VerseCard extends StatelessWidget {
     required this.reference,
     required this.edition,
     required this.story,
+    this.fontFamily = 'serif',
     this.asset,
     this.photo,
     required this.color,
     required this.lightText,
   });
-  final String text, reference, edition;
+  final String text, reference, edition, fontFamily;
   final bool story, lightText;
   final String? asset;
   final Uint8List? photo;
@@ -337,13 +368,17 @@ class VerseCard extends StatelessWidget {
                         child: LayoutBuilder(
                           builder: (context, bounds) {
                             final base = TextStyle(
-                              fontFamily: 'serif',
+                              inherit: false,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0,
+                              fontFamily: fontFamily,
                               color: foreground,
                               fontSize: story ? 28 : 25,
                               height: 1.5,
                             );
                             final painter = TextPainter(
                               textDirection: Directionality.of(context),
+                              locale: Localizations.maybeLocaleOf(context),
                               textAlign: TextAlign.center,
                               textScaler: TextScaler.noScaling,
                             );
@@ -355,7 +390,7 @@ class VerseCard extends StatelessWidget {
                                 style: base.copyWith(fontSize: size),
                               );
                               painter.layout(maxWidth: bounds.maxWidth);
-                              if (painter.height <= bounds.maxHeight) {
+                              if (painter.height <= bounds.maxHeight - 4) {
                                 low = size;
                               } else {
                                 high = size;
@@ -368,6 +403,7 @@ class VerseCard extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 textScaler: TextScaler.noScaling,
                                 style: base.copyWith(fontSize: low),
+                                locale: Localizations.maybeLocaleOf(context),
                               ),
                             );
                           },

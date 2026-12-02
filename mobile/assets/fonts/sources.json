@@ -1,0 +1,74 @@
+[
+  {
+    "file": "Lora.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf",
+    "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7",
+    "bytes": 212196
+  },
+  {
+    "file": "Lora-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+    "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+    "bytes": 4423
+  },
+  {
+    "file": "Lora-METADATA.pb",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/METADATA.pb",
+    "sha256": "b903c8408f750e29c64c8de970896b01f426d3c003c676b5ef4cabdf8ef4afe6",
+    "bytes": 1350
+  },
+  {
+    "file": "Montserrat.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+    "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+    "bytes": 744936
+  },
+  {
+    "file": "Montserrat-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt",
+    "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+    "bytes": 4400
+  },
+  {
+    "file": "Montserrat-METADATA.pb",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/METADATA.pb",
+    "sha256": "c48dbcaee013b8f6a33e7e6a79191adbf098a36839367d9750598594ff664e5f",
+    "bytes": 6727
+  },
+  {
+    "file": "Caveat.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf",
+    "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988",
+    "bytes": 403648
+  },
+  {
+    "file": "Caveat-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/OFL.txt",
+    "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b",
+    "bytes": 4385
+  },
+  {
+    "file": "Caveat-METADATA.pb",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/METADATA.pb",
+    "sha256": "038342ea08d3f09e11b7f08cfd1e1d556b4f56a48269b0909395aa6fecd4c4f7",
+    "bytes": 1029
+  },
+  {
+    "file": "RobotoMono.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/robotomono/RobotoMono%5Bwght%5D.ttf",
+    "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b",
+    "bytes": 183700
+  },
+  {
+    "file": "RobotoMono-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/robotomono/OFL.txt",
+    "sha256": "50ab8dd54680d3473f649c9db86fece88434d097c7834475c1c72d2f8c429215",
+    "bytes": 4395
+  },
+  {
+    "file": "RobotoMono-METADATA.pb",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/robotomono/METADATA.pb",
+    "sha256": "8aa7709a44aa1f10bc5f4710af9440e364d2fb4e6056cc05a0e9d0d40826a9b5",
+    "bytes": 1353
+  }
+]

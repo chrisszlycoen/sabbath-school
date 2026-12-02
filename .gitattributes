@@ -1,0 +1,3 @@
+
+# Preserve upstream font license texts byte-for-byte.
+mobile/assets/fonts/*-OFL.txt -whitespace

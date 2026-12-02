@@ -100,8 +100,8 @@ class _LessonBodyState extends State<_LessonBody> {
         const SizedBox(height: 12),
         Text(
           field(lesson, 'title'),
-          style: const TextStyle(
-            fontFamily: 'serif',
+          style: TextStyle(
+            fontFamily: headingFont(context),
             fontSize: 26,
             height: 1.25,
           ),
@@ -247,8 +247,8 @@ class _LessonBodyState extends State<_LessonBody> {
             children: [
               Text(
                 field(data, 'title'),
-                style: const TextStyle(
-                  fontFamily: 'serif',
+                style: TextStyle(
+                  fontFamily: headingFont(context),
                   fontSize: 26,
                   height: 1.35,
                 ),

@@ -307,8 +307,18 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Clear reading history'),
         300,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsPage),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Scrollable &&
+                    widget.axisDirection == AxisDirection.down,
+              ),
+            )
+            .first,
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Clear reading history'));
       await tester.pumpAndSettle();
       expect(state.history, isEmpty);

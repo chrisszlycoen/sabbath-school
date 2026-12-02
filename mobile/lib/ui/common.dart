@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
+import 'app_theme.dart';
+export 'app_theme.dart' show headingFont;
 
 const pagePadding = EdgeInsets.fromLTRB(20, 12, 20, 28);
 
@@ -129,7 +131,11 @@ class SectionHeading extends StatelessWidget {
     padding: const EdgeInsets.only(top: 22, bottom: 14),
     child: Text(
       text,
-      style: const TextStyle(fontFamily: 'serif', fontSize: 24, height: 1.35),
+      style: TextStyle(
+        fontFamily: headingFont(context),
+        fontSize: 24,
+        height: 1.35,
+      ),
     ),
   );
 }
@@ -198,7 +204,7 @@ Future<void> openPublishedLink(String value) async {
 }
 
 TextStyle readingStyle(AppState state, {Color? color}) => TextStyle(
-  fontFamily: state.serif ? 'serif' : null,
+  fontFamily: state.fontFamily ?? (state.serif ? 'serif' : null),
   fontSize: state.readerSize,
   height: 1.85,
   color: color,
