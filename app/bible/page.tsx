@@ -2,6 +2,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { ArrowRight, BookOpen, CircleSlash } from "lucide-react";
 import Link from "next/link";
 
+import { VerseLookup } from "@/components/bible/verse-lookup";
 import { BookGrid } from "@/components/bible/book-grid";
 import { PageHeader } from "@/components/page-header";
 import { getBooks } from "@/lib/bible";
@@ -49,6 +50,7 @@ export default async function BibleIndexPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <VerseLookup />
         {failed ? <p className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{t("Some content is unavailable. Please try again shortly.")}</p> : null}
         <section>
           <h2 className="font-serif text-xl text-ink">{t("Editions")}</h2>

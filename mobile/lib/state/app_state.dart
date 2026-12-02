@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
   late ApiClient api;
   final List<Json> saved = [];
   final List<Json> history = [];
+  final List<Json> notebooks = [];
   final Set<String> completed = {};
 
   static Future<AppState> load({
@@ -79,7 +80,11 @@ class AppState extends ChangeNotifier {
       throw StateError('API_BASE_URL must be an HTTPS origin.');
     }
     state.api = ApiClient(state.server);
-    for (final entry in [('saved', state.saved), ('history', state.history)]) {
+    for (final entry in [
+      ('saved', state.saved),
+      ('history', state.history),
+      ('notebooks:v1', state.notebooks),
+    ]) {
       try {
         entry.$2.addAll(records(jsonDecode(prefs.getString(entry.$1) ?? '[]')));
       } on FormatException {
@@ -172,6 +177,28 @@ class AppState extends ChangeNotifier {
     saved[index] = {...saved[index], 'note': note};
     notifyListeners();
     await storage.setString('saved', jsonEncode(saved));
+  }
+
+  Future<void> saveNotebook(Json entry) async {
+    final next = [entry, ...notebooks.where((n) => n['id'] != entry['id'])];
+    if (!await storage.setString('notebooks:v1', jsonEncode(next))) {
+      throw StateError('Notebook could not be saved');
+    }
+    notebooks
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  Future<void> deleteNotebook(String id) async {
+    final next = notebooks.where((n) => n['id'] != id).toList();
+    if (!await storage.setString('notebooks:v1', jsonEncode(next))) {
+      throw StateError('Notebook could not be saved');
+    }
+    notebooks
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
   }
 
   Future<void> record(Json item) async {

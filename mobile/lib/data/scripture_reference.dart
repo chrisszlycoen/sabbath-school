@@ -347,3 +347,33 @@ String prepareScriptureHtml(String html) => html.replaceAllMapped(
     return '<a href="rcasda://bible?reference=${Uri.encodeComponent(reference)}">$label</a>';
   },
 );
+
+/// Strict, complete input validation for manually entered lookup references.
+/// Lesson links use the tolerant parser above because they may contain prose.
+List<ScripturePassage> parseLookupReferences(String input) {
+  final value = input.trim();
+  final match = _scripturePattern.firstMatch(value);
+  if (match == null || match.start != 0 || match[1] != '' || match[5] != null) {
+    throw const FormatException('Invalid reference');
+  }
+  final suffix = value.substring(match.end);
+  if (suffix.isNotEmpty &&
+      (match[4] == null ||
+          !RegExp(
+            r'^(\s*,\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)*\s*$',
+          ).hasMatch(suffix))) {
+    throw const FormatException('Invalid reference');
+  }
+  final result = parseScriptureReferences(value);
+  if (result.isEmpty ||
+      result.any(
+        (r) =>
+            (r.firstVerse != null && r.firstVerse! < 1) ||
+            (r.lastVerse != null &&
+                r.firstVerse != null &&
+                r.lastVerse! < r.firstVerse!),
+      )) {
+    throw const FormatException('Invalid verse range');
+  }
+  return result;
+}

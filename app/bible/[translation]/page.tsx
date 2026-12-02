@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CircleSlash } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { VerseLookup } from "@/components/bible/verse-lookup";
 import { BookGrid } from "@/components/bible/book-grid";
 import { PageHeader, VerificationBadge } from "@/components/page-header";
 import { getBooks } from "@/lib/bible";
@@ -110,6 +111,7 @@ export default async function TranslationPage({ params }: Props) {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <VerseLookup initialEdition={translation.id} />
         {booksUnavailable ? (
           <p className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{t("Some content is unavailable. Please try again shortly.")}</p>
         ) : null}

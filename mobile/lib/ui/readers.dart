@@ -10,6 +10,8 @@ import 'verse_share.dart';
 import 'hymn_reader.dart';
 export 'hymn_reader.dart' show HymnReader;
 import 'settings.dart';
+import 'notebook.dart';
+import 'verse_lookup.dart';
 
 class BiblePage extends StatefulWidget {
   const BiblePage({super.key, required this.state});
@@ -104,6 +106,21 @@ class BooksPage extends StatelessWidget {
                   onPressed: onRefresh,
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(state.t('Refresh')),
+                ),
+              ),
+            if (books.isNotEmpty)
+              FilledButton.icon(
+                icon: const Icon(Icons.search),
+                label: Text(state.t('Find verses')),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => VerseLookup(
+                      state: state,
+                      edition: edition,
+                      books: books,
+                    ),
+                  ),
                 ),
               ),
             for (final testament in [
@@ -460,6 +477,16 @@ class BibleReader extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(state.t('Verse copied'))),
                   );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.auto_stories_outlined),
+                title: Text(state.t('Save to notebook')),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  savePassagesToNotebook(context, state, [
+                    {'label': ref, 'text': field(verse, 'text')},
+                  ]);
                 },
               ),
               ListTile(
