@@ -209,7 +209,8 @@ const scriptureBookAbbreviations = <String, List<String>>{
   'OBA': ['Ab', 'Ob'],
   'JON': ['Jon', 'Yon'],
   'MIC': ['Mi', 'Mic'],
-  'NAM': ['Na', 'Nah'],
+  // “na” is also the Kiswahili conjunction before numbered books.
+  'NAM': ['Nah'],
   'HAB': ['Ha', 'Hab'],
   'ZEP': ['So', 'Sef'],
   'HAG': ['Ag', 'Hag'],

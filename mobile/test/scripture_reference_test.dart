@@ -68,6 +68,17 @@ void main() {
     expect(references.map((p) => p.chapter), [6, 5, 7, 1]);
     expect(references.map((p) => p.lastVerse), [7, 5, 16, 5]);
   });
+  test('Kiswahili conjunction before a numbered book is not Nahum', () {
+    for (final label in [
+      '1 Nyakati 29:29 na 2 Nyakati 9:29',
+      '1 Mambo ya Nyakati 29:29 na 2 Mambo ya Nyakati 9:29',
+    ]) {
+      final references = parseScriptureReferences(label);
+      expect(references.map((p) => p.book), ['1CH', '2CH']);
+      expect(references.map((p) => p.chapter), [29, 9]);
+      expect(references.map((p) => p.firstVerse), [29, 29]);
+    }
+  });
   test(
     'spaces and nonbreaking spaces preserve numbered books and verse ranges',
     () {

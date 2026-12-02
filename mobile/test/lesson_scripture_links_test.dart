@@ -40,6 +40,15 @@ void main() {
     ),
     (
       language: 'sw',
+      label: '1 Nyakati 29:29 na 2 Nyakati 9:29',
+      choice: '2 Nyakati 9:29',
+      book: '2Chr',
+      chapter: 9,
+      first: 29,
+      last: 29,
+    ),
+    (
+      language: 'sw',
       label: 'Matendo 6:1-7; 1 Kor. 5:1-5; 1 Kor. 7:10-16 na Tito 1:5',
       choice: '1 Kor 5:1–5',
       book: '1Cor',
