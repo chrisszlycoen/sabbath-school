@@ -1,6 +1,28 @@
-# RCA SDA mobile
+# SabbathLight mobile
 
-Native Flutter Android/iOS/web source for the Rwanda-first RCA SDA reader. Android is the built and tested target for this release. iOS requires macOS/Xcode and Apple signing before distribution.
+Native Flutter Android/iOS/web source for SabbathLight. Android is the built and tested target for this release. iOS requires macOS/Xcode and Apple signing before distribution.
+
+## Notebook update (1.5.0)
+
+Home opens a dedicated notebook with searchable cards and horizontal pages. Large
+device text switches to one wider card per row. The editor has spacious writing
+areas, named heading colors with a live preview, a bold switch, and one clear Save
+button. Titles are optional; untitled notes display their creation date. Existing
+notes and bookmarks keep their original on-device storage keys.
+
+Bible lookup separates a single passage from a group of passages. Readers can
+search ranges together and choose whether to save one passage or the whole group
+as notebook headings. Saving opens the note editor for an optional title and notes.
+
+Sabbath greetings retain the selected app font and gentle entrance animation.
+Photographs cover the full greeting background and replace the sunset countdown
+only during Sabbath. Pixabay requests and the API key stay on the reading server;
+bundled scenery remains available if a photograph cannot load.
+
+Validation: 190 Flutter tests pass, including the notebook editor, persisted colors,
+search and pagination, grouped passage saving, and all four languages on narrow
+phones with enlarged text. Flutter analysis is clean. Rendered phone previews were
+reviewed; physical-device testing requires a connected Android device.
 
 Five primary destinations cover Home, Bible, Hymnal, Study and Library. The app includes Kinyarwanda by default, English, French and Kiswahili; 48-pixel controls; scalable reading text; serif/sans reading options; light, sepia and dark appearances; on-device bookmarks, notes, reading history and completed days. New reading content needs an internet connection. Published Bible, hymn and lesson wording is not translated by the app.
 

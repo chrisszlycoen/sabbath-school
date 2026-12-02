@@ -107,7 +107,7 @@ class _VerseSharePageState extends State<VerseSharePage> {
             files: [
               XFile.fromData(bytes.buffer.asUint8List(), mimeType: 'image/png'),
             ],
-            fileNameOverrides: ['RCA-SDA-verse.png'],
+            fileNameOverrides: ['SabbathLight-verse.png'],
             title: widget.reference,
             sharePositionOrigin: origin,
           ),
@@ -437,7 +437,7 @@ class VerseCard extends StatelessWidget {
                         ),
                       const SizedBox(height: 18),
                       Text(
-                        'RCA SDA',
+                        'SabbathLight',
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
                           fontSize: 10,

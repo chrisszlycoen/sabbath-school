@@ -125,7 +125,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             const SizedBox(width: 10),
             Flexible(
               child: Text(
-                'RCA SDA',
+                'SabbathLight',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

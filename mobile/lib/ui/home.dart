@@ -8,6 +8,7 @@ import 'sunset_card.dart';
 import 'worship_art.dart';
 import 'verse_share.dart';
 import 'content_labels.dart';
+import 'notebook.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state, required this.onSelect});
@@ -89,6 +90,8 @@ class HomePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           hero,
+          const SizedBox(height: 18),
+          NotebookHomeCard(state: state),
           if (state.history.isNotEmpty) ...[
             const SizedBox(height: 20),
             Card(

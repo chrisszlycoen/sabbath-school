@@ -21,7 +21,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "schedule" -> {
                     val times = call.argument<List<Map<String, Number>>>("times") ?: emptyList()
-                    SabbathReminders.schedule(this, times, call.argument<String>("title") ?: "Happy Sabbath", call.argument<String>("body") ?: "RCA SDA")
+                    SabbathReminders.schedule(this, times, call.argument<String>("title") ?: "Happy Sabbath", call.argument<String>("body") ?: "SabbathLight")
                     result.success(null)
                 }
                 else -> result.notImplemented()

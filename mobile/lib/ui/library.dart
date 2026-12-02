@@ -5,7 +5,6 @@ import '../data/bible_selection.dart';
 import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
-import 'notebook.dart';
 import 'readers.dart';
 import 'study.dart';
 import 'publications.dart';
@@ -86,7 +85,6 @@ class LibraryPage extends StatelessWidget {
       ),
       const SizedBox(height: 22),
       PublicationsShelf(state: state),
-      NotebookShelf(state: state),
       const SizedBox(height: 24),
       Card(
         child: ListTile(
