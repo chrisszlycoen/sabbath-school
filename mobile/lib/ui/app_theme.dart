@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Warm paper in daylight; layered plum surfaces after dark.
+/// Clear whites in daylight, warm sepia paper, and layered plum after dark.
 ThemeData appTheme(String appearance) {
   final dark = appearance == 'dark';
   final sepia = appearance == 'sepia';
@@ -8,7 +8,7 @@ ThemeData appTheme(String appearance) {
       ? const Color(0xFF171417)
       : sepia
       ? const Color(0xFFF4EBDC)
-      : const Color(0xFFFAF7F2);
+      : const Color(0xFFF4F5F8);
   final surface = dark
       ? const Color(0xFF242024)
       : sepia
@@ -18,7 +18,7 @@ ThemeData appTheme(String appearance) {
       ? const Color(0xFF30292E)
       : sepia
       ? const Color(0xFFEFE1CD)
-      : const Color(0xFFF1EBE5);
+      : const Color(0xFFECEEF3);
   final colors =
       ColorScheme.fromSeed(
         seedColor: const Color(0xFF7B2836),
@@ -28,7 +28,9 @@ ThemeData appTheme(String appearance) {
         onPrimary: dark ? const Color(0xFF40121E) : Colors.white,
         primaryContainer: dark
             ? const Color(0xFF482C36)
-            : const Color(0xFFF5E1E1),
+            : sepia
+            ? const Color(0xFFF0DDD2)
+            : const Color(0xFFF3E3E8),
         onPrimaryContainer: dark
             ? const Color(0xFFFFDDE1)
             : const Color(0xFF5D202D),
@@ -39,16 +41,21 @@ ThemeData appTheme(String appearance) {
         surfaceContainer: surface,
         surfaceContainerHigh: raised,
         surfaceContainerHighest: raised,
-        onSurface: dark ? const Color(0xFFF5EDEB) : const Color(0xFF30262A),
+        onSurface: dark ? const Color(0xFFF5EDEB) : const Color(0xFF29242D),
         onSurfaceVariant: dark
             ? const Color(0xFFCABEC2)
-            : const Color(0xFF73656A),
+            : const Color(0xFF625966),
         outline: dark ? const Color(0xFF786A72) : const Color(0xFFB4A5A6),
         outlineVariant: dark
             ? const Color(0xFF3C3339)
-            : const Color(0xFFE7DDD6),
+            : sepia
+            ? const Color(0xFFE0D1BD)
+            : const Color(0xFFDDE0E8),
       );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(24));
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(24),
+    side: dark ? BorderSide.none : BorderSide(color: colors.outlineVariant),
+  );
   final input = OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
     borderSide: BorderSide.none,

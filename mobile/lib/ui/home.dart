@@ -164,88 +164,105 @@ class _Welcome extends StatelessWidget {
   final VoidCallback onRead;
 
   @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('welcome-panel'),
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(30),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF79313F), Color(0xFF432331), Color(0xFF30222E)],
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final background = colors.surfaceContainerLow;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      key: const ValueKey('welcome-panel'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        color: background,
+        border: dark ? null : Border.all(color: colors.outlineVariant),
       ),
-    ),
-    child: Stack(
-      children: [
-        const Positioned(right: 8, top: -8, child: PeaceDove(size: 120)),
-        Positioned(
-          right: -80,
-          bottom: -160,
-          child: Container(
-            width: 350,
-            height: 350,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: const Color(0xFFE8C99E).withValues(alpha: .12),
-                width: 35,
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 1.35,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeSemantics(
+                  child: Image.asset(
+                    'assets/images/family-worship.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    color: colors.primary.withValues(alpha: dark ? .28 : .16),
+                    colorBlendMode: BlendMode.color,
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, .48, .72, 1],
+                      colors: [
+                        background.withValues(alpha: dark ? .08 : .04),
+                        background.withValues(alpha: .08),
+                        background.withValues(alpha: .35),
+                        background,
+                      ],
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  right: 14,
+                  bottom: 0,
+                  child: PeaceDove(size: 94),
+                ),
+              ],
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 86),
-                child: Text(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 8, 26, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   state.t('For you and your family'),
-                  style: const TextStyle(
-                    color: Color(0xFFECD1B1),
+                  style: TextStyle(
+                    color: colors.primary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     height: 1.5,
                   ),
                 ),
-              ),
-              const SizedBox(height: 42),
-              Text(
-                state.t('A little time with God.'),
-                style: const TextStyle(
-                  fontFamily: 'serif',
-                  color: Color(0xFFFFF5E8),
-                  fontSize: 38,
-                  height: 1.15,
-                  letterSpacing: -.7,
+                const SizedBox(height: 14),
+                Text(
+                  state.t('A little time with God.'),
+                  style: TextStyle(
+                    fontFamily: 'serif',
+                    color: colors.onSurface,
+                    fontSize: 34,
+                    height: 1.15,
+                    letterSpacing: -.7,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                state.t('Read, sing and study. At your own pace.'),
-                style: const TextStyle(
-                  color: Color(0xFFEAD8D8),
-                  fontSize: 16,
-                  height: 1.6,
+                const SizedBox(height: 14),
+                Text(
+                  state.t('Read, sing and study. At your own pace.'),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 16,
+                    height: 1.6,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 26),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFF4E3C9),
-                  foregroundColor: const Color(0xFF4B2330),
+                const SizedBox(height: 22),
+                FilledButton.icon(
+                  onPressed: onRead,
+                  icon: const Icon(Icons.menu_book_rounded, size: 20),
+                  label: Text(state.t('Open the Bible')),
                 ),
-                onPressed: onRead,
-                icon: const Icon(Icons.menu_book_rounded, size: 20),
-                label: Text(state.t('Open the Bible')),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _DailyVerse extends StatelessWidget {

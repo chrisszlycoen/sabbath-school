@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// A small, resolution-independent companion; no downloads or looping animation.
+/// The supplied dove, with one arrival animation and no network requests.
 class PeaceDove extends StatelessWidget {
   const PeaceDove({super.key, this.size = 110});
   final double size;
@@ -18,78 +18,16 @@ class PeaceDove extends StatelessWidget {
         offset: Offset(0, (1 - value) * 16),
         child: Transform.rotate(
           angle: (1 - value) * -.12,
-          child: CustomPaint(
-            size: Size.square(size),
-            painter: _DovePainter(value),
+          child: Image.asset(
+            'assets/images/peace-dove.png',
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
           ),
         ),
       ),
     ),
   );
-}
-
-class _DovePainter extends CustomPainter {
-  const _DovePainter(this.arrival);
-  final double arrival;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 120, size.height / 120);
-    final glow = Paint()
-      ..color = const Color(0xFFE9C994).withValues(alpha: .10);
-    canvas.drawCircle(const Offset(62, 58), 48, glow);
-    canvas.drawCircle(
-      const Offset(62, 58),
-      36,
-      Paint()..color = const Color(0xFFE9C994).withValues(alpha: .08),
-    );
-    final farWing = Path()
-      ..moveTo(61, 68)
-      ..cubicTo(32, 60, 28, 27, 35, 14 + (1 - arrival) * 12)
-      ..cubicTo(43, 32, 67, 38, 76, 57)
-      ..close();
-    canvas.drawPath(farWing, Paint()..color = const Color(0xFFDECBBE));
-    final bird = Path()
-      ..moveTo(21, 87)
-      ..lineTo(38, 68)
-      ..cubicTo(47, 70, 50, 71, 60, 68)
-      ..cubicTo(48, 55, 48, 31, 59, 16)
-      ..cubicTo(61, 38, 77, 43, 80, 57)
-      ..cubicTo(84, 47, 96, 46, 99, 55)
-      ..cubicTo(104, 67, 91, 77, 79, 78)
-      ..cubicTo(66, 91, 52, 94, 38, 83)
-      ..lineTo(21, 87)
-      ..close();
-    canvas.drawPath(bird, Paint()..color = const Color(0xFFFFF6E8));
-    canvas.drawPath(
-      Path()
-        ..moveTo(99, 57)
-        ..lineTo(108, 61)
-        ..lineTo(98, 64)
-        ..close(),
-      Paint()..color = const Color(0xFFE0B878),
-    );
-    canvas.drawCircle(
-      const Offset(94, 56),
-      1.6,
-      Paint()..color = const Color(0xFF4E3036),
-    );
-    final stem = Paint()
-      ..color = const Color(0xFFB6BE92)
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(104, 63), const Offset(107, 83), stem);
-    for (var i = 0; i < 3; i++) {
-      final y = 71.0 + i * 5;
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(103, y), width: 7, height: 3),
-        stem,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DovePainter old) => arrival != old.arrival;
 }
 
 class SabbathLandscape extends StatelessWidget {

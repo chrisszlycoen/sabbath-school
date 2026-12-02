@@ -67,32 +67,36 @@ Future<AppState> loadState({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('dark surfaces are borderless and text contrast stays readable', () {
-    final theme = appTheme('dark');
-    final colors = theme.colorScheme;
-    double contrast(Color a, Color b) {
-      final x = a.computeLuminance(), y = b.computeLuminance();
-      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
-    }
+  for (final appearance in ['light', 'sepia', 'dark']) {
+    test('$appearance surfaces keep text readable', () {
+      final theme = appTheme(appearance);
+      final colors = theme.colorScheme;
+      double contrast(Color a, Color b) {
+        final x = a.computeLuminance(), y = b.computeLuminance();
+        return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+      }
 
-    for (final surface in [
-      colors.surface,
-      colors.surfaceContainer,
-      colors.surfaceContainerHigh,
-    ]) {
-      expect(contrast(colors.onSurface, surface), greaterThan(4.5));
-      expect(contrast(colors.onSurfaceVariant, surface), greaterThan(4.5));
-      expect(contrast(colors.primary, surface), greaterThan(4.5));
-    }
-    expect(
-      (theme.cardTheme.shape! as RoundedRectangleBorder).side,
-      BorderSide.none,
-    );
-    expect(
-      theme.inputDecorationTheme.enabledBorder!.borderSide,
-      BorderSide.none,
-    );
-  });
+      for (final surface in [
+        colors.surface,
+        colors.surfaceContainer,
+        colors.surfaceContainerHigh,
+      ]) {
+        expect(contrast(colors.onSurface, surface), greaterThan(4.5));
+        expect(contrast(colors.onSurfaceVariant, surface), greaterThan(4.5));
+        expect(contrast(colors.primary, surface), greaterThan(4.5));
+      }
+      if (appearance == 'dark') {
+        expect(
+          (theme.cardTheme.shape! as RoundedRectangleBorder).side,
+          BorderSide.none,
+        );
+      }
+      expect(
+        theme.inputDecorationTheme.enabledBorder!.borderSide,
+        BorderSide.none,
+      );
+    });
+  }
 
   for (final language in languageNames.keys) {
     for (final appearance in ['light', 'sepia', 'dark']) {
@@ -329,7 +333,7 @@ void main() {
           entry.$1,
         )..addFont(Future.value(ByteData.sublistView(bytes!)))).load();
       }
-      for (final appearance in ['light', 'dark']) {
+      for (final appearance in ['light', 'sepia', 'dark']) {
         for (final width in [390.0, 1280.0]) {
           tester.view.physicalSize = Size(width, 980);
           tester.view.devicePixelRatio = 1;

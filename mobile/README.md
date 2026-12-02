@@ -23,8 +23,11 @@ Personal bookmarks, notes and progress are local to this device. Account synchro
 
 ## Appearance, tablet layout and storage
 
-The home screen uses the existing burgundy and warm paper palette, a small illustrated dove,
-and a Sabbath sunset landscape. Dark mode uses separate plum surfaces with no card or input
+The home screen uses the supplied family-worship photo and white dove, with a photo fade
+and text colors that follow light, sepia and dark appearances. Light mode uses clear white
+cards over a pale neutral background; sepia retains warm paper. Image provenance and the
+dove extraction prompt are in [visual assets](../docs/mobile-visual-assets.md).
+Dark mode uses separate plum surfaces with no card or input
 outlines at rest; focused inputs retain a visible focus border. Phone navigation stays along
 the bottom. At 840 logical pixels the app uses a side navigation rail and the full available
 width, with a two-column home layout when there is enough room. Publication cards spread
@@ -48,6 +51,14 @@ these use test fixtures and local fonts and write images to `/tmp/rcasda-ui-revi
 They are separate from live backend checks and native-device testing.
 
 The Bible catalogue uses complete editions stored on the VPS, including the supplied Kinyarwanda XML Bible and English, French and Kiswahili JSON Bibles. Rufumbira is removed. Lesson Scripture links open the native Bible reader and prefer these hosted editions. A previously saved Rufumbira choice falls back to the complete Kinyarwanda Bible.
+
+Lesson references recognize the abbreviated French and Kiswahili book names used by the
+publisher, including numbered books, nonbreaking spaces and spaced verse ranges. A list
+of passages offers a choice inside the app. Ordinary source links retain their published
+destination. Regression tests tap the rendered lesson text through to the selected Bible
+edition, book, chapter and verse range. On 2 December 2026, all 75 Scripture anchors in the
+current French and Kiswahili week (2026-04, lesson 10) were recognized; one ordinary source
+link remained external. These checks do not independently verify the publisher's references.
 
 The supplied Kinyarwanda hymnal contains 500 numbered hymns. The English hymnal contains 695 hymns and 225 responsive readings. Hymns 1–695 have instrumental recordings streamed from the VPS, with play/pause, seeking and retry controls. Recordings are loaded only after Play and playback stops when the reader closes or the app leaves the foreground. The supplied 13 books are prepared separately from application source using `scripts/prepare-publications.py`; text pages support adjustable type and search, while scanned pages preserve the original page and support zoom. Readers can jump to a page and resume their saved place. Source PDFs and generated publication files are excluded from Git. The public-domain hymn collection is hidden from the catalogue. Some Kinyarwanda lesson days remain unpublished; Study selects an available day and offers other lessons without substituting English.
 
