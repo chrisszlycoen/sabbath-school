@@ -9,6 +9,7 @@ import 'package:rca_sda_mobile/data/bible_selection.dart';
 import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/lesson_reading.dart';
 import 'package:rca_sda_mobile/ui/readers.dart';
+import 'package:rca_sda_mobile/ui/page_motion.dart';
 
 void main() {
   Future<AppState> load() async {
@@ -19,6 +20,10 @@ void main() {
   testWidgets(
     'lesson sections swipe both ways, stop at ends and reset for new reading',
     (tester) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final state = (await tester.runAsync(load))!;
       const html =
           '<p>First words.</p><p>More first words.</p><blockquote>Reflection?</blockquote><p>Last words.</p>';
@@ -33,7 +38,12 @@ void main() {
       await tester.pumpAndSettle();
       final target = find.byType(LessonReading);
       Future<void> swipe(double x) async {
-        await tester.drag(target, Offset(x, 0));
+        await tester.drag(
+          find.byType(PageView).evaluate().isEmpty
+              ? target
+              : find.byType(PageView),
+          Offset(x, 0),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
@@ -64,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FilterChip));
       await tester.pumpAndSettle();
-      await swipe(-300);
+      expect(find.byType(PageView), findsNothing);
       expect(find.text('Reflection?', findRichText: true), findsOneWidget);
       expect(find.text('Last words.', findRichText: true), findsOneWidget);
       expect(find.text('2 / 3'), findsNothing);
@@ -73,6 +83,82 @@ void main() {
       state.dispose();
     },
   );
+
+  for (final reduced in [false, true]) {
+    testWidgets('pages follow the finger with reduced motion=$reduced', (
+      tester,
+    ) async {
+      final pages = PageController();
+      var current = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 360,
+                  child: StatefulBuilder(
+                    builder: (context, update) => ReadingPages(
+                      controller: pages,
+                      page: current,
+                      onPageChanged: (value) => update(() => current = value),
+                      children: [
+                        for (var i = 0; i < 2; i++)
+                          SizedBox(
+                            key: ValueKey('page-$i'),
+                            height: 150.0 + i * 120,
+                            child: Text('Page $i'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(PageView)).height, 150);
+      final viewport = tester.getRect(find.byType(PageView));
+      final gesture = await tester.startGesture(viewport.center);
+      await gesture.moveBy(const Offset(-18, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-130, 0));
+      await tester.pump();
+      final first = tester.getRect(find.byKey(const ValueKey('page-0')));
+      final next = tester.getRect(find.byKey(const ValueKey('page-1')));
+      expect(first.left, lessThan(viewport.left));
+      expect(next.left, greaterThan(viewport.left));
+      expect(next.left, lessThan(viewport.right));
+      final fades = find.descendant(
+        of: find.byType(PageFade),
+        matching: find.byType(Opacity),
+      );
+      if (reduced) {
+        expect(
+          tester.widgetList<Opacity>(fades).every((o) => o.opacity == 1),
+          isTrue,
+        );
+      } else {
+        expect(
+          tester
+              .widgetList<Opacity>(fades)
+              .every((o) => o.opacity < 1 && o.opacity > .45),
+          isTrue,
+        );
+      }
+      await gesture.moveBy(const Offset(-100, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(current, 1);
+      expect(tester.getSize(find.byType(PageView)).height, 270);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      pages.dispose();
+    });
+  }
 
   final translations = <Json>[
     for (final item in {

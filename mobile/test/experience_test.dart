@@ -15,6 +15,8 @@ import 'package:rca_sda_mobile/ui/app_theme.dart';
 import 'package:rca_sda_mobile/ui/sunset_card.dart';
 import 'package:rca_sda_mobile/ui/settings.dart';
 import 'package:rca_sda_mobile/ui/home.dart';
+import 'package:rca_sda_mobile/ui/readers.dart';
+import 'package:rca_sda_mobile/ui/page_motion.dart';
 
 Future<AppState> loadState({
   String language = 'en',
@@ -169,6 +171,57 @@ void main() {
     }
   }
 
+  testWidgets(
+    'main sections slide together while dragging and retain visited pages',
+    (tester) async {
+      final state = (await tester.runAsync(loadState))!;
+      await tester.pumpWidget(RcaApp(state: state));
+      await tester.pumpAndSettle();
+      final viewport = tester.getRect(find.byType(PageView));
+      final gesture = await tester.startGesture(viewport.center);
+      await gesture.moveBy(const Offset(-20, 0));
+      await tester.pump();
+      await gesture.moveBy(Offset(-viewport.width * .35, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(HomePage)).left,
+        lessThan(viewport.left),
+      );
+      final bible = tester.getRect(find.byType(BiblePage));
+      expect(bible.left, greaterThan(viewport.left));
+      expect(bible.left, lessThan(viewport.right));
+      expect(
+        tester
+            .widgetList<Opacity>(
+              find.descendant(
+                of: find.byType(PageFade),
+                matching: find.byType(Opacity),
+              ),
+            )
+            .every((o) => o.opacity < 1),
+        isTrue,
+      );
+      await gesture.moveBy(Offset(-viewport.width * .35, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        1,
+      );
+      await tester.drag(find.byType(PageView), Offset(viewport.width * .8, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        0,
+      );
+      expect(find.text(state.t('A little time with God.')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    },
+  );
+
   testWidgets('sunset uses Rwanda time and town changes update the request', (
     tester,
   ) async {
@@ -223,15 +276,16 @@ void main() {
       expect(state.saved.single['id'], 'bookmark');
       await tester.tap(find.byIcon(Icons.bookmarks_outlined));
       await tester.pump();
-      final fade = tester.widget<FadeTransition>(
-        find
-            .ancestor(
-              of: find.byType(IndexedStack),
-              matching: find.byType(FadeTransition),
-            )
-            .first,
+      expect(
+        tester
+            .widgetList<Opacity>(find.byType(Opacity))
+            .every((o) => o.opacity == 1),
+        isTrue,
       );
-      expect(fade.opacity.value, 1);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        4,
+      );
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       state.api.close();

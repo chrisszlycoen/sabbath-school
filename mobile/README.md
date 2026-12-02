@@ -33,7 +33,11 @@ the bottom. At 700 logical pixels the app uses a side navigation rail and the fu
 width, with a two-column home layout when there is enough room. Publication text uses the available width on tablets. The photo tint and fade remain translucent in every appearance. Publication cards spread
 into two or three columns, adapting to text size. Tabs retain their state when switching
 or rotating. The dove has one brief arrival animation; tab transitions fade in and respect
-the device's reduced-motion preference. Hidden tabs do not run animations.
+the device's reduced-motion preference. Main sections, lesson cards, song changes,
+and hymn presentation slides move with the finger and fade gently during swipes.
+Visited main sections keep their state; hidden sections do not run animations.
+The library keeps its book catalogue loaded when it scrolls out of view and restores
+its scroll position on return.
 
 Reading history stores at most 40 recent locations and expires each entry 48 hours after
 the last visit. Expiry is applied on startup, new visits, return from the background, and

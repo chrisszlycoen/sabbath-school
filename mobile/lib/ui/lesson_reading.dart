@@ -5,6 +5,7 @@ import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'scripture_links.dart';
+import 'page_motion.dart';
 
 class LessonReading extends StatefulWidget {
   const LessonReading({super.key, required this.state, required this.html});
@@ -17,18 +18,42 @@ class LessonReading extends StatefulWidget {
 class _LessonReadingState extends State<LessonReading> {
   bool focus = true;
   int section = 0;
-  double swipeDistance = 0;
+  final pages = PageController();
   final top = GlobalKey();
   @override
   void didUpdateWidget(LessonReading oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.html != widget.html) section = 0;
+    if (oldWidget.html != widget.html) {
+      section = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && pages.hasClients) pages.jumpToPage(0);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
   }
 
   void move(int value) {
+    if (!pages.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pages.jumpToPage(value);
+    } else {
+      pages.animateToPage(
+        value,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void changed(int value) {
     setState(() => section = value);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (top.currentContext != null) {
+      if (mounted && top.currentContext != null) {
         Scrollable.ensureVisible(
           top.currentContext!,
           duration: MediaQuery.disableAnimationsOf(context)
@@ -47,7 +72,7 @@ class _LessonReadingState extends State<LessonReading> {
     final labels = scriptureAnchorLabels(prepared);
     final colors = Theme.of(context).colorScheme;
     if (sections.isEmpty) return const SizedBox.shrink();
-    Widget content(int index) {
+    Widget card(int index) {
       final html = HtmlWidget(
         sections[index].html,
         customStylesBuilder: state.fontFamily == null
@@ -63,98 +88,89 @@ class _LessonReadingState extends State<LessonReading> {
           return true;
         },
       );
-      // Text selection remains available in continuous reading. In focus mode
-      // horizontal gestures turn sections instead of starting a selection.
-      return focus ? html : SelectionArea(child: html);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Card(
+          color: sections[index].question
+              ? colors.primaryContainer
+              : colors.surfaceContainerLow,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: focus ? html : SelectionArea(child: html),
+          ),
+        ),
+      );
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: focus ? (_) => swipeDistance = 0 : null,
-      onHorizontalDragUpdate: focus
-          ? (details) => swipeDistance += details.primaryDelta ?? 0
-          : null,
-      onHorizontalDragEnd: focus
-          ? (details) {
-              final velocity = details.primaryVelocity ?? 0;
-              if (swipeDistance.abs() < 60 && velocity.abs() < 120) return;
-              final direction = swipeDistance.abs() >= 60
-                  ? swipeDistance
-                  : velocity;
-              final next = section + (direction < 0 ? 1 : -1);
-              if (next >= 0 && next < sections.length) move(next);
-            }
-          : null,
-      child: Column(
-        key: top,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            children: [
-              Text(
-                state.t('Section {number} of {count}', {
-                  'number': section + 1,
-                  'count': sections.length,
-                }),
-                style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+    return Column(
+      key: top,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            Text(
+              state.t('Section {number} of {count}', {
+                'number': section + 1,
+                'count': sections.length,
+              }),
+              style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+            ),
+            FilterChip(
+              label: Text(state.t('Focus mode')),
+              selected: focus,
+              onSelected: (value) {
+                setState(() => focus = value);
+                if (value) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && pages.hasClients) pages.jumpToPage(section);
+                  });
+                }
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (focus) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (section + 1) / sections.length,
+                minHeight: 5,
               ),
-              FilterChip(
-                label: Text(state.t('Focus mode')),
-                selected: focus,
-                onSelected: (value) => setState(() => focus = value),
+            ),
+          ),
+          ReadingPages(
+            controller: pages,
+            page: section,
+            onPageChanged: changed,
+            children: [for (var i = 0; i < sections.length; i++) card(i)],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                tooltip: state.t('Previous section'),
+                onPressed: section > 0 ? () => move(section - 1) : null,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Text('${section + 1} / ${sections.length}'),
+              IconButton(
+                tooltip: state.t('Next section'),
+                onPressed: section + 1 < sections.length
+                    ? () => move(section + 1)
+                    : null,
+                icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          if (focus)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: (section + 1) / sections.length,
-                  minHeight: 5,
-                ),
-              ),
-            ),
-          for (final index
-              in focus ? [section] : List.generate(sections.length, (i) => i))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
-                color: sections[index].question
-                    ? colors.primaryContainer
-                    : colors.surfaceContainerLow,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: content(index),
-                ),
-              ),
-            ),
-          if (focus)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  tooltip: state.t('Previous section'),
-                  onPressed: section > 0 ? () => move(section - 1) : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
-                Text('${section + 1} / ${sections.length}'),
-                IconButton(
-                  tooltip: state.t('Next section'),
-                  onPressed: section + 1 < sections.length
-                      ? () => move(section + 1)
-                      : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
-                ),
-              ],
-            ),
-        ],
-      ),
+        ] else
+          for (var i = 0; i < sections.length; i++) card(i),
+      ],
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:rca_sda_mobile/ui/app_theme.dart';
 import 'package:rca_sda_mobile/ui/hymn_audio.dart';
 import 'package:rca_sda_mobile/ui/hymn_reader.dart';
 import 'package:rca_sda_mobile/ui/verse_share.dart';
+import 'package:rca_sda_mobile/ui/page_motion.dart';
 import 'package:share_plus/share_plus.dart';
 
 class FakePlayback extends HymnPlayback {
@@ -209,7 +210,36 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(players.single.speed, .75);
-      await tester.drag(find.byType(ListView), const Offset(-390, 0));
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.pumpAndSettle();
+      final viewport = tester.getRect(find.byType(PageView));
+      final gesture = await tester.startGesture(viewport.center);
+      await gesture.moveBy(const Offset(-20, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-120, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('Hymnal · 1')).left,
+        lessThan(viewport.left),
+      );
+      final nextTitle = tester.getRect(find.text('Hymnal · 2'));
+      expect(nextTitle.left, greaterThan(viewport.left));
+      expect(nextTitle.left, lessThan(viewport.right));
+      expect(
+        tester
+            .widgetList<Opacity>(
+              find.descendant(
+                of: find.byType(PageFade),
+                matching: find.byType(Opacity),
+              ),
+            )
+            .every((o) => o.opacity < 1),
+        isTrue,
+      );
+      expect(players.single.playing, isTrue);
+      expect(players.single.disposed, isFalse);
+      await gesture.moveBy(const Offset(-210, 0));
+      await gesture.up();
       await tester.pumpAndSettle();
       expect(find.text('Hymn 2'), findsOneWidget);
       expect(players.length, 2);
