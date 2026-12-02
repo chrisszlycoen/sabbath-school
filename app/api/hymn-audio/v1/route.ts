@@ -6,9 +6,11 @@ export const dynamic = 'force-dynamic';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges' };
 export function OPTIONS() { return new Response(null, { status: 204, headers: cors }); }
 async function serve(request: Request, head = false) {
-  const value = new URL(request.url).searchParams.get('number') || '';
-  if (!/^\d{1,3}$/.test(value) || Number(value) < 1 || Number(value) > 695) return Response.json({ error: 'INVALID_REQUEST' }, { status: 400, headers: cors });
-  const audio = await hymnAudio(Number(value));
+  const params = new URL(request.url).searchParams;
+  const value = params.get('number') || '';
+  const collection = params.get('collection') ?? 'sda-hymnal-en';
+  if (!['sda-hymnal-en', 'sda-hymnal-rw'].includes(collection) || !/^\d{1,3}$/.test(value) || Number(value) < 1 || Number(value) > (collection === 'sda-hymnal-rw' ? 500 : 695)) return Response.json({ error: 'INVALID_REQUEST' }, { status: 400, headers: cors });
+  const audio = await hymnAudio(Number(value), collection);
   if (!audio) return Response.json({ error: 'CONTENT_UNAVAILABLE' }, { status: 404, headers: { ...cors, 'Cache-Control': 'no-store' } });
   const range = audioRange(request.headers.get('range'), audio.size);
   if (!range) return new Response(null, { status: 416, headers: { ...cors, 'Content-Range': `bytes */${audio.size}` } });
