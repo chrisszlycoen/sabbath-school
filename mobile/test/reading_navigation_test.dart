@@ -160,6 +160,50 @@ void main() {
     });
   }
 
+  testWidgets('changing reduced motion preserves the reading page and height', (
+    tester,
+  ) async {
+    final reduced = ValueNotifier(false);
+    final pages = PageController(initialPage: 1);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder(
+          valueListenable: reduced,
+          builder: (context, disabled, _) => MediaQuery(
+            data: MediaQueryData(disableAnimations: disabled),
+            child: Scaffold(
+              body: ListView(
+                children: [
+                  ReadingPages(
+                    controller: pages,
+                    page: 1,
+                    onPageChanged: (_) {},
+                    children: const [
+                      SizedBox(height: 140),
+                      SizedBox(height: 280),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final value in [true, false, true]) {
+      reduced.value = value;
+      await tester.pumpAndSettle();
+      expect(pages.positions.length, 1);
+      expect(pages.page, 1);
+      expect(tester.getSize(find.byType(PageView)).height, 280);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    pages.dispose();
+    reduced.dispose();
+  });
+
   final translations = <Json>[
     for (final item in {
       'web': 'en',

@@ -52,39 +52,35 @@ class ReadingPages extends StatefulWidget {
 class _ReadingPagesState extends State<ReadingPages> {
   final heights = <int, double>{};
   @override
-  Widget build(BuildContext context) {
-    final content = SizedBox(
-      height: heights[widget.page] ?? 1,
-      child: PageView.builder(
-        controller: widget.controller,
-        onPageChanged: widget.onPageChanged,
-        itemCount: widget.children.length,
-        itemBuilder: (context, index) => OverflowBox(
-          minHeight: 0,
-          maxHeight: double.infinity,
-          alignment: Alignment.topCenter,
-          child: _MeasureSize(
-            onChange: (size) {
-              if (mounted && heights[index] != size.height) {
-                setState(() => heights[index] = size.height);
-              }
-            },
-            child: PageFade(
-              controller: widget.controller,
-              index: index,
-              child: widget.children[index],
-            ),
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    height: heights[widget.page] ?? 1,
+    child: PageView.builder(
+      controller: widget.controller,
+      onPageChanged: widget.onPageChanged,
+      itemCount: widget.children.length,
+      itemBuilder: (context, index) => OverflowBox(
+        minHeight: 0,
+        maxHeight: double.infinity,
+        alignment: Alignment.topCenter,
+        child: _MeasureSize(
+          onChange: (size) {
+            if (mounted && heights[index] != size.height) {
+              setState(() => heights[index] = size.height);
+            }
+          },
+          child: PageFade(
+            controller: widget.controller,
+            index: index,
+            child: widget.children[index],
           ),
         ),
       ),
-    );
-    if (MediaQuery.disableAnimationsOf(context)) return content;
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      alignment: Alignment.topCenter,
-      child: content,
-    );
-  }
+    ),
+  );
 }
 
 class _MeasureSize extends SingleChildRenderObjectWidget {
