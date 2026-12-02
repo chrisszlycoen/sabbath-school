@@ -56,6 +56,7 @@ class LibraryPage extends StatelessWidget {
   final AppState state;
   @override
   Widget build(BuildContext context) => ListView(
+    key: PageStorageKey('library:${state.server}'),
     padding: pagePadding,
     children: [
       SectionHeading(state.t('Your library')),

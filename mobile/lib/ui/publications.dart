@@ -23,102 +23,114 @@ String publicationImage(AppState state, Json book, int page) =>
         )
         .toString();
 
-class PublicationsShelf extends StatelessWidget {
+class PublicationsShelf extends StatefulWidget {
   const PublicationsShelf({super.key, required this.state});
   final AppState state;
   @override
-  Widget build(BuildContext context) => RequestView(
-    state: state,
-    cacheKey: '${state.server}:publications',
-    load: () => publicationRequest(state, 'catalog'),
-    builder: (data) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeading(state.t('Books in Kinyarwanda')),
-        Text(
-          state.t('Choose a book. Your place is saved as you read.'),
-          style: const TextStyle(height: 1.6),
-        ),
-        const SizedBox(height: 18),
-        AdaptiveTiles(
-          children: [
-            for (final book in records(data['books']))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            PublicationDetails(state: state, book: book),
+  State<PublicationsShelf> createState() => _PublicationsShelfState();
+}
+
+class _PublicationsShelfState extends State<PublicationsShelf>
+    with AutomaticKeepAliveClientMixin {
+  AppState get state => widget.state;
+  @override
+  bool get wantKeepAlive => true;
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RequestView(
+      state: state,
+      cacheKey: '${state.server}:publications',
+      load: () => publicationRequest(state, 'catalog'),
+      builder: (data) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeading(state.t('Books in Kinyarwanda')),
+          Text(
+            state.t('Choose a book. Your place is saved as you read.'),
+            style: const TextStyle(height: 1.6),
+          ),
+          const SizedBox(height: 18),
+          AdaptiveTiles(
+            children: [
+              for (final book in records(data['books']))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              PublicationDetails(state: state, book: book),
+                        ),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          BookCover(book: book, width: 78),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  field(book, 'title'),
-                                  style: TextStyle(
-                                    fontFamily: headingFont(context),
-                                    fontSize: 21,
-                                    height: 1.3,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (field(book, 'author').isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(field(book, 'author')),
-                                  ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  '${book['pageCount']} ${state.t('pages')} · Ikinyarwanda',
-                                  style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                    height: 1.5,
-                                  ),
-                                ),
-                                if (state.storage.containsKey(
-                                  'publication:${book['id']}',
-                                ))
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      '${state.t('Continue reading')} · ${state.t('Page')} ${state.storage.getInt('publication:${book['id']}')}',
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            BookCover(book: book, width: 78),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    field(book, 'title'),
+                                    style: TextStyle(
+                                      fontFamily: headingFont(context),
+                                      fontSize: 21,
+                                      height: 1.3,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                              ],
+                                  if (field(book, 'author').isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Text(field(book, 'author')),
+                                    ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    '${book['pageCount']} ${state.t('pages')} · Ikinyarwanda',
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  if (state.storage.containsKey(
+                                    'publication:${book['id']}',
+                                  ))
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        '${state.t('Continue reading')} · ${state.t('Page')} ${state.storage.getInt('publication:${book['id']}')}',
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class BookCover extends StatelessWidget {
