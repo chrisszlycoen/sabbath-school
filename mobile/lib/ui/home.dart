@@ -178,88 +178,104 @@ class _Welcome extends StatelessWidget {
         color: background,
         border: dark ? null : Border.all(color: colors.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
-          SizedBox(
-            height: 132,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ExcludeSemantics(
-                  child: Image.asset(
-                    'assets/images/family-worship.png',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    color: colors.primary.withValues(alpha: dark ? .16 : .08),
-                    colorBlendMode: BlendMode.color,
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0, .48, .72, 1],
-                      colors: [
-                        background.withValues(alpha: dark ? .08 : .04),
-                        background.withValues(alpha: .04),
-                        background.withValues(alpha: .12),
-                        background.withValues(alpha: .48),
-                      ],
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  right: 14,
-                  bottom: 0,
-                  child: PeaceDove(size: 70),
-                ),
-              ],
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: Image.asset(
+                'assets/images/family-worship.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  state.t('For you and your family'),
-                  style: TextStyle(
-                    color: colors.primary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) => DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    // Keep the photo clear above the fog and the text readable
+                    // even when larger text makes the card taller.
+                    stops: [
+                      0,
+                      40 / constraints.maxHeight,
+                      96 / constraints.maxHeight,
+                      132 / constraints.maxHeight,
+                      1,
+                    ],
+                    colors: [
+                      background.withValues(alpha: 0),
+                      background.withValues(alpha: 0),
+                      background.withValues(alpha: .45),
+                      background.withValues(alpha: .93),
+                      background,
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  state.t('A little time with God.'),
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    color: colors.onSurface,
-                    fontSize: 28,
-                    height: 1.15,
-                    letterSpacing: -.7,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  state.t('Read, sing and study. At your own pace.'),
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 15,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: onRead,
-                  icon: const Icon(Icons.menu_book_rounded, size: 20),
-                  label: Text(state.t('Open the Bible')),
-                ),
-              ],
+              ),
             ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(
+                height: 132,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: 14,
+                      bottom: 0,
+                      child: PeaceDove(size: 70),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      state.t('For you and your family'),
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      state.t('A little time with God.'),
+                      style: TextStyle(
+                        fontFamily: 'serif',
+                        color: colors.onSurface,
+                        fontSize: 28,
+                        height: 1.15,
+                        letterSpacing: -.7,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      state.t('Read, sing and study. At your own pace.'),
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: onRead,
+                      icon: const Icon(Icons.menu_book_rounded, size: 20),
+                      label: Text(state.t('Open the Bible')),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -88,3 +88,17 @@ three generated backgrounds, solid colors, a gallery photo, light/dark text, squ
 the full selected text. Sharing opens the native device sheet; destination apps and
 story/message options depend on what the device has installed and those apps support.
 The app does not send messages automatically. Gallery access is initiated by the user.
+
+Kinyarwanda recording matches are preserved from the earlier audio feature: 224
+hymns reuse their source-backed English instrumentals (for example, Kinyarwanda
+100 uses English 499). The other 276 have no confirmed match in the existing
+recording catalogue. Matching references and four corrected printed numbers are
+documented in [hymn audio matches](../docs/hymn-audio-matches.md). The speed choice
+persists across songs and both collections.
+
+The Bible tab opens the books of one complete edition in the current app language
+(Kinyarwanda, English, French or Kiswahili). It no longer presents an edition list
+or a second language selector. Missing content offers a retry without silently
+changing language. Focus reading supports left/right section swipes; continuous
+reading retains text selection. The hero uses a clear-to-opaque theme-colored fog
+over the same photograph, so no separate solid panel edge covers the image.

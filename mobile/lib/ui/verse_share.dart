@@ -133,7 +133,13 @@ class _VerseSharePageState extends State<VerseSharePage> {
           children: [
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
+                constraints: BoxConstraints(
+                  maxWidth:
+                      (MediaQuery.sizeOf(context).height *
+                              .46 *
+                              (story ? 9 / 16 : 1))
+                          .clamp(160.0, 420.0),
+                ),
                 child: RepaintBoundary(
                   key: preview,
                   child: VerseCard(
