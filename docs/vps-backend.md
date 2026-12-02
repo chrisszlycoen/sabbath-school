@@ -61,6 +61,15 @@ For later updates, preserve the environment and database volume, back up and tes
 
 The book source PDFs remain on the owner's computer. If temporary archives no longer exist, regenerate them from those PDFs using the preparation script; never upload an incomplete catalogue as the final library.
 
+Owner-supplied recordings can be added under the existing hymn-audio mount using
+an optional `recordings` array in `manifest.json`. Each entry specifies its hymn
+collection, number, safe MP3 filename, byte size and SHA-256. The 1.5.1 reading
+service exposes these through the same byte-range endpoint with a `collection`
+parameter; existing English URLs retain their behavior. Kinyarwanda hymn 2 has
+the owner's supplied “The Coming King Is at the Door” recording. Keep the MP3
+outside Git and verify its checksum before updating the manifest. The mobile
+player already prioritizes the hymn API's audio URL, so no app rebuild is needed.
+
 Before publishing a complete library catalogue, verify every prepared page and original page image on the VPS:
 
 ```sh

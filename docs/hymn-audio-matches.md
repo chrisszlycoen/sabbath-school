@@ -1,5 +1,14 @@
 # Shared Kinyarwanda and English hymn recordings
 
+On 2 December 2026 the owner supplied a separate recording for Kinyarwanda hymn
+**2, “Umwam’ Ageze Kw’ Irembo”**: “SDAH 119 The Coming King Is at the Door — SDA
+Hymnal Philippine Edition”, credited in the supplied filename to Gwen Daffodille.
+The original MP3 is 7,474,714 bytes and 186.864 seconds, with SHA-256
+`8ade441352e0f6973732034c367a5f742c8977eb6962a99aa4a9b5de102097ce`.
+It is attached only to Kinyarwanda hymn 2. The binary stays outside Git, alongside
+the server recordings. The existing mobile player uses the hymn API's supplied
+audio URL, so this addition does not require an Android rebuild.
+
 The mobile app reuses the existing verified English instrumental recording for a
 Kinyarwanda hymn only when the supplied 500-song hymnal provides a clear match.
 Hymn numbers are independent across the two books. For example, Kinyarwanda hymn

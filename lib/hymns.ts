@@ -93,8 +93,9 @@ export async function getHymn(collectionId: string, number: number) {
     },
   });
   if (!hymn) return null;
-  const audio = collectionId === 'sda-hymnal-en' ? await hymnAudio(number) : null;
-  return { ...hymn, audioUrl: audio ? `/api/hymn-audio/v1?number=${number}` : null };
+  const audio = await hymnAudio(number, collectionId);
+  const query = collectionId === 'sda-hymnal-en' ? `number=${number}` : `collection=${encodeURIComponent(collectionId)}&number=${number}`;
+  return { ...hymn, audioUrl: audio ? `/api/hymn-audio/v1?${query}` : null };
 }
 
 export async function getHymnNeighbours(collectionId: string, number: number) {
