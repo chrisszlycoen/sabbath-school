@@ -9,6 +9,7 @@ The mobile reading API is hosted on the existing Diamond Hardware VPS as a separ
 - English hymn recordings: `/api/hymn-audio/v1?number=341`, with GET, HEAD and byte ranges for seeking
 - Published lessons: `/api/sabbath-school/current` and `/api/sabbath-school/day`
 - Rwanda sunset: `/api/sunset?town=kigali`
+- Sabbath background gallery: `/api/sabbath-background`; cached images: `/api/sabbath-background/<numeric id>`
 
 The ingress only allows the listed public reading endpoints. RCA SDA accounts and admin routes are not exposed at this address. The RCA SDA app listens on host loopback port 3270 and has a separate PostgreSQL container and persistent volume. It does not use the Diamond Hardware database. Existing ingress configuration is backed up before the scoped RCA SDA route is added, validated, and reloaded.
 
@@ -27,6 +28,20 @@ sudo docker compose --env-file /opt/rcasda/.env -f /opt/rcasda/ops/vps/compose.y
 After the local health check passes, `sudo python3 /opt/rcasda/ops/vps/publish-api.py` adds the scoped public route. It must be run only against the documented existing Diamond ingress. If the expected configuration differs, it stops without changing it. It restores the original file if validation fails.
 
 The importer service is available only through the `tools` profile and is not a public web service. Run it for migrations and imports using `docker compose run --rm content <command>`. The imported public source cache uses its own volume.
+
+## Sabbath photographs
+
+Set `PIXABAY_API_KEY` only in the private server environment file and recreate the
+app service. Do not place the key in Flutter defines, public environment variables,
+GitHub, or release assets. The gallery returns photographer credits and our image
+URLs; Pixabay responses and downloaded images are cached for 24 hours in the
+`rcasda_background-cache` volume. The image service rejects unapproved hosts,
+redirects, non-image responses, and downloads larger than 1.5 MB. Missing service
+configuration or provider errors leave the mobile app's bundled scenery available.
+
+The 1.5.0 deployment updates only the app image and scoped reading routes. Existing
+database and publication/audio mounts are preserved. The previous 1.2.0 image is
+retained for rollback. Keep the background cache volume during subsequent updates.
 
 ## Content and verification
 
