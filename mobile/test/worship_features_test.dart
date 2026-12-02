@@ -34,7 +34,7 @@ class FakePlayback extends HymnPlayback {
   }
 }
 
-Future<AppState> createState() async {
+Future<AppState> createState({bool withAudio = true}) async {
   SharedPreferences.setMockInitialValues({'language': 'en'});
   final state = await AppState.load();
   state.api.close();
@@ -46,7 +46,7 @@ Future<AppState> createState() async {
         jsonEncode({
           'hymn': {
             'title': 'Hymn $n',
-            'audioUrl': '/audio/$n.mp3',
+            'audioUrl': withAudio ? '/audio/$n.mp3' : null,
             'collection': {'hymnCount': 3},
             'stanzas': [
               {'kind': 'verse', 'text': 'First published stanza.\n' * 14},
@@ -63,6 +63,69 @@ Future<AppState> createState() async {
 }
 
 void main() {
+  test(
+    'Kinyarwanda recordings use the preserved source matches and saved speed',
+    () async {
+      final state = await createState();
+      expect(state.hymnRecordings.length, 224);
+      for (final entry in {
+        1: 368,
+        52: 334,
+        100: 499,
+        143: 64,
+        161: 456,
+        197: 208,
+      }.entries) {
+        expect(state.hymnRecording('sda-hymnal-rw', entry.key), entry.value);
+      }
+      expect(state.hymnRecording('sda-hymnal-rw', 2), isNull);
+      expect(state.hymnRecording('sda-hymnal-en', 695), 695);
+      expect(state.hymnRecording('sda-hymnal-en', 696), isNull);
+      expect(state.hymnRecording('other', 100), isNull);
+      await state.setPlaybackSpeed(1.5);
+      final restored = await AppState.load();
+      expect(restored.playbackSpeed, 1.5);
+      restored.api.close();
+      restored.dispose();
+      state.api.close();
+      state.dispose();
+    },
+  );
+
+  testWidgets(
+    'a Kinyarwanda hymn keeps its matched instrumental when the API has no audio link',
+    (tester) async {
+      final state = (await tester.runAsync(
+        () => createState(withAudio: false),
+      ))!;
+      final players = <FakePlayback>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HymnReader(
+            state: state,
+            collection: 'sda-hymnal-rw',
+            hymnNumber: 100,
+            createPlayback: (url) {
+              final player = FakePlayback(url);
+              players.add(player);
+              return player;
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(players.single.url, endsWith('/api/hymn-audio/v1?number=499'));
+      expect(find.byType(HymnAudio), findsOneWidget);
+      await tester.tap(find.byTooltip('Play hymn'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HymnPresentation), findsOneWidget);
+      expect(players.single.playing, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    },
+  );
+
   test('refrain follows each verse without changing the published text', () {
     final slides = hymnSlides([
       {'kind': 'verse', 'text': 'One'},

@@ -49,12 +49,24 @@ class _HymnReaderState extends State<HymnReader> {
     count = number(Map<String, dynamic>.from(hymn!['collection']), 'hymnCount');
     playback?.dispose();
     playback = null;
-    final audio = field(hymn!, 'audioUrl');
+    final recording = state.hymnRecording(widget.collection, requested);
+    final suppliedAudio = field(hymn!, 'audioUrl');
+    final audio = suppliedAudio.isNotEmpty
+        ? suppliedAudio
+        : recording == null
+        ? ''
+        : '/api/hymn-audio/v1?number=$recording';
     if (audio.isNotEmpty) {
       final url = audio.startsWith('https://')
           ? audio
           : '${state.server.replaceAll(RegExp(r'/$'), '')}$audio';
-      playback = widget.createPlayback?.call(url) ?? HymnPlayback(url);
+      playback =
+          widget.createPlayback?.call(url) ??
+          HymnPlayback(
+            url,
+            speed: state.playbackSpeed,
+            onSpeedChanged: state.setPlaybackSpeed,
+          );
     }
     await state.record(item);
     return data;

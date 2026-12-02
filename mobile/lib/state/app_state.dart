@@ -22,6 +22,9 @@ class AppState extends ChangeNotifier {
   String appearance = 'light';
   double readerSize = 20;
   bool serif = true;
+  static const playbackSpeeds = [.5, .75, .9, 1.0, 1.1, 1.25, 1.5, 2.0];
+  double playbackSpeed = 1;
+  final Map<int, int> hymnRecordings = {};
   String server = '';
   late ApiClient api;
   final List<Json> saved = [];
@@ -40,6 +43,18 @@ class AppState extends ChangeNotifier {
     }
     final prefs = preferences ?? await SharedPreferences.getInstance();
     final state = AppState._(prefs, messages, now ?? DateTime.now);
+    final audioLinks =
+        jsonDecode(
+              await rootBundle.loadString(
+                'assets/data/hymn_audio_matches.json',
+              ),
+            )
+            as Map<String, dynamic>;
+    for (final row in records(audioLinks['matches'])) {
+      state.hymnRecordings[number(row, 'kinyarwanda')] = number(row, 'english');
+    }
+    final speed = prefs.getDouble('playbackSpeed') ?? 1;
+    state.playbackSpeed = playbackSpeeds.contains(speed) ? speed : 1;
     final lang = prefs.getString('language');
     state.language = languageNames.containsKey(lang) ? lang! : 'rw';
     final theme = prefs.getString('appearance');
@@ -104,6 +119,18 @@ class AppState extends ChangeNotifier {
     serif = value;
     notifyListeners();
     await storage.setBool('serif', value);
+  }
+
+  Future<void> setPlaybackSpeed(double value) async {
+    if (!playbackSpeeds.contains(value)) return;
+    playbackSpeed = value;
+    notifyListeners();
+    await storage.setDouble('playbackSpeed', value);
+  }
+
+  int? hymnRecording(String collection, int hymn) {
+    if (collection == 'sda-hymnal-en' && hymn >= 1 && hymn <= 695) return hymn;
+    return collection == 'sda-hymnal-rw' ? hymnRecordings[hymn] : null;
   }
 
   Future<void> setServer(String value) async {

@@ -5,7 +5,7 @@ import '../state/app_state.dart';
 
 /// Owned by the reader, so scrolling or opening presentation never destroys audio.
 class HymnPlayback extends ChangeNotifier with WidgetsBindingObserver {
-  HymnPlayback(this.url) {
+  HymnPlayback(this.url, {this.speed = 1, this.onSpeedChanged}) {
     WidgetsBinding.instance.addObserver(this);
   }
   final String url;
@@ -13,7 +13,8 @@ class HymnPlayback extends ChangeNotifier with WidgetsBindingObserver {
   final _subscriptions = <StreamSubscription<dynamic>>[];
   bool loading = false, failed = false, playing = false, _closed = false;
   Duration position = Duration.zero, duration = Duration.zero;
-  double speed = 1;
+  double speed;
+  final Future<void> Function(double)? onSpeedChanged;
 
   void refresh() {
     if (!_closed) notifyListeners();
@@ -94,11 +95,12 @@ class HymnPlayback extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> setSpeed(double value) async {
-    if (![.75, .9, 1.0, 1.1, 1.25].contains(value)) return;
+    if (!AppState.playbackSpeeds.contains(value)) return;
     try {
       await player?.setSpeed(value);
       speed = value;
       refresh();
+      await onSpeedChanged?.call(value);
     } catch (_) {
       error();
     }
@@ -199,7 +201,7 @@ class _HymnAudioState extends State<HymnAudio> {
                     initialValue: audio.speed,
                     onSelected: audio.setSpeed,
                     itemBuilder: (_) => [
-                      for (final speed in [.75, .9, 1.0, 1.1, 1.25])
+                      for (final speed in AppState.playbackSpeeds)
                         CheckedPopupMenuItem(
                           value: speed,
                           checked: speed == audio.speed,
