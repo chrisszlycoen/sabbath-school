@@ -381,35 +381,31 @@ class _PublicationReaderState extends State<PublicationReader> {
                         controller: scroll,
                         padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
                         children: [
-                          Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 640),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    field(book, 'title'),
-                                    style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                      height: 1.5,
+                          SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  field(book, 'title'),
+                                  style: TextStyle(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                for (final text
+                                    in (content['paragraphs'] as List? ?? []))
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 20),
+                                    child: SelectableText(
+                                      '$text',
+                                      style: readingStyle(state),
                                     ),
                                   ),
-                                  const SizedBox(height: 24),
-                                  for (final text
-                                      in (content['paragraphs'] as List? ?? []))
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 20,
-                                      ),
-                                      child: SelectableText(
-                                        '$text',
-                                        style: readingStyle(state),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
                         ],

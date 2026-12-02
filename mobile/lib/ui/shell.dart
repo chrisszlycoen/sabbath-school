@@ -87,7 +87,7 @@ class _HomeShellState extends State<HomeShell>
       Icons.auto_stories_outlined,
       Icons.bookmarks_outlined,
     ];
-    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final wide = MediaQuery.sizeOf(context).width >= 700;
     final content = FadeTransition(
       key: contentKey,
       opacity: entrance.drive(CurveTween(curve: Curves.easeOut)),

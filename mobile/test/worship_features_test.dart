@@ -122,6 +122,16 @@ void main() {
       final refrain = tester.widget<Text>(find.text('Published refrain.').last);
       expect(refrain.style!.fontStyle, FontStyle.italic);
       expect(players.single.playing, isTrue);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 4'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(players.single.disposed, isFalse);

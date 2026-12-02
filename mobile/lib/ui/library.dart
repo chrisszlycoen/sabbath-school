@@ -5,6 +5,7 @@ import 'common.dart';
 import 'readers.dart';
 import 'study.dart';
 import 'publications.dart';
+import 'content_labels.dart';
 
 void openSaved(BuildContext context, AppState state, Json item) {
   final kind = field(item, 'kind');
@@ -268,7 +269,7 @@ class PlanReader extends StatelessWidget {
             padding: pagePadding,
             children: [
               Text(
-                field(edition, 'name'),
+                editionDisplayName(edition),
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
               const SizedBox(height: 16),

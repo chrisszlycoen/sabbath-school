@@ -29,8 +29,8 @@ cards over a pale neutral background; sepia retains warm paper. Image provenance
 dove extraction prompt are in [visual assets](../docs/mobile-visual-assets.md).
 Dark mode uses separate plum surfaces with no card or input
 outlines at rest; focused inputs retain a visible focus border. Phone navigation stays along
-the bottom. At 840 logical pixels the app uses a side navigation rail and the full available
-width, with a two-column home layout when there is enough room. Publication cards spread
+the bottom. At 700 logical pixels the app uses a side navigation rail and the full available
+width, with a two-column home layout when there is enough room. Publication text uses the available width on tablets. The photo tint and fade remain translucent in every appearance. Publication cards spread
 into two or three columns, adapting to text size. Tabs retain their state when switching
 or rotating. The dove has one brief arrival animation; tab transitions fade in and respect
 the device's reduced-motion preference. Hidden tabs do not run animations.

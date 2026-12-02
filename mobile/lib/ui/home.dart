@@ -17,7 +17,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 900;
+      final wide = constraints.maxWidth >= 680;
       final colors = Theme.of(context).colorScheme;
       final hero = _Welcome(state: state, onRead: () => onSelect(1));
       final verse = _DailyVerse(state: state, onBrowse: () => onSelect(1));
@@ -191,7 +191,7 @@ class _Welcome extends StatelessWidget {
                     'assets/images/family-worship.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
-                    color: colors.primary.withValues(alpha: dark ? .28 : .16),
+                    color: colors.primary.withValues(alpha: dark ? .16 : .08),
                     colorBlendMode: BlendMode.color,
                   ),
                 ),
@@ -203,9 +203,9 @@ class _Welcome extends StatelessWidget {
                       stops: const [0, .48, .72, 1],
                       colors: [
                         background.withValues(alpha: dark ? .08 : .04),
-                        background.withValues(alpha: .08),
-                        background.withValues(alpha: .35),
-                        background,
+                        background.withValues(alpha: .04),
+                        background.withValues(alpha: .12),
+                        background.withValues(alpha: .48),
                       ],
                     ),
                   ),

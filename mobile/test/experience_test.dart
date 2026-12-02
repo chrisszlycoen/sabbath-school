@@ -14,6 +14,7 @@ import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/app_theme.dart';
 import 'package:rca_sda_mobile/ui/sunset_card.dart';
 import 'package:rca_sda_mobile/ui/settings.dart';
+import 'package:rca_sda_mobile/ui/home.dart';
 
 Future<AppState> loadState({
   String language = 'en',
@@ -100,7 +101,7 @@ void main() {
 
   for (final language in languageNames.keys) {
     for (final appearance in ['light', 'sepia', 'dark']) {
-      for (final width in [320.0, 1280.0]) {
+      for (final width in [320.0, 800.0, 1280.0]) {
         testWidgets(
           '$language $appearance ${width.toInt()}px supports large text and navigation',
           (tester) async {
@@ -121,21 +122,28 @@ void main() {
               find.text(state.t('A little time with God.')),
               findsOneWidget,
             );
-            if (width >= 840) {
+            if (width >= 700) {
               expect(find.byType(NavigationRail), findsOneWidget);
               expect(find.byType(NavigationBar), findsNothing);
               expect(
                 tester
                     .getSize(find.byKey(const ValueKey('welcome-panel')))
                     .width,
-                greaterThan(500),
+                greaterThan(280),
               );
+              expect(tester.getRect(find.byType(HomePage)).right, width);
               expect(
-                tester
-                    .getTopLeft(find.byKey(const ValueKey('sunset-panel')))
-                    .dx,
-                greaterThan(700),
+                tester.getSize(find.byType(HomePage)).width,
+                greaterThan(width * .7),
               );
+              if (width >= 1000) {
+                expect(
+                  tester
+                      .getTopLeft(find.byKey(const ValueKey('sunset-panel')))
+                      .dx,
+                  greaterThan(width * .5),
+                );
+              }
             } else {
               expect(find.byType(NavigationBar), findsOneWidget);
             }
@@ -347,6 +355,20 @@ void main() {
               child: RcaApp(state: state),
             ),
           );
+          await tester.pumpAndSettle();
+          final captureContext = key.currentContext!;
+          await tester.runAsync(() async {
+            await Future.wait([
+              precacheImage(
+                const AssetImage('assets/images/family-worship.png'),
+                captureContext,
+              ),
+              precacheImage(
+                const AssetImage('assets/images/peace-dove.png'),
+                captureContext,
+              ),
+            ]);
+          });
           await tester.pumpAndSettle();
           final boundary =
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

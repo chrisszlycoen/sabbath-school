@@ -289,13 +289,15 @@ class _HymnPresentationState extends State<HymnPresentation> {
 
   void move(int value) {
     if (value < 0 || value >= slides.length) return;
-    pages.animateToPage(
-      value,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-    );
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pages.jumpToPage(value);
+    } else {
+      pages.animateToPage(
+        value,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   @override
