@@ -174,42 +174,115 @@ const scriptureBooks = <String, List<String>>{
   'REV': ['Revelation', 'Revelations', 'Apocalypse', 'Ibyahishuwe', 'Ufunuo'],
 };
 
+// Abbreviations used by the published French and Kiswahili lesson feeds.
+// Keep aliases separate from full names, which are also used to match API books.
+const scriptureBookAbbreviations = <String, List<String>>{
+  'GEN': ['Gn', 'Gen', 'Mwa'],
+  'EXO': ['Kut'],
+  'LEV': ['Lv', 'Le', 'Wal', 'Law'],
+  'NUM': ['Nb', 'Hes'],
+  'DEU': ['Dt', 'Kum', 'Kumb'],
+  'JOS': ['Jos', 'Yos'],
+  'JDG': ['Jg', 'Amu'],
+  'RUT': ['Rt', 'Rut'],
+  '1SA': ['1 S', '1 Sa', '1 Sam'],
+  '2SA': ['2 S', '2 Sa', '2 Sam'],
+  '1KI': ['1 R', '1 Waf'],
+  '2KI': ['2 R', '2 Waf'],
+  '1CH': ['1 Ch', '1 Chr', '1 Nyakati', '1 Nya'],
+  '2CH': ['2 Ch', '2 Chr', '2 Nyakati', '2 Nya'],
+  'EZR': ['Esd', 'Ezr'],
+  'NEH': ['Ne', 'Neh'],
+  'EST': ['Est'],
+  'PSA': ['Ps', 'Zab'],
+  'PRO': ['Pr', 'Mith', 'Mit'],
+  'ECC': ['Qo', 'Ec', 'Mhu'],
+  'SNG': ['Ct', 'Wim'],
+  'ISA': ['Es', 'Is', 'Isa'],
+  'JER': ['Jr', 'Jer', 'Yer'],
+  'LAM': ['Lm', 'Lam', 'Omb'],
+  'EZK': ['Ez', 'Eze', 'Ezek'],
+  'DAN': ['Dn', 'Dan'],
+  'HOS': ['Os', 'Hos'],
+  'JOL': ['Jl', 'Yoe'],
+  'AMO': ['Am', 'Amo'],
+  'OBA': ['Ab', 'Ob'],
+  'JON': ['Jon', 'Yon'],
+  'MIC': ['Mi', 'Mic'],
+  'NAM': ['Na', 'Nah'],
+  'HAB': ['Ha', 'Hab'],
+  'ZEP': ['So', 'Sef'],
+  'HAG': ['Ag', 'Hag'],
+  'ZEC': ['Za', 'Zek'],
+  'MAL': ['Ml', 'Mal'],
+  'MAT': ['Mt', 'Mat'],
+  'MRK': ['Mc', 'Mk'],
+  'LUK': ['Lc', 'Lk'],
+  'JHN': ['Jn', 'Yoh'],
+  'ACT': ['Ac', 'Act', 'Mdo'],
+  'ROM': ['Rm', 'Rom', 'Rum'],
+  '1CO': ['1 Co', '1 Cor', '1 Kor'],
+  '2CO': ['2 Co', '2 Cor', '2 Kor'],
+  'GAL': ['Ga', 'Gal'],
+  'EPH': ['Ep', 'Eph', 'Efe'],
+  'PHP': ['Ph', 'Phil', 'Flp'],
+  'COL': ['Col', 'Kol'],
+  '1TH': ['1 Th', '1 The', '1 Thes', '1 Wath'],
+  '2TH': ['2 Th', '2 The', '2 Thes', '2 Wath'],
+  '1TI': ['1 Tm', '1 Tim'],
+  '2TI': ['2 Tm', '2 Tim'],
+  'TIT': ['Tt', 'Tit'],
+  'PHM': ['Phm', 'Flm'],
+  'HEB': ['He', 'Heb', 'Ebr'],
+  'JAS': ['Jc', 'Yak'],
+  '1PE': ['1 P', '1 Pi', '1 Pet', '1 Petro'],
+  '2PE': ['2 P', '2 Pi', '2 Pet', '2 Petro'],
+  '1JN': ['1 Jn', '1 Yoh'],
+  '2JN': ['2 Jn', '2 Yoh'],
+  '3JN': ['3 Jn', '3 Yoh'],
+  'JUD': ['Jd', 'Yud'],
+  'REV': ['Ap', 'Ufu'],
+};
+
+// Compile once: lesson rendering and link taps parse many references in a row.
+final _scriptureBookAliases = <String, String>{
+  for (final book in scriptureBooks.entries)
+    for (final name in {
+      ...book.value,
+      ...?scriptureBookAbbreviations[book.key],
+      book.key,
+      scriptureDatabaseIds[book.key]!,
+    })
+      name.toLowerCase(): book.key,
+};
+final _scripturePattern = () {
+  final names = _scriptureBookAliases.keys.toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  final books = names
+      .map((name) => RegExp.escape(name).replaceAll(' ', r'\s+'))
+      .join('|');
+  return RegExp(
+    '(^|[\\s(;,])($books)\\.?\\s+(\\d{1,3})(?:\\s*:\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3})\\s*:\\s*)?(\\d{1,3}))?)?',
+    caseSensitive: false,
+  );
+}();
+
 List<ScripturePassage> parseScriptureReferences(String value) {
   final input = value
       .replaceAll('&nbsp;', ' ')
       .replaceAll('&#160;', ' ')
+      .replaceAll('\u00a0', ' ')
+      .replaceAll('\u202f', ' ')
       .replaceAll(RegExp('<[^>]+>'), ' ')
       .trim();
-  final matches =
-      <({int start, int end, String book, String name, RegExpMatch match})>[];
-  for (final book in scriptureBooks.entries) {
-    for (final name in {...book.value, book.key}) {
-      final pattern = RegExp(
-        '(^|[\\s(;])(${RegExp.escape(name).replaceAll(' ', r'\s+')})\\.?\\s+(\\d{1,3})(?::(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?)?',
-        caseSensitive: false,
-      );
-      for (final match in pattern.allMatches(input)) {
-        matches.add((
-          start: match.start,
-          end: match.end,
-          book: book.key,
-          name: match[2]!,
-          match: match,
-        ));
-      }
-    }
-  }
-  matches.sort(
-    (a, b) => a.start == b.start
-        ? b.end.compareTo(a.end)
-        : a.start.compareTo(b.start),
-  );
   final result = <ScripturePassage>[];
-  var previousEnd = -1;
-  for (final value in matches) {
-    if (value.start < previousEnd) continue;
-    previousEnd = value.end;
-    final m = value.match;
+  for (final m in _scripturePattern.allMatches(input)) {
+    final name = m[2]!;
+    final book =
+        _scriptureBookAliases[name.toLowerCase().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        )]!;
     final chapter = int.parse(m[3]!);
     final first = int.tryParse(m[4] ?? '');
     final endChapter = int.tryParse(m[5] ?? '') ?? chapter;
@@ -223,8 +296,8 @@ List<ScripturePassage> parseScriptureReferences(String value) {
     for (var c = chapter; c <= endChapter; c++) {
       result.add(
         ScripturePassage(
-          value.book,
-          value.name,
+          book,
+          name,
           c,
           c == chapter ? first : 1,
           c == endChapter ? last : null,
@@ -235,13 +308,13 @@ List<ScripturePassage> parseScriptureReferences(String value) {
     var tail = input.substring(m.end);
     while (first != null) {
       final extra = RegExp(
-        r'^\s*,\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?',
+        r'^\s*,\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?(?=\s*(?:$|[,;.)]|(?:and|et|na)\b))',
       ).firstMatch(tail);
       if (extra == null) break;
       result.add(
         ScripturePassage(
-          value.book,
-          value.name,
+          book,
+          name,
           endChapter,
           int.parse(extra[1]!),
           int.parse(extra[2] ?? extra[1]!),

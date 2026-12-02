@@ -23,6 +23,8 @@ Future<void> openScriptureLink(
     }
   }
   if (references.isEmpty) {
+    // A malformed internal passage must never be handed to another app.
+    if (uri?.scheme == 'rcasda') return;
     await openPublishedLink(url);
     return;
   }
