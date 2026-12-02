@@ -786,3 +786,10 @@ button { min-width: 44px; min-height: 44px; }
 :root { --button-foreground: #ffffff; }
 [data-theme="dark"] { --button-foreground: #25171b; }
 .btn-primary { color: var(--button-foreground); }
+
+.notebook-input { display: block; width: 100%; min-width: 0; margin-top: .5rem; padding: .7rem; border: 1px solid var(--color-rule, #ddd); border-radius: .6rem; background: transparent; color: inherit; }
+
+.sabbath-photo { min-height: 170px; display: flex; align-items: center; justify-content: center; padding: 2rem; background-size: cover; background-position: center 85%; }
+.sabbath-photo p { color: white; font-family: var(--font-serif, Georgia), serif; font-weight: 700; font-size: clamp(1.7rem, 5vw, 3rem); text-align: center; text-shadow: 0 2px 12px #0008; }
+
+[data-theme="dark"] { --note-red: #ffb2c6; --note-teal: #8ddece; --note-blue: #a5c7ff; --note-gold: #f4cf91; }

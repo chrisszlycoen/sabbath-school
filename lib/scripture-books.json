@@ -1,0 +1,728 @@
+{
+  "GEN": {
+    "id": "Gen",
+    "names": [
+      "Genesis",
+      "Genèse",
+      "Itangiriro",
+      "Mwanzo",
+      "Gn",
+      "Gen",
+      "Mwa"
+    ]
+  },
+  "EXO": {
+    "id": "Exod",
+    "names": [
+      "Exodus",
+      "Exode",
+      "Kuva",
+      "Kutoka",
+      "Exod",
+      "Ex",
+      "Kut",
+      "Kuv",
+      "Kut"
+    ]
+  },
+  "LEV": {
+    "id": "Lev",
+    "names": [
+      "Leviticus",
+      "Lévitique",
+      "Abalewi",
+      "Mambo ya Walawi",
+      "Lv",
+      "Le",
+      "Wal",
+      "Law"
+    ]
+  },
+  "NUM": {
+    "id": "Num",
+    "names": [
+      "Numbers",
+      "Nombres",
+      "Kubara",
+      "Hesabu",
+      "Nb",
+      "Hes"
+    ]
+  },
+  "DEU": {
+    "id": "Deut",
+    "names": [
+      "Deuteronomy",
+      "Deutéronome",
+      "Gutegeka kwa Kabiri",
+      "Kumbukumbu la Torati",
+      "Dt",
+      "Kum",
+      "Kumb"
+    ]
+  },
+  "JOS": {
+    "id": "Josh",
+    "names": [
+      "Joshua",
+      "Josué",
+      "Yosuwa",
+      "Jos",
+      "Yos"
+    ]
+  },
+  "JDG": {
+    "id": "Judg",
+    "names": [
+      "Judges",
+      "Juges",
+      "Abacamanza",
+      "Waamuzi",
+      "Jg",
+      "Amu"
+    ]
+  },
+  "RUT": {
+    "id": "Ruth",
+    "names": [
+      "Ruth",
+      "Rusi",
+      "Rt",
+      "Rut"
+    ]
+  },
+  "1SA": {
+    "id": "1Sam",
+    "names": [
+      "1 Samuel",
+      "1 Samweli",
+      "1 S",
+      "1 Sa",
+      "1 Sam"
+    ]
+  },
+  "2SA": {
+    "id": "2Sam",
+    "names": [
+      "2 Samuel",
+      "2 Samweli",
+      "2 S",
+      "2 Sa",
+      "2 Sam"
+    ]
+  },
+  "1KI": {
+    "id": "1Kgs",
+    "names": [
+      "1 Kings",
+      "1 Rois",
+      "1 Abami",
+      "1 Wafalme",
+      "1 R",
+      "1 Waf"
+    ]
+  },
+  "2KI": {
+    "id": "2Kgs",
+    "names": [
+      "2 Kings",
+      "2 Rois",
+      "2 Abami",
+      "2 Wafalme",
+      "2 R",
+      "2 Waf"
+    ]
+  },
+  "1CH": {
+    "id": "1Chr",
+    "names": [
+      "1 Chronicles",
+      "1 Chroniques",
+      "1 Ngoma",
+      "1 Mambo ya Nyakati",
+      "1 Ch",
+      "1 Chr",
+      "1 Nyakati",
+      "1 Nya"
+    ]
+  },
+  "2CH": {
+    "id": "2Chr",
+    "names": [
+      "2 Chronicles",
+      "2 Chroniques",
+      "2 Ngoma",
+      "2 Mambo ya Nyakati",
+      "2 Ch",
+      "2 Chr",
+      "2 Nyakati",
+      "2 Nya"
+    ]
+  },
+  "EZR": {
+    "id": "Ezra",
+    "names": [
+      "Ezra",
+      "Esdras",
+      "Esd",
+      "Ezr"
+    ]
+  },
+  "NEH": {
+    "id": "Neh",
+    "names": [
+      "Nehemiah",
+      "Néhémie",
+      "Nehemiya",
+      "Ne",
+      "Neh"
+    ]
+  },
+  "EST": {
+    "id": "Esth",
+    "names": [
+      "Esther",
+      "Esiteri",
+      "Esta",
+      "Est"
+    ]
+  },
+  "JOB": {
+    "id": "Job",
+    "names": [
+      "Job",
+      "Yobu",
+      "Ayubu"
+    ]
+  },
+  "PSA": {
+    "id": "Ps",
+    "names": [
+      "Psalms",
+      "Psalm",
+      "Psaumes",
+      "Zaburi",
+      "Ps",
+      "Zab"
+    ]
+  },
+  "PRO": {
+    "id": "Prov",
+    "names": [
+      "Proverbs",
+      "Proverbes",
+      "Imigani",
+      "Mithali",
+      "Pr",
+      "Mith",
+      "Mit"
+    ]
+  },
+  "ECC": {
+    "id": "Eccl",
+    "names": [
+      "Ecclesiastes",
+      "Ecclésiaste",
+      "Umubwiriza",
+      "Mhubiri",
+      "Qo",
+      "Ec",
+      "Mhu"
+    ]
+  },
+  "SNG": {
+    "id": "Song",
+    "names": [
+      "Song of Solomon",
+      "Song of Songs",
+      "Cantique des Cantiques",
+      "Indirimbo",
+      "Wimbo Ulio Bora",
+      "Ct",
+      "Wim"
+    ]
+  },
+  "ISA": {
+    "id": "Isa",
+    "names": [
+      "Isaiah",
+      "Ésaïe",
+      "Esaïe",
+      "Yesaya",
+      "Isaya",
+      "Es",
+      "Is",
+      "Isa"
+    ]
+  },
+  "JER": {
+    "id": "Jer",
+    "names": [
+      "Jeremiah",
+      "Jérémie",
+      "Yeremiya",
+      "Jr",
+      "Jer",
+      "Yer"
+    ]
+  },
+  "LAM": {
+    "id": "Lam",
+    "names": [
+      "Lamentations",
+      "Amaganya",
+      "Maombolezo",
+      "Lm",
+      "Lam",
+      "Omb"
+    ]
+  },
+  "EZK": {
+    "id": "Ezek",
+    "names": [
+      "Ezekiel",
+      "Ézéchiel",
+      "Ezekiyeli",
+      "Ezekieli",
+      "Ez",
+      "Eze",
+      "Ezek"
+    ]
+  },
+  "DAN": {
+    "id": "Dan",
+    "names": [
+      "Daniel",
+      "Daniyeli",
+      "Danyeli",
+      "Dn",
+      "Dan"
+    ]
+  },
+  "HOS": {
+    "id": "Hos",
+    "names": [
+      "Hosea",
+      "Osée",
+      "Hoseya",
+      "Os",
+      "Hos"
+    ]
+  },
+  "JOL": {
+    "id": "Joel",
+    "names": [
+      "Joel",
+      "Joël",
+      "Yoweli",
+      "Yoeli",
+      "Jl",
+      "Yoe"
+    ]
+  },
+  "AMO": {
+    "id": "Amos",
+    "names": [
+      "Amos",
+      "Amosi",
+      "Am",
+      "Amo"
+    ]
+  },
+  "OBA": {
+    "id": "Obad",
+    "names": [
+      "Obadiah",
+      "Abdias",
+      "Obadiya",
+      "Obadia",
+      "Ab",
+      "Ob"
+    ]
+  },
+  "JON": {
+    "id": "Jonah",
+    "names": [
+      "Jonah",
+      "Jonas",
+      "Yona",
+      "Jon",
+      "Yon"
+    ]
+  },
+  "MIC": {
+    "id": "Mic",
+    "names": [
+      "Micah",
+      "Michée",
+      "Mika",
+      "Mi",
+      "Mic"
+    ]
+  },
+  "NAM": {
+    "id": "Nah",
+    "names": [
+      "Nahum",
+      "Nahumu",
+      "Nah"
+    ]
+  },
+  "HAB": {
+    "id": "Hab",
+    "names": [
+      "Habakkuk",
+      "Habacuc",
+      "Habakuki",
+      "Ha",
+      "Hab"
+    ]
+  },
+  "ZEP": {
+    "id": "Zeph",
+    "names": [
+      "Zephaniah",
+      "Sophonie",
+      "Zefaniya",
+      "Sefania",
+      "So",
+      "Sef"
+    ]
+  },
+  "HAG": {
+    "id": "Hag",
+    "names": [
+      "Haggai",
+      "Aggée",
+      "Hagayi",
+      "Hagai",
+      "Ag",
+      "Hag"
+    ]
+  },
+  "ZEC": {
+    "id": "Zech",
+    "names": [
+      "Zechariah",
+      "Zacharie",
+      "Zekariya",
+      "Zekaria",
+      "Za",
+      "Zek"
+    ]
+  },
+  "MAL": {
+    "id": "Mal",
+    "names": [
+      "Malachi",
+      "Malachie",
+      "Malaki",
+      "Ml",
+      "Mal"
+    ]
+  },
+  "MAT": {
+    "id": "Matt",
+    "names": [
+      "Matthew",
+      "Matthieu",
+      "Matayo",
+      "Mathayo",
+      "Mt",
+      "Mat"
+    ]
+  },
+  "MRK": {
+    "id": "Mark",
+    "names": [
+      "Mark",
+      "Marc",
+      "Mariko",
+      "Marko",
+      "Mc",
+      "Mk"
+    ]
+  },
+  "LUK": {
+    "id": "Luke",
+    "names": [
+      "Luke",
+      "Luc",
+      "Luka",
+      "Lc",
+      "Lk"
+    ]
+  },
+  "JHN": {
+    "id": "John",
+    "names": [
+      "John",
+      "Jean",
+      "Yohana",
+      "Jn",
+      "Yoh"
+    ]
+  },
+  "ACT": {
+    "id": "Acts",
+    "names": [
+      "Acts",
+      "Actes",
+      "Ibyakozwe",
+      "Matendo",
+      "Ac",
+      "Act",
+      "Mdo"
+    ]
+  },
+  "ROM": {
+    "id": "Rom",
+    "names": [
+      "Romans",
+      "Romains",
+      "Abaroma",
+      "Warumi",
+      "Rm",
+      "Rom",
+      "Rum"
+    ]
+  },
+  "1CO": {
+    "id": "1Cor",
+    "names": [
+      "1 Corinthians",
+      "1 Corinthiens",
+      "1 Abakorinto",
+      "1 Wakorintho",
+      "1 Co",
+      "1 Cor",
+      "1 Kor"
+    ]
+  },
+  "2CO": {
+    "id": "2Cor",
+    "names": [
+      "2 Corinthians",
+      "2 Corinthiens",
+      "2 Abakorinto",
+      "2 Wakorintho",
+      "2 Co",
+      "2 Cor",
+      "2 Kor"
+    ]
+  },
+  "GAL": {
+    "id": "Gal",
+    "names": [
+      "Galatians",
+      "Galates",
+      "Abagalatiya",
+      "Wagalatia",
+      "Ga",
+      "Gal"
+    ]
+  },
+  "EPH": {
+    "id": "Eph",
+    "names": [
+      "Ephesians",
+      "Éphésiens",
+      "Ephésiens",
+      "Abefeso",
+      "Waefeso",
+      "Ep",
+      "Eph",
+      "Efe"
+    ]
+  },
+  "PHP": {
+    "id": "Phil",
+    "names": [
+      "Philippians",
+      "Philippiens",
+      "Abafilipi",
+      "Wafilipi",
+      "Ph",
+      "Phil",
+      "Flp"
+    ]
+  },
+  "COL": {
+    "id": "Col",
+    "names": [
+      "Colossians",
+      "Colossiens",
+      "Abakolosayi",
+      "Wakolosai",
+      "Col",
+      "Kol"
+    ]
+  },
+  "1TH": {
+    "id": "1Thess",
+    "names": [
+      "1 Thessalonians",
+      "1 Thessaloniciens",
+      "1 Abatesalonike",
+      "1 Wathesalonike",
+      "1 Th",
+      "1 The",
+      "1 Thes",
+      "1 Wath"
+    ]
+  },
+  "2TH": {
+    "id": "2Thess",
+    "names": [
+      "2 Thessalonians",
+      "2 Thessaloniciens",
+      "2 Abatesalonike",
+      "2 Wathesalonike",
+      "2 Th",
+      "2 The",
+      "2 Thes",
+      "2 Wath"
+    ]
+  },
+  "1TI": {
+    "id": "1Tim",
+    "names": [
+      "1 Timothy",
+      "1 Timothée",
+      "1 Timoteyo",
+      "1 Timotheo",
+      "1 Tm",
+      "1 Tim"
+    ]
+  },
+  "2TI": {
+    "id": "2Tim",
+    "names": [
+      "2 Timothy",
+      "2 Timothée",
+      "2 Timoteyo",
+      "2 Timotheo",
+      "2 Tm",
+      "2 Tim"
+    ]
+  },
+  "TIT": {
+    "id": "Titus",
+    "names": [
+      "Titus",
+      "Tite",
+      "Tito",
+      "Tt",
+      "Tit"
+    ]
+  },
+  "PHM": {
+    "id": "Phlm",
+    "names": [
+      "Philemon",
+      "Philémon",
+      "Filemoni",
+      "Phm",
+      "Flm"
+    ]
+  },
+  "HEB": {
+    "id": "Heb",
+    "names": [
+      "Hebrews",
+      "Hébreux",
+      "Abaheburayo",
+      "Waebrania",
+      "He",
+      "Heb",
+      "Ebr"
+    ]
+  },
+  "JAS": {
+    "id": "Jas",
+    "names": [
+      "James",
+      "Jacques",
+      "Yakobo",
+      "Jc",
+      "Yak"
+    ]
+  },
+  "1PE": {
+    "id": "1Pet",
+    "names": [
+      "1 Peter",
+      "1 Pierre",
+      "1 Petero",
+      "1 Petro",
+      "1 P",
+      "1 Pi",
+      "1 Pet",
+      "1 Petro"
+    ]
+  },
+  "2PE": {
+    "id": "2Pet",
+    "names": [
+      "2 Peter",
+      "2 Pierre",
+      "2 Petero",
+      "2 Petro",
+      "2 P",
+      "2 Pi",
+      "2 Pet",
+      "2 Petro"
+    ]
+  },
+  "1JN": {
+    "id": "1John",
+    "names": [
+      "1 John",
+      "1 Jean",
+      "1 Yohana",
+      "1 Jn",
+      "1 Yoh"
+    ]
+  },
+  "2JN": {
+    "id": "2John",
+    "names": [
+      "2 John",
+      "2 Jean",
+      "2 Yohana",
+      "2 Jn",
+      "2 Yoh"
+    ]
+  },
+  "3JN": {
+    "id": "3John",
+    "names": [
+      "3 John",
+      "3 Jean",
+      "3 Yohana",
+      "3 Jn",
+      "3 Yoh"
+    ]
+  },
+  "JUD": {
+    "id": "Jude",
+    "names": [
+      "Jude",
+      "Yuda",
+      "Jd",
+      "Yud"
+    ]
+  },
+  "REV": {
+    "id": "Rev",
+    "names": [
+      "Revelation",
+      "Revelations",
+      "Apocalypse",
+      "Ibyahishuwe",
+      "Ufunuo",
+      "Ap",
+      "Ufu"
+    ]
+  }
+}

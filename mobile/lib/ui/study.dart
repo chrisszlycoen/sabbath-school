@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'settings.dart';
-import 'scripture_links.dart';
-import '../data/scripture_reference.dart';
-import '../data/memory_verse.dart';
+import '../data/study_supplements.dart';
+import 'lesson_reading.dart';
+import 'readers.dart' show editNote;
 
 class StudyPage extends StatefulWidget {
   const StudyPage({
@@ -64,6 +63,7 @@ class _LessonBody extends StatefulWidget {
 
 class _LessonBodyState extends State<_LessonBody> {
   late String day;
+  bool story = false;
   @override
   void initState() {
     super.initState();
@@ -86,7 +86,7 @@ class _LessonBodyState extends State<_LessonBody> {
       'quarter': field(quarter, 'id'),
       'lesson': field(lesson, 'id'),
     };
-    final completedId = '${entry['id']}:$day';
+    final completedId = '${entry['id']}:${story ? 'inside-story' : day}';
     return ListView(
       padding: pagePadding,
       children: [
@@ -100,9 +100,9 @@ class _LessonBodyState extends State<_LessonBody> {
         const SizedBox(height: 12),
         Text(
           field(lesson, 'title'),
-          style: const TextStyle(
-            fontFamily: 'serif',
-            fontSize: 30,
+          style: TextStyle(
+            fontFamily: headingFont(context),
+            fontSize: 26,
             height: 1.25,
           ),
         ),
@@ -162,38 +162,71 @@ class _LessonBodyState extends State<_LessonBody> {
               ),
               icon: const Icon(Icons.text_fields_rounded),
             ),
-            TextButton.icon(
-              onPressed: () => openPublishedLink(field(lesson, 'officialUrl')),
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: Text(state.t('Open official lesson')),
+            IconButton(
+              tooltip: state.t('Personal reflection'),
+              icon: const Icon(Icons.edit_note_rounded),
+              onPressed: () async {
+                if (!state.isSaved(field(entry, 'id'))) {
+                  await state.toggleSaved(entry);
+                }
+                if (context.mounted) editNote(context, state, entry);
+              },
             ),
           ],
         ),
-        SectionHeading(state.t('Choose a day')),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Text(
+              state.t('Choose a day'),
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => setState(() => story = !story),
+              icon: Icon(
+                story ? Icons.arrow_back_rounded : Icons.public_rounded,
+                size: 18,
+              ),
+              label: Text(state.t(story ? 'Choose a day' : 'Inside Story')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final value in records(week['days']))
               ChoiceChip(
-                avatar: value['isAvailable'] == false
-                    ? const Icon(Icons.schedule_rounded, size: 18)
-                    : null,
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(field(value, 'label')),
-                ),
-                selected: day == value['id'],
-                onSelected: (_) => setState(() => day = field(value, 'id')),
+                label: Text(field(value, 'label')),
+                showCheckmark: false,
+                selected: !story && day == value['id'],
+                onSelected: (_) => setState(() {
+                  day = field(value, 'id');
+                  story = false;
+                }),
               ),
           ],
         ),
-        const Divider(height: 38),
+        const Divider(height: 24),
         RequestView(
           state: state,
           cacheKey:
-              '${state.server}:${state.language}:${quarter['id']}:${lesson['id']}:$day',
+              '${state.server}:${state.language}:${quarter['id']}:${lesson['id']}:${story ? 'inside-story' : day}',
           load: () async {
+            if (story) {
+              return readInsideStory(
+                field(quarter, 'id'),
+                field(lesson, 'id'),
+                state.language,
+              );
+            }
             final data = await state.api.get('/api/sabbath-school/day', {
               'language': state.language,
               'quarter': field(quarter, 'id'),
@@ -208,31 +241,19 @@ class _LessonBodyState extends State<_LessonBody> {
             children: [
               Text(
                 field(data, 'title'),
-                style: const TextStyle(
-                  fontFamily: 'serif',
+                style: TextStyle(
+                  fontFamily: headingFont(context),
                   fontSize: 26,
                   height: 1.35,
                 ),
               ),
-              const SizedBox(height: 18),
-              SelectionArea(
-                child: HtmlWidget(
-                  emphasizeMemoryVerse(
-                    prepareScriptureHtml(field(data, 'contentHtml')),
-                  ),
-                  textStyle: readingStyle(state),
-                  onTapUrl: (url) async {
-                    await openScriptureLink(
-                      context,
-                      state,
-                      url,
-                      scriptureAnchorLabels(
-                        prepareScriptureHtml(field(data, 'contentHtml')),
-                      ),
-                    );
-                    return true;
-                  },
+              const SizedBox(height: 12),
+              LessonReading(
+                key: ValueKey(
+                  '${story ? 'inside-story' : day}:${state.language}',
                 ),
+                state: state,
+                html: field(data, 'contentHtml'),
               ),
               const SizedBox(height: 22),
               CheckboxListTile(
@@ -240,7 +261,11 @@ class _LessonBodyState extends State<_LessonBody> {
                 value: state.completed.contains(completedId),
                 title: Text(
                   state.t(
-                    state.completed.contains(completedId)
+                    story
+                        ? (state.completed.contains(completedId)
+                              ? 'Mark as unread'
+                              : 'Mark as read')
+                        : state.completed.contains(completedId)
                         ? 'Mark day {day} as not complete'
                         : 'Mark day {day} as complete',
                     {'day': int.tryParse(day) ?? day},

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api_client.dart';
+import '../data/app_fonts.dart';
 
 const languageNames = {
   'rw': 'Ikinyarwanda',
@@ -22,19 +23,23 @@ class AppState extends ChangeNotifier {
   String appearance = 'light';
   double readerSize = 20;
   bool serif = true;
-  static const playbackSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+  String appFont = 'system';
+  String? get fontFamily => appFontOption(appFont).family;
+  static const playbackSpeeds = [.5, .75, .9, 1.0, 1.1, 1.25, 1.5, 2.0];
   double playbackSpeed = 1;
   final Map<int, int> hymnRecordings = {};
   String server = '';
   late ApiClient api;
   final List<Json> saved = [];
   final List<Json> history = [];
+  final List<Json> notebooks = [];
   final Set<String> completed = {};
 
   static Future<AppState> load({
     SharedPreferences? preferences,
     DateTime Function()? now,
   }) async {
+    registerFontLicenses();
     final messages = <String, Map<String, String>>{};
     for (final code in languageNames.keys) {
       messages[code] = Map<String, String>.from(
@@ -64,6 +69,7 @@ class AppState extends ChangeNotifier {
     final size = prefs.getDouble('readerSize') ?? 20;
     state.readerSize = size.isFinite ? size.clamp(16, 32).toDouble() : 20;
     state.serif = prefs.getBool('serif') ?? true;
+    state.appFont = appFontOption(prefs.getString('appFont') ?? 'system').id;
     const compiledServer = String.fromEnvironment('API_BASE_URL');
     const allowOverride = bool.fromEnvironment('ALLOW_BACKEND_OVERRIDE');
     final storedServer = prefs.getString('server') ?? '';
@@ -74,7 +80,11 @@ class AppState extends ChangeNotifier {
       throw StateError('API_BASE_URL must be an HTTPS origin.');
     }
     state.api = ApiClient(state.server);
-    for (final entry in [('saved', state.saved), ('history', state.history)]) {
+    for (final entry in [
+      ('saved', state.saved),
+      ('history', state.history),
+      ('notebooks:v1', state.notebooks),
+    ]) {
       try {
         entry.$2.addAll(records(jsonDecode(prefs.getString(entry.$1) ?? '[]')));
       } on FormatException {
@@ -113,6 +123,13 @@ class AppState extends ChangeNotifier {
     readerSize = value.clamp(16, 32).toDouble();
     notifyListeners();
     await storage.setDouble('readerSize', readerSize);
+  }
+
+  Future<void> setAppFont(String value) async {
+    if (!appFonts.any((font) => font.id == value)) return;
+    appFont = value;
+    notifyListeners();
+    await storage.setString('appFont', value);
   }
 
   Future<void> setSerif(bool value) async {
@@ -160,6 +177,28 @@ class AppState extends ChangeNotifier {
     saved[index] = {...saved[index], 'note': note};
     notifyListeners();
     await storage.setString('saved', jsonEncode(saved));
+  }
+
+  Future<void> saveNotebook(Json entry) async {
+    final next = [entry, ...notebooks.where((n) => n['id'] != entry['id'])];
+    if (!await storage.setString('notebooks:v1', jsonEncode(next))) {
+      throw StateError('Notebook could not be saved');
+    }
+    notebooks
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  Future<void> deleteNotebook(String id) async {
+    final next = notebooks.where((n) => n['id'] != id).toList();
+    if (!await storage.setString('notebooks:v1', jsonEncode(next))) {
+      throw StateError('Notebook could not be saved');
+    }
+    notebooks
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
   }
 
   Future<void> record(Json item) async {

@@ -103,6 +103,7 @@ export function BibleReader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link className="btn btn-secondary" href={`/bible/${translation.id}#verse-lookup`}>{t("Find verses")}</Link>
           <BookPicker
             books={books}
             translationId={translation.id}

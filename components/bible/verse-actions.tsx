@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { SaveToNotebook } from "@/components/notebook/notebook";
 import { Modal } from "@/components/modal";
 
 import { verseItemKey, useLibrary } from "@/lib/library";
@@ -54,9 +55,11 @@ export function VerseActions({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: MouseEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("mousedown", onPointerDown);
@@ -183,6 +186,7 @@ export function VerseActions({
             <NotebookPen className="size-4" aria-hidden />
             {noteSaved ? t("Edit personal note") : t("Add personal note")}
           </button>
+          <SaveToNotebook passages={[{ label: reference, text }]} />
           <div className="my-1 h-px bg-rule" />
           <button
             type="button"

@@ -7,6 +7,7 @@ import 'library.dart';
 import 'readers.dart';
 import 'settings.dart';
 import 'study.dart';
+import 'page_motion.dart';
 import 'source_notice.dart';
 
 class HomeShell extends StatefulWidget {
@@ -16,22 +17,15 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int selected = 0;
-  final visited = <int>{0};
   final contentKey = GlobalKey();
   Timer? expiry;
-  late final AnimationController entrance;
+  final pages = PageController();
 
   @override
   void initState() {
     super.initState();
-    entrance = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-      value: 1,
-    );
     WidgetsBinding.instance.addObserver(this);
     widget.state.addListener(scheduleExpiry);
     scheduleExpiry();
@@ -67,17 +61,22 @@ class _HomeShellState extends State<HomeShell>
     expiry?.cancel();
     widget.state.removeListener(scheduleExpiry);
     WidgetsBinding.instance.removeObserver(this);
-    entrance.dispose();
+    pages.dispose();
     super.dispose();
   }
 
   void select(int index) {
     if (index == selected) return;
-    setState(() {
-      selected = index;
-      visited.add(index);
-    });
-    if (!MediaQuery.disableAnimationsOf(context)) entrance.forward(from: 0);
+    if ((index - selected).abs() > 1 ||
+        MediaQuery.disableAnimationsOf(context)) {
+      pages.jumpToPage(index);
+    } else {
+      pages.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   @override
@@ -91,29 +90,27 @@ class _HomeShellState extends State<HomeShell>
       Icons.auto_stories_outlined,
       Icons.bookmarks_outlined,
     ];
-    final wide = MediaQuery.sizeOf(context).width >= 840;
-    final content = FadeTransition(
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    final content = PageView.builder(
       key: contentKey,
-      opacity: entrance.drive(CurveTween(curve: Curves.easeOut)),
-      child: IndexedStack(
-        index: selected,
-        sizing: StackFit.expand,
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            if (!visited.contains(i))
-              const SizedBox.shrink()
-            else
-              TickerMode(
-                enabled: selected == i,
-                child: switch (i) {
-                  0 => HomePage(state: state, onSelect: select),
-                  1 => BiblePage(state: state),
-                  2 => HymnalPage(state: state),
-                  3 => StudyPage(state: state),
-                  _ => LibraryPage(state: state),
-                },
-              ),
-        ],
+      controller: pages,
+      itemCount: labels.length,
+      onPageChanged: (index) => setState(() => selected = index),
+      itemBuilder: (context, i) => _KeptPage(
+        child: PageFade(
+          controller: pages,
+          index: i,
+          child: TickerMode(
+            enabled: selected == i,
+            child: switch (i) {
+              0 => HomePage(state: state, onSelect: select),
+              1 => BiblePage(state: state),
+              2 => HymnalPage(state: state),
+              3 => StudyPage(state: state),
+              _ => LibraryPage(state: state),
+            },
+          ),
+        ),
       ),
     );
     return Scaffold(
@@ -126,13 +123,13 @@ class _HomeShellState extends State<HomeShell>
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
                 'RCA SDA',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'serif',
+                  fontFamily: headingFont(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -201,5 +198,23 @@ class _HomeShellState extends State<HomeShell>
               ],
             ),
     );
+  }
+}
+
+class _KeptPage extends StatefulWidget {
+  const _KeptPage({required this.child});
+  final Widget child;
+  @override
+  State<_KeptPage> createState() => _KeptPageState();
+}
+
+class _KeptPageState extends State<_KeptPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

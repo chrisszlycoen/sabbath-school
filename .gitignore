@@ -64,3 +64,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Local package download cache
+/.npm-cache/

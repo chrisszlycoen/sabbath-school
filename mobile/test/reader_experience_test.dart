@@ -317,7 +317,7 @@ void main() {
         } else {
           final audio = tester.widget<HymnAudio>(find.byType(HymnAudio));
           expect(
-            audio.url,
+            audio.playback.url,
             'https://example.org/rcasda/api/hymn-audio/v1?number=${item.$3}',
           );
         }
@@ -333,10 +333,15 @@ void main() {
     'speed can be chosen before playback and survives an app restart',
     (tester) async {
       final state = (await tester.runAsync(() => load('en')))!;
+      final playback = HymnPlayback(
+        'https://example.org/hymn.mp3',
+        onSpeedChanged: state.setPlaybackSpeed,
+      );
+      addTearDown(playback.dispose);
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: HymnAudio(state: state, url: 'https://example.org/hymn.mp3'),
+            body: HymnAudio(state: state, playback: playback),
           ),
         ),
       );

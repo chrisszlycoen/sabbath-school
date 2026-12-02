@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
+import '../data/app_fonts.dart';
 import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import '../data/sabbath.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -17,8 +19,8 @@ class SettingsPage extends StatelessWidget {
         children: [
           Text(
             state.t('Make yourself at home'),
-            style: const TextStyle(
-              fontFamily: 'serif',
+            style: TextStyle(
+              fontFamily: headingFont(context),
               fontSize: 30,
               height: 1.25,
             ),
@@ -35,9 +37,7 @@ class SettingsPage extends StatelessWidget {
               leading: const Icon(Icons.language_rounded),
               title: Text(languageNames[state.language]!),
               subtitle: Text(
-                state.t(
-                  'The app language does not change the published Bible edition.',
-                ),
+                state.t('Reading follows the selected app language.'),
               ),
               onTap: () => chooseLanguage(context, state),
             ),
@@ -49,6 +49,33 @@ class SettingsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('app-font:${state.appFont}'),
+                    initialValue: state.appFont,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: state.t('App font')),
+                    items: [
+                      for (final font in appFonts)
+                        DropdownMenuItem(
+                          value: font.id,
+                          child: Text(
+                            state.t(font.label),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontFamily: font.family),
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) state.setAppFont(value);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    state.t('Applies to all app text.'),
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     state.t('Text size'),
                     style: const TextStyle(fontWeight: FontWeight.w600),
@@ -82,21 +109,22 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Wrap(
-                    spacing: 10,
-                    children: [
-                      ChoiceChip(
-                        label: Text(state.t('Literary')),
-                        selected: state.serif,
-                        onSelected: (_) => state.setSerif(true),
-                      ),
-                      ChoiceChip(
-                        label: Text(state.t('Clean')),
-                        selected: !state.serif,
-                        onSelected: (_) => state.setSerif(false),
-                      ),
-                    ],
-                  ),
+                  if (state.appFont == 'system')
+                    Wrap(
+                      spacing: 10,
+                      children: [
+                        ChoiceChip(
+                          label: Text(state.t('Literary')),
+                          selected: state.serif,
+                          onSelected: (_) => state.setSerif(true),
+                        ),
+                        ChoiceChip(
+                          label: Text(state.t('Clean')),
+                          selected: !state.serif,
+                          onSelected: (_) => state.setSerif(false),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 20),
                   Text(
                     state.t('Reading preview'),
@@ -113,6 +141,50 @@ class SettingsPage extends StatelessWidget {
           ),
           SectionHeading(state.t('Appearance')),
           _AppearancePicker(state: state),
+          SectionHeading(state.t('Sabbath reminders')),
+          StatefulBuilder(
+            builder: (context, update) => SwitchListTile(
+              title: Text(state.t('Sabbath reminders')),
+              subtitle: Text(
+                state.t(
+                  'Remind me at sunset. Open the app regularly to refresh upcoming reminders.',
+                ),
+              ),
+              value: state.storage.getBool('sabbathReminders') ?? false,
+              onChanged: (enabled) async {
+                try {
+                  final allowed = await enableSabbathReminders(state, enabled);
+                  if (context.mounted) {
+                    update(() {});
+                    if (enabled && !allowed) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.t(
+                              'Allow notifications in your device settings.',
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    update(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          state.t(
+                            'Some content is unavailable. Please try again shortly.',
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ),
           SectionHeading(state.t('On this device')),
           Card(
             child: Padding(
@@ -194,7 +266,12 @@ class SettingsPage extends StatelessWidget {
             child: Text(state.t('Sources & licensing')),
           ),
           const SizedBox(height: 12),
-          const Text('RCA SDA · 1.2.1', style: TextStyle(fontSize: 13)),
+          TextButton(
+            onPressed: () =>
+                showLicensePage(context: context, applicationName: 'RCA SDA'),
+            child: Text(state.t('Font licenses')),
+          ),
+          const Text('RCA SDA · 1.4.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),

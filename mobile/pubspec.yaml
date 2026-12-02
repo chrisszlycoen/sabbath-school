@@ -1,7 +1,7 @@
 name: rca_sda_mobile
 description: RCA SDA — Bible, hymns and Sabbath School for Rwanda.
 publish_to: none
-version: 1.2.1+4
+version: 1.4.0+7
 environment:
   sdk: ^3.10.4
 dependencies:
@@ -14,7 +14,9 @@ dependencies:
   url_launcher: 6.3.2
   flutter_widget_from_html_core: 0.17.0
   just_audio: 0.10.6
-  html: 0.15.7
+  share_plus: 11.1.0
+  image_picker: ^1.2.3
+  html: ^0.15.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -25,3 +27,61 @@ flutter:
     - assets/i18n/
     - assets/images/
     - assets/data/
+    - assets/fonts/Lora-OFL.txt
+    - assets/fonts/Montserrat-OFL.txt
+    - assets/fonts/Caveat-OFL.txt
+    - assets/fonts/RobotoMono-OFL.txt
+    - assets/fonts/Poppins-OFL.txt
+    - assets/fonts/CoolJazz-Copyright.txt
+  fonts:
+    - family: RcaLora
+      fonts:
+        - asset: assets/fonts/Lora.ttf
+    - family: RcaMontserrat
+      fonts:
+        - asset: assets/fonts/Montserrat.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Montserrat-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Montserrat-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: RcaCaveat
+      fonts:
+        - asset: assets/fonts/Caveat.ttf
+    - family: RcaRobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono.ttf
+    - family: RcaPoppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Poppins-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Poppins-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: RcaCoolJazz
+      fonts:
+        - asset: assets/fonts/CoolJazz.ttf
+          weight: 400

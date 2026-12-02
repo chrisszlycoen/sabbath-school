@@ -14,6 +14,9 @@ import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/app_theme.dart';
 import 'package:rca_sda_mobile/ui/sunset_card.dart';
 import 'package:rca_sda_mobile/ui/settings.dart';
+import 'package:rca_sda_mobile/ui/home.dart';
+import 'package:rca_sda_mobile/ui/readers.dart';
+import 'package:rca_sda_mobile/ui/page_motion.dart';
 
 Future<AppState> loadState({
   String language = 'en',
@@ -68,36 +71,40 @@ Future<AppState> loadState({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('dark surfaces are borderless and text contrast stays readable', () {
-    final theme = appTheme('dark');
-    final colors = theme.colorScheme;
-    double contrast(Color a, Color b) {
-      final x = a.computeLuminance(), y = b.computeLuminance();
-      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
-    }
+  for (final appearance in ['light', 'sepia', 'dark']) {
+    test('$appearance surfaces keep text readable', () {
+      final theme = appTheme(appearance);
+      final colors = theme.colorScheme;
+      double contrast(Color a, Color b) {
+        final x = a.computeLuminance(), y = b.computeLuminance();
+        return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+      }
 
-    for (final surface in [
-      colors.surface,
-      colors.surfaceContainer,
-      colors.surfaceContainerHigh,
-    ]) {
-      expect(contrast(colors.onSurface, surface), greaterThan(4.5));
-      expect(contrast(colors.onSurfaceVariant, surface), greaterThan(4.5));
-      expect(contrast(colors.primary, surface), greaterThan(4.5));
-    }
-    expect(
-      (theme.cardTheme.shape! as RoundedRectangleBorder).side,
-      BorderSide.none,
-    );
-    expect(
-      theme.inputDecorationTheme.enabledBorder!.borderSide,
-      BorderSide.none,
-    );
-  });
+      for (final surface in [
+        colors.surface,
+        colors.surfaceContainer,
+        colors.surfaceContainerHigh,
+      ]) {
+        expect(contrast(colors.onSurface, surface), greaterThan(4.5));
+        expect(contrast(colors.onSurfaceVariant, surface), greaterThan(4.5));
+        expect(contrast(colors.primary, surface), greaterThan(4.5));
+      }
+      if (appearance == 'dark') {
+        expect(
+          (theme.cardTheme.shape! as RoundedRectangleBorder).side,
+          BorderSide.none,
+        );
+      }
+      expect(
+        theme.inputDecorationTheme.enabledBorder!.borderSide,
+        BorderSide.none,
+      );
+    });
+  }
 
   for (final language in languageNames.keys) {
     for (final appearance in ['light', 'sepia', 'dark']) {
-      for (final width in [320.0, 1280.0]) {
+      for (final width in [320.0, 800.0, 1280.0]) {
         testWidgets(
           '$language $appearance ${width.toInt()}px supports large text and navigation',
           (tester) async {
@@ -118,21 +125,28 @@ void main() {
               find.text(state.t('A little time with God.')),
               findsOneWidget,
             );
-            if (width >= 840) {
+            if (width >= 700) {
               expect(find.byType(NavigationRail), findsOneWidget);
               expect(find.byType(NavigationBar), findsNothing);
               expect(
                 tester
                     .getSize(find.byKey(const ValueKey('welcome-panel')))
                     .width,
-                greaterThan(500),
+                greaterThan(280),
               );
+              expect(tester.getRect(find.byType(HomePage)).right, width);
               expect(
-                tester
-                    .getTopLeft(find.byKey(const ValueKey('sunset-panel')))
-                    .dx,
-                greaterThan(700),
+                tester.getSize(find.byType(HomePage)).width,
+                greaterThan(width * .7),
               );
+              if (width >= 1000) {
+                expect(
+                  tester
+                      .getTopLeft(find.byKey(const ValueKey('sunset-panel')))
+                      .dx,
+                  greaterThan(width * .5),
+                );
+              }
             } else {
               expect(find.byType(NavigationBar), findsOneWidget);
             }
@@ -157,6 +171,57 @@ void main() {
       }
     }
   }
+
+  testWidgets(
+    'main sections slide together while dragging and retain visited pages',
+    (tester) async {
+      final state = (await tester.runAsync(loadState))!;
+      await tester.pumpWidget(RcaApp(state: state));
+      await tester.pumpAndSettle();
+      final viewport = tester.getRect(find.byType(PageView));
+      final gesture = await tester.startGesture(viewport.center);
+      await gesture.moveBy(const Offset(-20, 0));
+      await tester.pump();
+      await gesture.moveBy(Offset(-viewport.width * .35, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(HomePage)).left,
+        lessThan(viewport.left),
+      );
+      final bible = tester.getRect(find.byType(BiblePage));
+      expect(bible.left, greaterThan(viewport.left));
+      expect(bible.left, lessThan(viewport.right));
+      expect(
+        tester
+            .widgetList<Opacity>(
+              find.descendant(
+                of: find.byType(PageFade),
+                matching: find.byType(Opacity),
+              ),
+            )
+            .every((o) => o.opacity < 1),
+        isTrue,
+      );
+      await gesture.moveBy(Offset(-viewport.width * .35, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        1,
+      );
+      await tester.drag(find.byType(PageView), Offset(viewport.width * .8, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        0,
+      );
+      expect(find.text(state.t('A little time with God.')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    },
+  );
 
   testWidgets('sunset uses Rwanda time and town changes update the request', (
     tester,
@@ -212,15 +277,16 @@ void main() {
       expect(state.saved.single['id'], 'bookmark');
       await tester.tap(find.byIcon(Icons.bookmarks_outlined));
       await tester.pump();
-      final fade = tester.widget<FadeTransition>(
-        find
-            .ancestor(
-              of: find.byType(IndexedStack),
-              matching: find.byType(FadeTransition),
-            )
-            .first,
+      expect(
+        tester
+            .widgetList<Opacity>(find.byType(Opacity))
+            .every((o) => o.opacity == 1),
+        isTrue,
       );
-      expect(fade.opacity.value, 1);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).controller!.page,
+        4,
+      );
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       state.api.close();
@@ -296,8 +362,18 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Clear reading history'),
         300,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsPage),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Scrollable &&
+                    widget.axisDirection == AxisDirection.down,
+              ),
+            )
+            .first,
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Clear reading history'));
       await tester.pumpAndSettle();
       expect(state.history, isEmpty);
@@ -330,7 +406,7 @@ void main() {
           entry.$1,
         )..addFont(Future.value(ByteData.sublistView(bytes!)))).load();
       }
-      for (final appearance in ['light', 'dark']) {
+      for (final appearance in ['light', 'sepia', 'dark']) {
         for (final width in [390.0, 1280.0]) {
           tester.view.physicalSize = Size(width, 980);
           tester.view.devicePixelRatio = 1;
@@ -344,6 +420,20 @@ void main() {
               child: RcaApp(state: state),
             ),
           );
+          await tester.pumpAndSettle();
+          final captureContext = key.currentContext!;
+          await tester.runAsync(() async {
+            await Future.wait([
+              precacheImage(
+                const AssetImage('assets/images/family-worship.png'),
+                captureContext,
+              ),
+              precacheImage(
+                const AssetImage('assets/images/peace-dove.png'),
+                captureContext,
+              ),
+            ]);
+          });
           await tester.pumpAndSettle();
           final boundary =
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
