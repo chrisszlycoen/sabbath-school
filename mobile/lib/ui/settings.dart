@@ -267,11 +267,13 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           TextButton(
-            onPressed: () =>
-                showLicensePage(context: context, applicationName: 'RCA SDA'),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'SabbathLight',
+            ),
             child: Text(state.t('Font licenses')),
           ),
-          const Text('RCA SDA · 1.4.0', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.5.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),

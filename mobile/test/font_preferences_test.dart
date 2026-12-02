@@ -115,7 +115,7 @@ void main() {
             font.family,
           );
           expect(
-            tester.widget<Text>(find.text('RCA SDA')).style!.fontFamily,
+            tester.widget<Text>(find.text('SabbathLight')).style!.fontFamily,
             font.family,
           );
           expect(
@@ -151,7 +151,7 @@ void main() {
       final state = (await tester.runAsync(() => load()))!;
       await tester.pumpWidget(RcaApp(state: state));
       await tester.pumpAndSettle();
-      final context = tester.element(find.text('RCA SDA'));
+      final context = tester.element(find.text('SabbathLight'));
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => SettingsPage(state: state)),
       );
@@ -164,7 +164,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(
-        tester.widget<Text>(find.text('RCA SDA')).style!.fontFamily,
+        tester.widget<Text>(find.text('SabbathLight')).style!.fontFamily,
         'RcaMontserrat',
       );
       ShareParams? shared;

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
@@ -10,6 +11,7 @@ const notebookColors = [
   Color(0xFF325C98),
   Color(0xFF986019),
 ];
+const notebookColorNames = ['Red', 'Green', 'Blue', 'Gold'];
 Color notebookColor(BuildContext context, int color) =>
     Theme.of(context).brightness == Brightness.dark
     ? const [
@@ -17,8 +19,8 @@ Color notebookColor(BuildContext context, int color) =>
         Color(0xFF8DDECE),
         Color(0xFFA5C7FF),
         Color(0xFFF4CF91),
-      ][color]
-    : notebookColors[color];
+      ][color.clamp(0, 3)]
+    : notebookColors[color.clamp(0, 3)];
 String notebookTitle(Json note, BuildContext context) {
   final title = field(note, 'title').trim();
   if (title.isNotEmpty) return title;
@@ -44,18 +46,44 @@ Future<void> savePassagesToNotebook(
         ),
         child: ListView(
           shrinkWrap: true,
-          padding: pagePadding,
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           children: [
-            SectionHeading(state.t('Save to notebook')),
-            ListTile(
-              leading: const Icon(Icons.add),
-              title: Text(state.t('New notebook entry')),
-              onTap: () => Navigator.pop(sheet, 'new'),
+            Text(
+              state.t('Save to notebook'),
+              style: TextStyle(
+                fontFamily: state.fontFamily,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+              ),
             ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(sheet, 'new'),
+              icon: const Icon(Icons.add),
+              label: Text(state.t('New notebook entry')),
+            ),
+            const SizedBox(height: 16),
             for (final note in state.notebooks)
-              ListTile(
-                title: Text(notebookTitle(note, context)),
-                onTap: () => Navigator.pop(sheet, field(note, 'id')),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: Text(
+                    notebookTitle(note, context),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.pop(sheet, field(note, 'id')),
+                ),
               ),
           ],
         ),
@@ -73,109 +101,488 @@ Future<void> savePassagesToNotebook(
   );
 }
 
-class NotebookShelf extends StatelessWidget {
-  const NotebookShelf({super.key, required this.state});
+class NotebookHomeCard extends StatelessWidget {
+  const NotebookHomeCard({super.key, required this.state});
   final AppState state;
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: state,
-    builder: (context, _) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeading(state.t('Notebook')),
-        Text(state.t('Saved on this device.')),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(state.t('New notebook entry')),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => NotebookEditor(state: state),
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      key: const ValueKey('home-notebook'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => NotebookPage(state: state)),
         ),
-        if (state.notebooks.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(state.t('Keep sermon notes and verse groups here.')),
-          ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 650 ? 3 : 2;
-            return Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final note in state.notebooks)
-                  SizedBox(
-                    width:
-                        (constraints.maxWidth - (columns - 1) * 10) / columns,
-                    child: Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                NotebookEditor(state: state, entry: note),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.auto_stories_outlined),
-                              const SizedBox(height: 14),
-                              Text(
-                                notebookTitle(note, context),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                records(note['blocks'])
-                                    .map(
-                                      (b) => field(b, 'heading').isEmpty
-                                          ? field(b, 'body')
-                                          : field(b, 'heading'),
-                                    )
-                                    .join(' · '),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                MaterialLocalizations.of(
-                                  context,
-                                ).formatMediumDate(
-                                  DateTime.parse(
-                                    field(note, 'createdAt'),
-                                  ).toLocal(),
-                                ),
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(
+                  Icons.edit_note_rounded,
+                  color: colors.onPrimaryContainer,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      state.t('Notebook'),
+                      style: TextStyle(
+                        fontFamily: state.fontFamily,
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const SizedBox(height: 5),
+                    Text(
+                      state.t('Sermon notes and saved verses'),
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward_rounded),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NotebookPage extends StatefulWidget {
+  const NotebookPage({super.key, required this.state});
+  final AppState state;
+  @override
+  State<NotebookPage> createState() => _NotebookPageState();
+}
+
+class _NotebookPageState extends State<NotebookPage> {
+  final search = TextEditingController();
+  final pages = PageController();
+  int page = 0;
+  String query = '';
+  @override
+  void dispose() {
+    search.dispose();
+    pages.dispose();
+    super.dispose();
+  }
+
+  void filter(String value) {
+    setState(() {
+      query = value.trim().toLowerCase();
+      page = 0;
+    });
+    if (pages.hasClients) pages.jumpToPage(0);
+  }
+
+  Future<void> edit([Json? entry]) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => NotebookEditor(state: widget.state, entry: entry),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(state.t('Notebook'))),
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: state,
+          builder: (context, _) {
+            final notes = state.notebooks.where((note) {
+              final text = [
+                field(note, 'title'),
+                for (final block in records(note['blocks'])) ...[
+                  field(block, 'heading'),
+                  field(block, 'body'),
+                  field(block, 'quote'),
+                ],
+              ].join(' ').toLowerCase();
+              return query.isEmpty ||
+                  query
+                      .split(' ')
+                      .where((part) => part.isNotEmpty)
+                      .every(text.contains);
+            }).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: TextField(
+                    key: const ValueKey('notebook-search'),
+                    controller: search,
+                    onChanged: filter,
+                    decoration: InputDecoration(
+                      hintText: state.t('Search your notes'),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: state.t('Clear search'),
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                search.clear();
+                                filter('');
+                              },
+                            ),
+                    ),
                   ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      if (MediaQuery.textScalerOf(context).scale(16) <= 22)
+                        Text(
+                          notes.length == 1
+                              ? state.t('1 note')
+                              : state.t('{count} notes', {
+                                  'count': notes.length,
+                                }),
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 15,
+                          ),
+                        ),
+                      FilledButton.icon(
+                        onPressed: () => edit(),
+                        icon: const Icon(Icons.add),
+                        label: Text(state.t('New note')),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: notes.isEmpty
+                      ? Center(
+                          child: SingleChildScrollView(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.menu_book_outlined,
+                                    size: 56,
+                                    color: colors.primary,
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Text(
+                                    state.t(
+                                      query.isEmpty
+                                          ? 'Your notebook starts here'
+                                          : 'No matching notes',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: state.fontFamily,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    state.t(
+                                      query.isEmpty
+                                          ? 'Keep sermon notes and verse groups here.'
+                                          : 'Try another word or clear the search.',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(height: 1.6),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final scale =
+                                MediaQuery.textScalerOf(context).scale(16) / 16;
+                            if (constraints.maxHeight <
+                                260 * math.min(scale, 1.2)) {
+                              return ListView.separated(
+                                padding: const EdgeInsets.all(20),
+                                itemCount: notes.length,
+                                separatorBuilder: (_, index) =>
+                                    const SizedBox(height: 16),
+                                itemBuilder: (context, index) => SizedBox(
+                                  height: 220 * scale,
+                                  child: _NotebookCard(
+                                    state: state,
+                                    note: notes[index],
+                                    onTap: () => edit(notes[index]),
+                                  ),
+                                ),
+                              );
+                            }
+                            final columns = scale > 1.35
+                                ? 1
+                                : constraints.maxWidth >= 900
+                                ? 4
+                                : constraints.maxWidth >= 600
+                                ? 3
+                                : 2;
+                            final rows =
+                                ((constraints.maxHeight - 90) /
+                                        (180 * scale + 16))
+                                    .floor()
+                                    .clamp(1, 3);
+                            final pageSize = rows * columns;
+                            final count = (notes.length / pageSize).ceil();
+                            final safePage = math.min(page, count - 1);
+                            if (page != safePage) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted && pages.hasClients) {
+                                  pages.jumpToPage(safePage);
+                                  setState(() => page = safePage);
+                                }
+                              });
+                            }
+                            return Column(
+                              children: [
+                                Expanded(
+                                  child: PageView.builder(
+                                    key: const ValueKey('notebook-pages'),
+                                    controller: pages,
+                                    itemCount: count,
+                                    onPageChanged: (value) =>
+                                        setState(() => page = value),
+                                    itemBuilder: (context, index) {
+                                      final section = notes
+                                          .skip(index * pageSize)
+                                          .take(pageSize)
+                                          .toList();
+                                      return LayoutBuilder(
+                                        builder: (context, gridSpace) =>
+                                            GridView.builder(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    20,
+                                                    16,
+                                                    20,
+                                                    16,
+                                                  ),
+                                              physics:
+                                                  const NeverScrollableScrollPhysics(),
+                                              itemCount: section.length,
+                                              gridDelegate:
+                                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                                    crossAxisCount: columns,
+                                                    crossAxisSpacing: 14,
+                                                    mainAxisSpacing: 14,
+                                                    mainAxisExtent:
+                                                        (gridSpace.maxHeight -
+                                                            32 -
+                                                            14 * (rows - 1)) /
+                                                        rows,
+                                                  ),
+                                              itemBuilder: (context, n) =>
+                                                  _NotebookCard(
+                                                    state: state,
+                                                    note: section[n],
+                                                    onTap: () =>
+                                                        edit(section[n]),
+                                                  ),
+                                            ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                if (count > 1)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      0,
+                                      20,
+                                      12,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        if (scale <= 1.35)
+                                          Text(
+                                            state.t('Swipe to see more notes'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: colors.onSurfaceVariant,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            IconButton.filledTonal(
+                                              tooltip: state.t('Previous page'),
+                                              icon: const Icon(
+                                                Icons.chevron_left_rounded,
+                                              ),
+                                              onPressed: safePage == 0
+                                                  ? null
+                                                  : () => move(safePage - 1),
+                                            ),
+                                            Expanded(
+                                              child: Text(
+                                                state.t(
+                                                  'Page {number} of {count}',
+                                                  {
+                                                    'number': safePage + 1,
+                                                    'count': count,
+                                                  },
+                                                ),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ),
+                                            IconButton.filledTonal(
+                                              tooltip: state.t('Next page'),
+                                              icon: const Icon(
+                                                Icons.chevron_right_rounded,
+                                              ),
+                                              onPressed: safePage + 1 >= count
+                                                  ? null
+                                                  : () => move(safePage + 1),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
               ],
             );
           },
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
+
+  void move(int index) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pages.jumpToPage(index);
+    } else {
+      pages.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+}
+
+class _NotebookCard extends StatelessWidget {
+  const _NotebookCard({
+    required this.state,
+    required this.note,
+    required this.onTap,
+  });
+  final AppState state;
+  final Json note;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final blocks = records(note['blocks']);
+    final color = notebookColor(
+      context,
+      blocks.isEmpty ? 0 : number(blocks.first, 'color'),
+    );
+    final date = DateTime.tryParse(field(note, 'createdAt'))?.toLocal();
+    final body = blocks
+        .map((block) => field(block, 'body').trim())
+        .where((text) => text.isNotEmpty)
+        .firstOrNull;
+    final preview =
+        body ??
+        blocks
+            .map((block) => field(block, 'heading').trim())
+            .where((text) => text.isNotEmpty)
+            .join(' · ');
+    return Card(
+      key: ValueKey('notebook-card:${field(note, 'id')}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: color, width: 4)),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                date == null
+                    ? state.t('Notebook')
+                    : MaterialLocalizations.of(context).formatMediumDate(date),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                notebookTitle(note, context),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: state.fontFamily,
+                  fontSize: 20,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: Text(
+                  preview,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, height: 1.6),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Block {
@@ -185,6 +592,7 @@ class _Block {
       quote = field(data, 'quote'),
       color = number(data, 'color').clamp(0, 3),
       bold = data['bold'] == true;
+  final key = UniqueKey();
   final TextEditingController heading, body;
   final String quote;
   int color;
@@ -261,23 +669,8 @@ class _NotebookEditorState extends State<NotebookEditor> {
 
   Future<void> close() async {
     if (content != original || widget.passages.isNotEmpty) {
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(widget.state.t('Discard unsaved changes?')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: Text(widget.state.t('Cancel')),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(widget.state.t('Discard')),
-            ),
-          ],
-        ),
-      );
-      if (discard != true) return;
+      final discard = await confirm('Discard unsaved changes?', 'Discard');
+      if (!discard) return;
     }
     if (mounted) {
       setState(() => leaving = true);
@@ -285,7 +678,26 @@ class _NotebookEditorState extends State<NotebookEditor> {
     }
   }
 
+  Future<bool> confirm(String question, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(widget.state.t(question)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(widget.state.t('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(widget.state.t(action)),
+            ),
+          ],
+        ),
+      ) ==
+      true;
   Future<void> save() async {
+    FocusScope.of(context).unfocus();
     setState(() => saving = true);
     try {
       await widget.state.saveNotebook(entry);
@@ -294,25 +706,147 @@ class _NotebookEditorState extends State<NotebookEditor> {
         Navigator.pop(context);
       }
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              widget.state.t(
-                'Could not save. Keep this page open and try again.',
-              ),
-            ),
-          ),
-        );
-      }
+      showSaveError();
     } finally {
       if (mounted) setState(() => saving = false);
+    }
+  }
+
+  void showSaveError() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.state.t(
+              'Could not save. Keep this page open and try again.',
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> style(_Block block) async {
+    FocusScope.of(context).unfocus();
+    final remove = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, update) {
+          final state = widget.state;
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      state.t('Heading color'),
+                      style: TextStyle(
+                        fontFamily: state.fontFamily,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: notebookColor(
+                          context,
+                          block.color,
+                        ).withValues(alpha: .08),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        block.heading.text.trim().isEmpty
+                            ? state.t('Heading')
+                            : block.heading.text,
+                        key: const ValueKey('heading-color-preview'),
+                        style: TextStyle(
+                          fontFamily: state.fontFamily,
+                          color: notebookColor(context, block.color),
+                          fontSize: 24,
+                          height: 1.4,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (var i = 0; i < notebookColors.length; i++)
+                          ChoiceChip(
+                            key: ValueKey('heading-color-$i'),
+                            selected: block.color == i,
+                            showCheckmark: false,
+                            avatar: Icon(
+                              block.color == i
+                                  ? Icons.check_circle_rounded
+                                  : Icons.circle,
+                              color: notebookColor(context, i),
+                              size: 23,
+                            ),
+                            label: Text(state.t(notebookColorNames[i])),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            onSelected: (_) {
+                              setState(() => block.color = i);
+                              update(() {});
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(state.t('Bold notes')),
+                      value: block.bold,
+                      onChanged: (value) {
+                        setState(() => block.bold = value);
+                        update(() {});
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(sheet),
+                      child: Text(state.t('Done')),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () => Navigator.pop(sheet, true),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(state.t('Remove section')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (remove == true &&
+        mounted &&
+        await confirm('Remove this section?', 'Remove section')) {
+      setState(() {
+        blocks.remove(block);
+        block.dispose();
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final colors = Theme.of(context).colorScheme;
     return PopScope(
       canPop: leaving,
       onPopInvokedWithResult: (popped, _) {
@@ -320,136 +854,13 @@ class _NotebookEditorState extends State<NotebookEditor> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(state.t('Notebook')),
+          title: Text(state.t(widget.entry == null ? 'New note' : 'Edit note')),
           actions: [
-            TextButton(
-              onPressed: saving ? null : save,
-              child: Text(state.t('Save note')),
-            ),
-          ],
-        ),
-        body: ListView(
-          padding: pagePadding,
-          children: [
-            TextField(
-              controller: title,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              decoration: InputDecoration(
-                labelText: state.t('Title (optional)'),
-                hintText: MaterialLocalizations.of(
-                  context,
-                ).formatMediumDate(DateTime.parse(created).toLocal()),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${state.t('Created')} · ${MaterialLocalizations.of(context).formatFullDate(DateTime.parse(created).toLocal())}',
-            ),
-            const SizedBox(height: 16),
-            for (final b in blocks)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TextField(
-                        controller: b.heading,
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: notebookColor(context, b.color),
-                        ),
-                        decoration: InputDecoration(
-                          hintText: state.t('Heading'),
-                        ),
-                      ),
-                      if (b.quote.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: SelectableText(
-                            b.quote,
-                            style: readingStyle(state),
-                          ),
-                        ),
-                      TextField(
-                        controller: b.body,
-                        minLines: 3,
-                        maxLines: null,
-                        style: TextStyle(
-                          height: 1.7,
-                          fontWeight: b.bold
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: state.t('Write your notes…'),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          for (var i = 0; i < notebookColors.length; i++)
-                            IconButton(
-                              tooltip: '${state.t('Heading color')} ${i + 1}',
-                              onPressed: () => setState(() => b.color = i),
-                              icon: Icon(
-                                b.color == i
-                                    ? Icons.check_circle
-                                    : Icons.circle,
-                                color: notebookColor(context, i),
-                              ),
-                            ),
-                          IconButton(
-                            tooltip: state.t('Bold'),
-                            isSelected: b.bold,
-                            onPressed: () => setState(() => b.bold = !b.bold),
-                            icon: const Icon(Icons.format_bold),
-                          ),
-                          IconButton(
-                            tooltip: state.t('Remove section'),
-                            onPressed: () => setState(() {
-                              blocks.remove(b);
-                              b.dispose();
-                            }),
-                            icon: const Icon(Icons.delete_outline),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            OutlinedButton.icon(
-              onPressed: () => setState(() => blocks.add(_Block({}))),
-              icon: const Icon(Icons.add),
-              label: Text(state.t('Add heading')),
-            ),
-            const SizedBox(height: 12),
-            Text(state.t('Saved on this device.')),
             if (widget.entry != null)
-              TextButton.icon(
-                icon: const Icon(Icons.delete_outline),
-                label: Text(state.t('Delete note')),
-                onPressed: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (c) => AlertDialog(
-                      title: Text(state.t('Delete note?')),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(c, false),
-                          child: Text(state.t('Cancel')),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(c, true),
-                          child: Text(state.t('Delete note')),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (confirmed != true) return;
+              PopupMenuButton<String>(
+                tooltip: state.t('More options'),
+                onSelected: (_) async {
+                  if (!await confirm('Delete note?', 'Delete note')) return;
                   try {
                     await state.deleteNotebook(id);
                     if (mounted) {
@@ -457,20 +868,192 @@ class _NotebookEditorState extends State<NotebookEditor> {
                       if (context.mounted) Navigator.pop(context);
                     }
                   } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            state.t(
-                              'Could not save. Keep this page open and try again.',
-                            ),
-                          ),
-                        ),
-                      );
-                    }
+                    showSaveError();
                   }
                 },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(state.t('Delete note')),
+                  ),
+                ],
               ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: FilledButton.icon(
+              onPressed: saving ? null : save,
+              icon: saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.check_rounded, size: 20),
+              label: Text(state.t('Save note'), textAlign: TextAlign.center),
+            ),
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      key: const ValueKey('notebook-title'),
+                      controller: title,
+                      maxLines: null,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: TextStyle(
+                        fontFamily: state.fontFamily,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: state.t('Title (optional)'),
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${state.t('Created')} · ${MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(created).toLocal())}',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            for (var i = 0; i < blocks.length; i++) ...[
+              _section(blocks[i], i),
+              const SizedBox(height: 20),
+            ],
+            OutlinedButton.icon(
+              onPressed: saving
+                  ? null
+                  : () => setState(() => blocks.add(_Block({}))),
+              icon: const Icon(Icons.add, size: 20),
+              label: Text(state.t('Add heading'), textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                state.t('Saved on this device.'),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _section(_Block block, int index) {
+    final state = widget.state;
+    final color = notebookColor(context, block.color);
+    return Card(
+      key: block.key,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                Text(
+                  state.t('Section {number}', {'number': index + 1}),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                TextButton.icon(
+                  key: ValueKey('notebook-style-$index'),
+                  onPressed: () => style(block),
+                  icon: Icon(Icons.palette_outlined, color: color, size: 20),
+                  label: Text(state.t('Style')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: ValueKey('notebook-heading-$index'),
+              controller: block.heading,
+              maxLines: null,
+              textCapitalization: TextCapitalization.sentences,
+              style: TextStyle(
+                fontFamily: state.fontFamily,
+                fontSize: 23,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+              decoration: InputDecoration(
+                hintText: state.t('Heading'),
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: color),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              ),
+            ),
+            if (block.quote.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 18),
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: .06),
+                  border: Border(left: BorderSide(color: color, width: 3)),
+                ),
+                child: SelectableText(
+                  block.quote,
+                  style: readingStyle(state).copyWith(height: 1.7),
+                ),
+              ),
+            const SizedBox(height: 12),
+            TextField(
+              key: ValueKey('notebook-body-$index'),
+              controller: block.body,
+              minLines: 5,
+              maxLines: null,
+              textCapitalization: TextCapitalization.sentences,
+              style: TextStyle(
+                fontFamily: state.fontFamily,
+                fontSize: 18,
+                height: 1.8,
+                fontWeight: block.bold ? FontWeight.w700 : FontWeight.w400,
+              ),
+              decoration: InputDecoration(
+                hintText: state.t('Write your notes…'),
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           ],
         ),
       ),

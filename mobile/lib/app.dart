@@ -15,7 +15,7 @@ class RcaApp extends StatelessWidget {
     listenable: state,
     builder: (context, _) {
       return MaterialApp(
-        title: 'RCA SDA',
+        title: 'SabbathLight',
         debugShowCheckedModeBanner: false,
         locale: Locale(state.language),
         supportedLocales: languageNames.keys.map(Locale.new).toList(),

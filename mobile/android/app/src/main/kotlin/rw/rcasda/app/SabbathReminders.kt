@@ -41,7 +41,7 @@ object SabbathReminders {
             // Do not send a late reminder after Sabbath, or notify again on reboot.
             if (start <= now) continue
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, start,
-                pending(context, id, row.optLong("end"), prefs.getString("title", "Happy Sabbath")!!, prefs.getString("body", "RCA SDA")!!))
+                pending(context, id, row.optLong("end"), prefs.getString("title", "Happy Sabbath")!!, prefs.getString("body", "SabbathLight")!!))
         }
     }
     fun notify(context: Context, intent: Intent) {

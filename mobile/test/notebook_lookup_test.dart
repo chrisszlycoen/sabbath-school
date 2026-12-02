@@ -11,6 +11,54 @@ import 'package:rca_sda_mobile/ui/notebook.dart';
 import 'package:rca_sda_mobile/ui/verse_lookup.dart';
 
 void main() {
+  for (final language in ['rw', 'en', 'fr', 'sw']) {
+    testWidgets('$language passage lookup stays readable with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.7;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      SharedPreferences.setMockInitialValues({'language': language});
+      final state = (await tester.runAsync(AppState.load))!;
+      state.api.close();
+      state.api = ApiClient(
+        'https://example.org',
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'verses': [
+                {'number': 1, 'text': 'Published verse fixture'},
+              ],
+            }),
+            200,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VerseLookup(
+            state: state,
+            edition: const {'id': 'test'},
+            books: const [
+              {'id': 'Gen', 'name': 'Genesis', 'chapterCount': 50},
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(state.t('Verse group')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    });
+  }
+
   TestWidgetsFlutterBinding.ensureInitialized();
   test('manual lookup rejects partial, reversed and invalid references', () {
     expect(
@@ -142,12 +190,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Verse group'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byType(TextField));
       await tester.enterText(
         find.byType(TextField),
         'John 3:16–18, 20; Psalms 23:1–6',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Search verse group'));
+      await tester.ensureVisible(find.text('Search verse group'));
+      await tester.tap(find.text('Search verse group'));
       await tester.pumpAndSettle();
       expect(requests.where((r) => r == 'John:3'), hasLength(1));
       expect(find.text('Save all to notebook'), findsOneWidget);
