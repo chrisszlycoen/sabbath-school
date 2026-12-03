@@ -1,3 +1,4 @@
+import { publicResponseCache } from "@/lib/public-response-cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -32,7 +33,12 @@ const badRequest = () => NextResponse.json({ error: "INVALID_REQUEST" }, { statu
 const ok = (data: unknown) => NextResponse.json(data, { headers: { ...CORS, "Cache-Control": "public, max-age=60, s-maxage=300" } });
 
 /** Public reading API. It never returns account records or invented text. */
+const cachedResponse = publicResponseCache();
 export async function GET(request: Request) {
+  return cachedResponse(request, () => readResponse(request));
+}
+
+async function readResponse(request: Request) {
   const parsed = schema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return badRequest();
   const p = parsed.data;

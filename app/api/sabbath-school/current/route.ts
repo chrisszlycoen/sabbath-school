@@ -1,3 +1,4 @@
+import { publicResponseCache } from "@/lib/public-response-cache";
 import { isLocale } from "@/lib/i18n/messages";
 
 import { NextResponse } from "next/server";
@@ -16,7 +17,12 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS });
 }
 
+const cachedResponse = publicResponseCache();
 export async function GET(request: Request) {
+  return cachedResponse(request, () => readResponse(request));
+}
+
+async function readResponse(request: Request) {
   const params = new URL(request.url).searchParams;
   const language = params.get("language") ?? "en";
   if (!isLocale(language)) return NextResponse.json({ error: "Unsupported language" }, { status: 400, headers: CORS });
