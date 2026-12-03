@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
@@ -124,40 +125,43 @@ class HomePage extends StatelessWidget {
           verse,
         ],
       );
-      return ListView(
+      return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(wide ? 28 : 20, 12, wide ? 32 : 20, 32),
-        children: [
-          if (wide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 6, child: reading),
-                const SizedBox(width: 24),
-                Expanded(
-                  flex: 4,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SunsetCard(state: state),
-                      worship,
-                    ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 6, child: reading),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SunsetCard(state: state),
+                        worship,
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            )
-          else ...[
-            reading,
-            worship,
-            const SizedBox(height: 10),
-            SunsetCard(state: state),
+                ],
+              )
+            else ...[
+              reading,
+              worship,
+              const SizedBox(height: 10),
+              SunsetCard(state: state),
+            ],
+            const SizedBox(height: 28),
+            Text(
+              state.t('No account needed to start.'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+            ),
           ],
-          const SizedBox(height: 28),
-          Text(
-            state.t('No account needed to start.'),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
-          ),
-        ],
+        ),
       );
     },
   );
@@ -286,10 +290,57 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-class _DailyVerse extends StatelessWidget {
+class _DailyVerse extends StatefulWidget {
   const _DailyVerse({required this.state, required this.onBrowse});
   final AppState state;
   final VoidCallback onBrowse;
+
+  @override
+  State<_DailyVerse> createState() => _DailyVerseState();
+}
+
+class _DailyVerseState extends State<_DailyVerse> with WidgetsBindingObserver {
+  Timer? rollover;
+  AppState get state => widget.state;
+  VoidCallback get onBrowse => widget.onBrowse;
+
+  void scheduleRollover() {
+    rollover?.cancel();
+    final now = DateTime.now().toUtc();
+    final day = now.add(const Duration(hours: 2));
+    final midnight = DateTime.utc(
+      day.year,
+      day.month,
+      day.day + 1,
+    ).subtract(const Duration(hours: 2));
+    rollover = Timer(midnight.difference(now), () {
+      if (!mounted) return;
+      setState(() {});
+      scheduleRollover();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    scheduleRollover();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      scheduleRollover();
+    }
+  }
+
+  @override
+  void dispose() {
+    rollover?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Column(

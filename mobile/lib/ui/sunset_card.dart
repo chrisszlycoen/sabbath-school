@@ -42,6 +42,7 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         if (windowEnd != null && !windowEnd!.isAfter(now)) {
+          widget.state.api.invalidate('/api/sunset', {'town': town});
           windowEnd = null;
           revision++;
         }
@@ -51,7 +52,15 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) setState(() => revision++);
+    if (state == AppLifecycleState.resumed &&
+        windowEnd != null &&
+        !windowEnd!.isAfter(now)) {
+      widget.state.api.invalidate('/api/sunset', {'town': town});
+      setState(() {
+        windowEnd = null;
+        revision++;
+      });
+    }
   }
 
   @override
