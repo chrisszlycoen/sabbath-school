@@ -131,6 +131,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: headingFont(context),
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -118,6 +118,9 @@ class _HymnPageState extends State<_HymnPage> {
       'collection': widget.collection,
       'number': '$requested',
     });
+    // A warm API response may complete while PageView is building this child.
+    // Yield before notifying its parent about the collection size.
+    await Future<void>.value();
     if (!mounted || requested != hymnNumber) return data;
     hymn = Map<String, dynamic>.from(data['hymn']);
     count = hymnReaderEnd(
