@@ -1,4 +1,13 @@
 {
+  "Help & support": "Aide et assistance",
+  "How can we help?": "Comment pouvons-nous vous aider ?",
+  "Need help with SabbathLight? Choose a way to contact us.": "Besoin d’aide avec SabbathLight ? Choisissez comment nous contacter.",
+  "Email us": "Envoyez-nous un e-mail",
+  "Send a question or report a problem.": "Posez une question ou signalez un problème.",
+  "Chat on WhatsApp": "Discutez sur WhatsApp",
+  "Start a WhatsApp conversation.": "Démarrez une conversation WhatsApp.",
+  "Contact us": "Contactez-nous",
+  "Could not open this contact option. Please try again.": "Impossible d’ouvrir ce moyen de contact. Réessayez.",
   "Hymns": "Cantiques",
   "Responsive Readings": "Lectures alternées",
   "Responsive readings: {count}": "Lectures alternées : {count}",

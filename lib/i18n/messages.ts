@@ -3,6 +3,15 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Help & support": ["Ubufasha", "Aide et assistance", "Msaada"],
+  "How can we help?": ["Twagufasha dute?", "Comment pouvons-nous vous aider ?", "Tunaweza kukusaidiaje?"],
+  "Need help with SabbathLight? Choose a way to contact us.": ["Ukeneye ubufasha kuri SabbathLight? Hitamo uburyo bwo kutwandikira.", "Besoin d’aide avec SabbathLight ? Choisissez comment nous contacter.", "Unahitaji msaada kuhusu SabbathLight? Chagua njia ya kuwasiliana nasi."],
+  "Email us": ["Twandikire kuri imeli", "Envoyez-nous un e-mail", "Tutumie barua pepe"],
+  "Send a question or report a problem.": ["Baza ikibazo cyangwa utumenyeshe ibitagenda neza.", "Posez une question ou signalez un problème.", "Uliza swali au ripoti tatizo."],
+  "Chat on WhatsApp": ["Twandikire kuri WhatsApp", "Discutez sur WhatsApp", "Zungumza nasi WhatsApp"],
+  "Start a WhatsApp conversation.": ["Tangira ikiganiro kuri WhatsApp.", "Démarrez une conversation WhatsApp.", "Anza mazungumzo ya WhatsApp."],
+  "Contact us": ["Twandikire", "Contactez-nous", "Wasiliana nasi"],
+  "Could not open this contact option. Please try again.": ["Ubu buryo bwo kutwandikira ntibufungutse. Ongera ugerageze.", "Impossible d’ouvrir ce moyen de contact. Réessayez.", "Imeshindikana kufungua njia hii ya mawasiliano. Jaribu tena."],
   "Hymns": ["Indirimbo", "Cantiques", "Nyimbo"],
   "Responsive Readings": ["Ibisomwa bisimburana", "Lectures alternées", "Masomo ya kupokezana"],
   "Responsive readings: {count}": ["Ibisomwa bisimburana: {count}", "Lectures alternées : {count}", "Masomo ya kupokezana: {count}"],

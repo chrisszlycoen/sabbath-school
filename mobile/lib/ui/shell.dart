@@ -9,6 +9,7 @@ import 'settings.dart';
 import 'study.dart';
 import 'page_motion.dart';
 import 'source_notice.dart';
+import 'help.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.state});
@@ -137,6 +138,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: state.t('Help & support'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => HelpPage(state: state)),
+            ),
+            icon: const Icon(Icons.help_outline_rounded),
+          ),
           IconButton(
             tooltip: state.t('Choose your language'),
             onPressed: () => chooseLanguage(context, state),

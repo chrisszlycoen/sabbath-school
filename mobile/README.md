@@ -26,6 +26,13 @@ reviewed; physical-device testing requires a connected Android device.
 
 Five primary destinations cover Home, Bible, Hymnal, Study and Library. The app includes Kinyarwanda by default, English, French and Kiswahili; 48-pixel controls; scalable reading text; serif/sans reading options; light, sepia and dark appearances; on-device bookmarks, notes, reading history and completed days. New reading content needs an internet connection. Published Bible, hymn and lesson wording is not translated by the app.
 
+Help & support is available from the toolbar's help icon and from Settings.
+The Help page offers labelled email and WhatsApp contact buttons, keeping the
+address and telephone number out of visible text and accessibility labels.
+Email opens a draft with a SabbathLight support subject; WhatsApp opens the
+contact conversation. Users complete and send their message in the chosen app.
+If a device cannot open a contact option, a short retry message appears.
+
 The four JSON catalogues are exported from the shared website catalogue. From the repository root, run `node scripts/export-mobile-locales.cjs` whenever UI copy changes. Non-English translations are editorial drafts pending native-speaker and church terminology review.
 
 ```sh
