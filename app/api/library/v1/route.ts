@@ -1,3 +1,4 @@
+import { publicResponseCache } from "@/lib/public-response-cache";
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
@@ -20,7 +21,14 @@ async function book(id: string) {
 }
 const json = (data: unknown) => NextResponse.json(data, { headers: { ...cors, 'Cache-Control': 'public, max-age=60' } });
 export function OPTIONS() { return new Response(null, { status: 204, headers: cors }); }
+const cachedResponse = publicResponseCache();
 export async function GET(request: Request) {
+  // Images remain binary streams with their existing long-lived HTTP cache.
+  if (new URL(request.url).searchParams.get('resource') === 'image') return readResponse(request);
+  return cachedResponse(request, () => readResponse(request));
+}
+
+async function readResponse(request: Request) {
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return NextResponse.json({ error: 'INVALID_REQUEST' }, { status: 400, headers: { ...cors, 'Cache-Control': 'no-store' } });
   const p = parsed.data;

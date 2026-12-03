@@ -273,3 +273,22 @@ test('HTTP caches cannot outlive midnight or Saturday sunset', async () => {
   now += 5000;
   assert.equal((await cached(request, load)).headers.get('cache-control'), 'public, max-age=5, s-maxage=5');
 });
+
+test('API timing distinguishes cache hits and requests crossing midnight are not retained', async () => {
+  let now = Date.parse('2026-12-04T21:59:59Z');
+  const cached = publicResponseCache(2, () => now);
+  const request = new Request('https://example.org/api/mobile/v1?resource=verse');
+  let calls = 0;
+  const load = async () => {
+    calls++;
+    if (calls === 1) now += 2000;
+    return Response.json({}, { headers: { 'Cache-Control': 'public' } });
+  };
+  const first = await cached(request, load);
+  assert.match(first.headers.get('server-timing'), /desc="MISS"/);
+  assert.equal(first.headers.get('cache-control'), 'public, max-age=0, s-maxage=0');
+  await cached(request, load);
+  const warm = await cached(request, load);
+  assert.match(warm.headers.get('server-timing'), /desc="HIT"/);
+  assert.equal(calls, 2);
+});

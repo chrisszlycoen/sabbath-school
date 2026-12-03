@@ -31,4 +31,26 @@ client reads avoid the network entirely. Warm worker reads avoid database and
 publisher requests. Cold workers, upstream calls and the user's connection can
 still exceed the target. Measure first requests and warm p50/p95 separately
 against a deployed production build; local cache unit timings do not measure
-end-to-end API latency. No production deployment is part of this change.
+end-to-end API latency. Deployment and live measurements must be recorded separately from local tests.
+
+## Release 1.5.3 verification
+
+The update is based on released 1.5.2 source and retains the Help page, responsive
+readings, notebook redesign and existing recordings. The header wordmark is 18
+logical pixels. All 217 Flutter tests pass. The hymn reader yields before notifying
+its parent when a cached response completes during page construction.
+
+`node scripts/benchmark-public-api.mjs <base-url> 6` measures complete response
+bodies with a reused HTTP connection. It reports the first observed request
+(which may already be cached), repeat p50/p95, statuses and server timing. Any
+HTTP failure or repeat p95 above 500 ms makes the benchmark fail. `Server-Timing`
+on cached public API routes identifies HIT, MISS and COALESCED work and its duration.
+Publications JSON uses the same response cache; publication images retain their
+binary response path.
+
+On 3 December 2026, before deployment of this update, all benchmark reads returned
+200. Observed repeat p95 from this workstation was: catalogue 1169 ms, daily verse
+768 ms, Bible books 945 ms, chapter 656 ms, hymn 694 ms, publications 679 ms,
+sunset 424 ms, Kinyarwanda current lesson 743 ms and English current lesson
+1225 ms. These measurements do not meet the 500 ms target overall. Remeasure
+after deploying the API update; app rebuilds alone do not replace server code.
