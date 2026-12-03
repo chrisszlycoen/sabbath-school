@@ -228,7 +228,11 @@ class _HymnPageState extends State<_HymnPage> {
         load: load,
         builder: (data) {
           final value = Map<String, dynamic>.from(data['hymn']);
-          final stanzas = records(value['stanzas']);
+          final stanzas = hymnStanzas(
+            records(value['stanzas']),
+            collection: widget.collection,
+            hymnNumber: hymnNumber,
+          );
           return Column(
             children: [
               Expanded(
@@ -390,7 +394,11 @@ class HymnPresentation extends StatefulWidget {
 class _HymnPresentationState extends State<HymnPresentation> {
   final pages = PageController();
   int page = 0;
-  late final slides = hymnSlides(records(widget.hymn['stanzas']));
+  late final slides = hymnSlides(
+    records(widget.hymn['stanzas']),
+    collection: field(widget.hymn, 'collectionId'),
+    hymnNumber: number(widget.hymn, 'number'),
+  );
   @override
   void dispose() {
     pages.dispose();
