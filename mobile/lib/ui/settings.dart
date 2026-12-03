@@ -5,6 +5,7 @@ import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
+import 'help.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -249,6 +250,19 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ],
+          SectionHeading(state.t('Help & support')),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.help_outline_rounded),
+              title: Text(state.t('Help & support')),
+              subtitle: Text(state.t('Contact us')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => HelpPage(state: state)),
+              ),
+            ),
+          ),
           SectionHeading(state.t('Sources & licensing')),
           Text(
             state.t(
@@ -273,7 +287,7 @@ class SettingsPage extends StatelessWidget {
             ),
             child: Text(state.t('Font licenses')),
           ),
-          const Text('SabbathLight · 1.5.0', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.5.2', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
