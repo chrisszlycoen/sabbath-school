@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/hymn_slides.dart';
+import '../data/hymnal_section.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'hymn_audio.dart';
@@ -26,7 +27,8 @@ class HymnReader extends StatefulWidget {
 }
 
 class _HymnReaderState extends State<HymnReader> {
-  late final pages = PageController(initialPage: widget.hymnNumber - 1);
+  int get first => hymnReaderStart(widget.collection, widget.hymnNumber);
+  late final pages = PageController(initialPage: widget.hymnNumber - first);
   late int current = widget.hymnNumber;
   int? count;
   @override
@@ -36,12 +38,12 @@ class _HymnReaderState extends State<HymnReader> {
   }
 
   void move(int value) {
-    if (value < 1 || (count != null && value > count!)) return;
+    if (value < first || (count != null && value > count!)) return;
     if (MediaQuery.disableAnimationsOf(context)) {
-      pages.jumpToPage(value - 1);
+      pages.jumpToPage(value - first);
     } else {
       pages.animateToPage(
-        value - 1,
+        value - first,
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
       );
@@ -51,16 +53,16 @@ class _HymnReaderState extends State<HymnReader> {
   @override
   Widget build(BuildContext context) => PageView.builder(
     controller: pages,
-    itemCount: count ?? widget.hymnNumber,
-    onPageChanged: (index) => setState(() => current = index + 1),
+    itemCount: (count ?? widget.hymnNumber) - first + 1,
+    onPageChanged: (index) => setState(() => current = index + first),
     itemBuilder: (context, index) => PageFade(
       controller: pages,
       index: index,
       child: _HymnPage(
         key: ValueKey(index),
         reader: widget,
-        hymnNumber: index + 1,
-        active: current == index + 1,
+        hymnNumber: index + first,
+        active: current == index + first,
         onMove: move,
         onCount: (value) {
           if (mounted && value != count) {
@@ -98,6 +100,7 @@ class _HymnPage extends StatefulWidget {
 
 class _HymnPageState extends State<_HymnPage> {
   int get hymnNumber => widget.hymnNumber;
+  bool get reading => isResponsiveReading(widget.collection, hymnNumber);
   int? count;
   HymnPlayback? playback;
   Json? hymn;
@@ -117,7 +120,11 @@ class _HymnPageState extends State<_HymnPage> {
     });
     if (!mounted || requested != hymnNumber) return data;
     hymn = Map<String, dynamic>.from(data['hymn']);
-    count = number(Map<String, dynamic>.from(hymn!['collection']), 'hymnCount');
+    count = hymnReaderEnd(
+      widget.collection,
+      hymnNumber,
+      number(Map<String, dynamic>.from(hymn!['collection']), 'hymnCount'),
+    );
     widget.onCount(count!);
     if (widget.active) {
       preparePlayback();
@@ -129,6 +136,7 @@ class _HymnPageState extends State<_HymnPage> {
   void preparePlayback() {
     playback?.dispose();
     playback = null;
+    if (reading) return;
     final recording = state.hymnRecording(widget.collection, hymnNumber);
     final suppliedAudio = field(hymn!, 'audioUrl');
     final audio = suppliedAudio.isNotEmpty
@@ -188,7 +196,9 @@ class _HymnPageState extends State<_HymnPage> {
     listenable: state,
     builder: (context, _) => Scaffold(
       appBar: AppBar(
-        title: Text('${state.t('Hymnal')} · $hymnNumber'),
+        title: Text(
+          '${state.t(reading ? 'Responsive reading' : 'Hymnal')} · $hymnNumber',
+        ),
         actions: [
           IconButton(
             tooltip: state.t('Reading preferences'),
@@ -201,7 +211,7 @@ class _HymnPageState extends State<_HymnPage> {
             icon: const Icon(Icons.text_fields_rounded),
           ),
           IconButton(
-            tooltip: state.t('Save hymn'),
+            tooltip: state.t(reading ? 'Save reading' : 'Save hymn'),
             onPressed: () => state.toggleSaved(item),
             icon: Icon(
               state.isSaved(field(item, 'id'))
@@ -258,14 +268,19 @@ class _HymnPageState extends State<_HymnPage> {
                             Text(
                               isRefrain(stanza)
                                   ? state.t('Chorus')
-                                  : state.t('Verse {number}', {
-                                      'number':
-                                          stanzas
-                                              .where((s) => !isRefrain(s))
-                                              .toList()
-                                              .indexOf(stanza) +
-                                          1,
-                                    }),
+                                  : state.t(
+                                      reading
+                                          ? 'Section {number}'
+                                          : 'Verse {number}',
+                                      {
+                                        'number':
+                                            stanzas
+                                                .where((s) => !isRefrain(s))
+                                                .toList()
+                                                .indexOf(stanza) +
+                                            1,
+                                      },
+                                    ),
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w600,
@@ -306,15 +321,26 @@ class _HymnPageState extends State<_HymnPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
-                            tooltip: state.t('Previous hymn'),
-                            onPressed: hymnNumber > 1
+                            tooltip: state.t(
+                              reading ? 'Previous reading' : 'Previous hymn',
+                            ),
+                            onPressed:
+                                hymnNumber >
+                                    hymnReaderStart(
+                                      widget.collection,
+                                      hymnNumber,
+                                    )
                                 ? () => widget.onMove(hymnNumber - 1)
                                 : null,
                             icon: const Icon(Icons.skip_previous_rounded),
                           ),
                           Flexible(
                             child: Text(
-                              state.t('Swipe to change hymn'),
+                              state.t(
+                                reading
+                                    ? 'Swipe to change reading'
+                                    : 'Swipe to change hymn',
+                              ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12,
@@ -325,7 +351,9 @@ class _HymnPageState extends State<_HymnPage> {
                             ),
                           ),
                           IconButton(
-                            tooltip: state.t('Next hymn'),
+                            tooltip: state.t(
+                              reading ? 'Next reading' : 'Next hymn',
+                            ),
                             onPressed: count != null && hymnNumber < count!
                                 ? () => widget.onMove(hymnNumber + 1)
                                 : null,
@@ -426,9 +454,23 @@ class _HymnPresentationState extends State<HymnPresentation> {
                               Text(
                                 chorus
                                     ? state.t('Chorus')
-                                    : state.t('Verse {number}', {
-                                        'number': number(slide, 'verseNumber'),
-                                      }),
+                                    : state.t(
+                                        isResponsiveReading(
+                                              field(
+                                                widget.hymn,
+                                                'collectionId',
+                                              ),
+                                              number(widget.hymn, 'number'),
+                                            )
+                                            ? 'Section {number}'
+                                            : 'Verse {number}',
+                                        {
+                                          'number': number(
+                                            slide,
+                                            'verseNumber',
+                                          ),
+                                        },
+                                      ),
                                 style: TextStyle(
                                   color: colors.primary,
                                   fontWeight: FontWeight.w700,

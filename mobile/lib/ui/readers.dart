@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/api_client.dart';
 import '../data/bible_selection.dart';
+import '../data/hymnal_section.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'content_labels.dart';
@@ -547,9 +548,8 @@ class HymnalPage extends StatelessWidget {
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          state.t('Hymns: {count}', {
-                            'count': number(collection, 'hymnCount'),
-                          }),
+                          '${state.t('Hymns: {count}', {'count': collection['id'] == englishHymnal ? number(collection, 'hymnCount').clamp(0, lastEnglishHymn) : number(collection, 'hymnCount')})}'
+                          '${collection['id'] == englishHymnal && number(collection, 'hymnCount') > lastEnglishHymn ? '\n${state.t('Responsive readings: {count}', {'count': (number(collection, 'hymnCount') - lastEnglishHymn).clamp(0, 225)})}' : ''}',
                           style: const TextStyle(height: 1.6),
                         ),
                       ),
@@ -618,6 +618,9 @@ class HymnList extends StatefulWidget {
 
 class _HymnListState extends State<HymnList> {
   String query = '';
+  HymnalSection section = HymnalSection.hymns;
+  bool get english => field(widget.collection, 'id') == englishHymnal;
+  bool get readings => english && section == HymnalSection.readings;
   int page = 1;
   Timer? debounce;
   final controller = TextEditingController();
@@ -649,13 +652,46 @@ class _HymnListState extends State<HymnList> {
                 ),
               ),
             ),
+          if (english)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final value in HymnalSection.values)
+                    ChoiceChip(
+                      label: Text(
+                        widget.state.t(
+                          value == HymnalSection.hymns
+                              ? 'Hymns'
+                              : 'Responsive Readings',
+                        ),
+                      ),
+                      selected: section == value,
+                      onSelected: (selected) {
+                        if (!selected) return;
+                        debounce?.cancel();
+                        controller.clear();
+                        setState(() {
+                          section = value;
+                          query = '';
+                          page = 1;
+                        });
+                      },
+                    ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
             child: TextField(
               controller: controller,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: state.t('Search hymns'),
+                labelText: state.t(
+                  readings ? 'Search responsive readings' : 'Search hymns',
+                ),
                 hintText: state.t('Search by title, number or first line…'),
                 prefixIcon: const Icon(Icons.search_rounded),
               ),
@@ -676,19 +712,27 @@ class _HymnListState extends State<HymnList> {
             child: RequestView(
               state: state,
               cacheKey:
-                  '${state.server}:${widget.collection['id']}:$query:$page',
+                  '${state.server}:${state.language}:${widget.collection['id']}:${section.name}:$query:$page',
               load: () => state.api.read('hymns', state.language, {
                 'collection': field(widget.collection, 'id'),
                 'q': query,
                 'page': '$page',
+                if (english) 'section': section.name,
               }),
               builder: (data) => ListView(
+                key: ValueKey('${section.name}:$query:$page'),
                 padding: pagePadding,
                 children: [
                   if (records(data['hymns']).isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(state.t('No hymn found')),
+                      child: Text(
+                        state.t(
+                          readings
+                              ? 'No responsive reading found'
+                              : 'No hymn found',
+                        ),
+                      ),
                     ),
                   for (final hymn in records(data['hymns']))
                     ListTile(

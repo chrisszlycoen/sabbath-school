@@ -18,6 +18,7 @@ const schema = z.object({
   book: z.string().regex(/^[a-zA-Z0-9]{1,12}$/).optional(),
   chapter: z.coerce.number().int().min(1).max(200).optional(),
   collection: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/).optional(),
+  section: z.enum(['hymns', 'readings']).optional(),
   number: z.coerce.number().int().min(1).max(100000).optional(),
   q: z.string().max(120).default(""),
   page: z.coerce.number().int().min(1).max(10000).default(1),
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
       if (!p.collection) return badRequest();
       const collection = await getHymnCollection(p.collection);
       if (!collection || collection.verificationStatus === "UNAVAILABLE" || !collection.hymnCount) return notFound();
-      if (p.resource === "hymns") return ok({ collection, ...await listHymns(collection.id, { query: p.q, page: p.page, perPage: 40 }) });
+      if (p.resource === "hymns") return ok({ collection, ...await listHymns(collection.id, { query: p.q, page: p.page, perPage: 40, section: p.section }) });
       if (!p.number) return badRequest();
       const hymn = await getHymn(collection.id, p.number);
       return hymn ? ok({ hymn }) : notFound();

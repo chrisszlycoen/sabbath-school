@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import { db } from "./db";
 import { hymnAudio } from './hymn-audio';
+import { hymnSectionRange, type HymnalSection } from './hymn-sections';
 
 export type HymnSummary = {
   id: number;
@@ -35,14 +36,16 @@ export async function getAvailableCollection(id: string) {
 
 export async function listHymns(
   collectionId: string,
-  options: { query?: string; page?: number; perPage?: number } = {},
+  options: { query?: string; page?: number; perPage?: number; section?: HymnalSection } = {},
 ) {
   const perPage = Math.min(100, Math.max(10, options.perPage ?? HYMNS_PER_PAGE));
   const page = Math.max(1, options.page ?? 1);
   const query = options.query?.trim() ?? "";
+  const range = hymnSectionRange(collectionId, options.section);
 
   const where: Prisma.HymnWhereInput = {
     collectionId,
+    ...(range ? { AND: [{ number: range }] } : {}),
     ...(query
       ? /^\d{1,4}$/.test(query)
         ? { number: Number(query) }
