@@ -54,3 +54,25 @@ On 3 December 2026, before deployment of this update, all benchmark reads return
 sunset 424 ms, Kinyarwanda current lesson 743 ms and English current lesson
 1225 ms. These measurements do not meet the 500 ms target overall. Remeasure
 after deploying the API update; app rebuilds alone do not replace server code.
+
+## Deployment result, 3 December 2026
+
+API image `rcasda-app:1.5.3`, source commit `b874a13`, is active and healthy.
+The production build, TypeScript, lint and all 28 Node tests passed on the VPS.
+An isolated local-port instance passed the complete live mobile content suite,
+then the active instance passed it again after the service switch. The previous
+image remains available; the database container, environment and volumes were
+preserved. The temporary validation instance was removed after verification.
+
+The staged API's repeat origin p95 was 7–30 ms. A separate public HTTPS check
+from the VPS returned 200 for every request, with repeat p95 of 31–189 ms across
+all measured endpoints (three samples each). The workstation check used ten
+samples per endpoint: all returned 200 and cached API work took about 0.1 ms,
+but public repeat p95 ranged from 756 to 6979 ms. The API meets 500 ms in the
+server-side and public-from-VPS checks; it does not meet a universal end-to-end
+500 ms guarantee across the workstation's network path.
+
+Signed Android 1.5.3 installers use build number 2011, the existing signing
+certificate and increased per-ABI version codes. The app must be updated on the
+phone to receive the mobile changes. No connected phone or emulator was
+available for installation. Draft review: GitHub PR #8.

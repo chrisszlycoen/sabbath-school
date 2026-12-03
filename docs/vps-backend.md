@@ -87,3 +87,20 @@ Local validation: `npm run lint`, `npm run typecheck`, `npm run test:mobile`. Li
 Keep the private server environment file and database volume. Before an application upgrade involving data changes, create a database backup with `docker compose exec -T database pg_dump -U rcasda -d rcasda -Fc` and write it to a private backup location. Test restoration before treating a backup as a recovery copy. No automated off-server backup is configured by this change.
 
 Rollback an application image by recreating only `app` with the prior image. Never remove the database volume to roll back application code. To remove public routing, restore the specific `nginx.conf.before-rcasda-*` backup only after checking whether later unrelated ingress changes exist; otherwise remove just the RCA SDA location blocks. Validate Nginx before reloading.
+
+## Performance update, 3 December 2026
+
+API `rcasda-app:1.5.3` is deployed from source `b874a13`. The active Compose
+configuration is `/opt/rcasda/releases/1.5.3-b874a13/ops/vps/compose.yaml`;
+continue using `/opt/rcasda/.env` and project name `rcasda`. For inspection:
+
+```sh
+sudo docker compose -p rcasda --env-file /opt/rcasda/.env -f /opt/rcasda/releases/1.5.3-b874a13/ops/vps/compose.yaml ps
+```
+
+The old image and the saved `previous-compose.yaml` in that release directory
+remain available for rollback. Do not rebuild from the older root source and
+retag it as this release. No database migration or content import was needed.
+Build and validation logs plus origin/public benchmark results are in the
+release directory. See `docs/content-loading-performance.md` for scope and
+measurement limits.
