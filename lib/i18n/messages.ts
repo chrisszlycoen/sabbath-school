@@ -3,6 +3,16 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Hymns": ["Indirimbo", "Cantiques", "Nyimbo"],
+  "Responsive Readings": ["Ibisomwa bisimburana", "Lectures alternées", "Masomo ya kupokezana"],
+  "Responsive readings: {count}": ["Ibisomwa bisimburana: {count}", "Lectures alternées : {count}", "Masomo ya kupokezana: {count}"],
+  "Search responsive readings": ["Shakisha ibisomwa bisimburana", "Rechercher des lectures alternées", "Tafuta masomo ya kupokezana"],
+  "No responsive reading found": ["Nta gisomwa gisimburana kibonetse", "Aucune lecture alternée trouvée", "Hakuna somo la kupokezana lililopatikana"],
+  "Responsive reading": ["Igisomwa gisimburana", "Lecture alternée", "Somo la kupokezana"],
+  "Save reading": ["Bika igisomwa", "Enregistrer la lecture", "Hifadhi somo"],
+  "Previous reading": ["Igisomwa kibanza", "Lecture précédente", "Somo lililotangulia"],
+  "Next reading": ["Igisomwa gikurikira", "Lecture suivante", "Somo linalofuata"],
+  "Swipe to change reading": ["Nyereza uhindure igisomwa", "Balayez pour changer de lecture", "Telezesha kubadili somo"],
   "1 note": ["Inyandiko 1", "1 note", "Andiko 1"],
   "Sermon notes and saved verses": ["Inyandiko z’ibibwiriza n’imirongo wabitse", "Notes de prédication et versets enregistrés", "Maelezo ya mahubiri na aya zilizohifadhiwa"],
   "Search your notes": ["Shakisha mu nyandiko zawe", "Rechercher dans vos notes", "Tafuta katika maelezo yako"],
