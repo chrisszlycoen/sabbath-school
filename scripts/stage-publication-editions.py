@@ -45,14 +45,14 @@ def main():
         for number, text in enumerate(pages, 1):
             # Blank cover pages can be image-only. Flag pages for editorial
             # inspection rather than substituting scans or invented text.
-            usable = len(re.sub(r'\s', '', text)) >= 50
-            prepared.append({'number': number, 'paragraphs': prepare.paragraphs(text) if usable else [],
+            usable = bool(text.strip())
+            prepared.append({'number': number, 'paragraphs': prepare.paragraphs(text),
                              'image': False, 'textStatus': 'extracted' if usable else 'needs-review'})
         prepare.image_page(source, 1, target / 'cover.webp', size=600)
         chapters = []
         for page, text in enumerate(pages, 1):
             for line in text.splitlines()[:8]:
-                if re.match(r'^\s*(?:Chapter|Chapitre|Sura|Igice)\s+(?:cya\s+)?[0-9IVXLC]+(?:\b|[.—–:])', line, re.I) and not re.search(r'\.{3,}', line):
+                if re.match(r'^\s*(?:Chapter|Chapitre|Sura|Igice)\s+(?:cya\s+)?[0-9IVXLC]+(?:\b|[.—–:])', line, re.I) and not re.search(r'(?:\.\s*){3,}', line):
                     chapters.append({'page': page, 'title': line.strip()})
                     break
         metadata = {**edition, 'format': 'text', 'contents': chapters, 'textValidated': False,

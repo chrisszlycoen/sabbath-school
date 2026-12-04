@@ -14,12 +14,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_PK.pdf",
       "sourceSha256": "50266f29809e35168d1312695c3003f3fd015a054c9fee4a808906e7e0b3425d",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "patriarchs-and-prophets-en-egw",
@@ -33,12 +41,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_PP.pdf",
       "sourceSha256": "303fb48da796b29640e7377bf9026c77626c4c4c57c15876a2792b1af260bbc9",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "last-day-events-en-egw",
@@ -52,12 +68,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_LDE.pdf",
       "sourceSha256": "1a100c8687e74c0ffb0c7baf5a4d13cee7a25f757ececde619ab40538c3f9480",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "acts-of-the-apostles-en-egw",
@@ -71,12 +95,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_AA.pdf",
       "sourceSha256": "7f3d39a91e8c373503c142f60d873b1940cfd5f7074c5851a58311c7c8ae2f08",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "great-controversy-en-egw",
@@ -90,12 +122,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_GC.pdf",
       "sourceSha256": "c3cb29f62fd8ce221dfcfa614c6dc39bc7f87da06f00d3a9c116ff6285fcc98c",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "steps-to-christ-en-egw",
@@ -109,12 +149,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_SC.pdf",
       "sourceSha256": "ed5d84913b59f2c3315bb44b1f357d99c0b36838f4fa0aa03385d119118c02ce",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "education-en-egw",
@@ -128,12 +176,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_Ed.pdf",
       "sourceSha256": "cb2230a813824dfe8f359c00a78b2efc7cd85121f829c348c523a0e39e442166",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "messages-to-young-people-en-egw",
@@ -147,12 +203,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_MYP.pdf",
       "sourceSha256": "3bfbd6146ed29f2941aa52c71848c84751f1eeaf78abc99e15f0ac48155789b8",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "desire-of-ages-en-egw",
@@ -166,12 +230,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/en_DA.pdf",
       "sourceSha256": "961a7bfe5bd82d34cbc3415fedd287cb06c0cbabf923bfbeb42f81ccea07e70f",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "prophets-and-kings-fr-egw",
@@ -185,12 +257,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_PR(PK).pdf",
       "sourceSha256": "3201df68031423f95ac74cda816c1dcbffa861841f958ac09373dc79149ad8df",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "patriarchs-and-prophets-fr-egw",
@@ -204,12 +284,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_PP(PP).pdf",
       "sourceSha256": "b7e7b9d388b9c45b894053b15ab531e74ca185855977dfebd5dfbe25580e8a13",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "last-day-events-fr-egw",
@@ -223,12 +311,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_EDJ(LDE).pdf",
       "sourceSha256": "091843da03390bb4130f5168083f0f88e38efef6e15b5290605064bf46aa6c1d",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "acts-of-the-apostles-fr-egw",
@@ -242,12 +338,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_CP(AA).pdf",
       "sourceSha256": "36abbbc6a29e20595f26de314bc7eed881234a92ea6bc41418694829ed496b52",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "great-controversy-fr-egw",
@@ -261,12 +365,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_TS(GC).pdf",
       "sourceSha256": "6e3dcfddbfeaf848900e822bc0e33d6f1b37fd45e2536d61cddd28a3afcbc348",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "steps-to-christ-fr-egw",
@@ -280,12 +392,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_VJ(SC).pdf",
       "sourceSha256": "4aa406742d5b342aee939d8d13b826780424fb7de8f6ab4f11b16b877ea48555",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "education-fr-egw",
@@ -299,12 +419,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_%C3%89d(Ed).pdf",
       "sourceSha256": "53446a0b7134cd457a957b5b69108f4d5c5b8a3ecfdd2f3bd9f1a9b5cfaa5925",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "messages-to-young-people-fr-egw",
@@ -318,12 +446,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_MJ(MYP).pdf",
       "sourceSha256": "f772d8cd067d22bf62c2d10bf1dea16f57743b4994c360a80c94f676ea702c88",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "desire-of-ages-fr-egw",
@@ -337,12 +473,20 @@
       "sourceUrl": "https://media4.egwwritings.org/pdf/fr_JC(DA).pdf",
       "sourceSha256": "89870e2b4463cfbe2a64e7062f0547ecff24fcf5f7548e7832ebcdf205532533",
       "rights": {
-        "status": "pending",
+        "status": "authorized",
         "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
-        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
-        "sharingAllowed": false
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "steps-to-christ-sw-egw",
@@ -357,11 +501,19 @@
       "sourceSha256": "d44baa510b45497935227d738e69dfddef90d558209b14a252b50e10f7230f43",
       "editionNote": "Included license is personal use only; no app redistribution permission verified.",
       "rights": {
-        "status": "pending",
-        "note": "Included license is personal use only; no app redistribution permission verified.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "desire-of-ages-sw-egw",
@@ -376,11 +528,19 @@
       "sourceSha256": "aef93b0e130fc29995a1dd80ed97d05b3713d5e6f6c51bbf47b8c4369e613c8b",
       "editionNote": "Included license is personal use only; no app redistribution permission verified.",
       "rights": {
-        "status": "pending",
-        "note": "Included license is personal use only; no app redistribution permission verified.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "acts-of-the-apostles-sw-ministry",
@@ -395,11 +555,19 @@
       "sourceSha256": "bb9ca84dcdccb49d80f012e2714b78cc29c22dc3eef0dcaf8e46e1f4d3810660",
       "editionNote": "Front matter allows copying and sharing unchanged. Scope, rights holder authority, illustrations, and app distribution rights have not been independently confirmed.",
       "rights": {
-        "status": "pending",
-        "note": "Front matter allows copying and sharing unchanged. Scope, rights holder authority, illustrations, and app distribution rights have not been independently confirmed.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "great-controversy-sw-ministry",
@@ -414,11 +582,19 @@
       "sourceSha256": "db480f38185dd889516eceac6243314b26084a7c1d1fe22b0a403aeb63b9bcce",
       "editionNote": "Ministry translation with added chapter summaries and study guide. No app redistribution permission verified.",
       "rights": {
-        "status": "pending",
-        "note": "Ministry translation with added chapter summaries and study guide. No app redistribution permission verified.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "great-controversy-sw-condensed",
@@ -433,11 +609,19 @@
       "sourceSha256": "bdcc881f8cce357828935457428932d6d3d7d4b5845505111e6fd5213b27ebc8",
       "editionNote": "Condensed; not the complete work.",
       "rights": {
-        "status": "pending",
-        "note": "Condensed edition, not equivalent to the complete book. Included license is personal use only; no app redistribution permission verified.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       },
-      "availability": "external"
+      "availability": "preparing"
     },
     {
       "id": "danyeli-ibyahishuwe-hands",
@@ -451,11 +635,19 @@
       "contents": [],
       "masterId": "danyeli-ibyahishuwe-hands",
       "collection": "Study resources",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -470,11 +662,19 @@
       "contents": [],
       "masterId": "ibyo-abadiventiste-bizera",
       "collection": "Study resources",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -489,11 +689,19 @@
       "contents": [],
       "masterId": "last-day-events",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -508,11 +716,19 @@
       "contents": [],
       "masterId": "messages-to-young-people",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -527,11 +743,19 @@
       "contents": [],
       "masterId": "education",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -546,11 +770,19 @@
       "contents": [],
       "masterId": "great-controversy",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -565,11 +797,19 @@
       "contents": [],
       "masterId": "acts-of-the-apostles",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -584,11 +824,19 @@
       "contents": [],
       "masterId": "prophets-and-kings",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -603,11 +851,19 @@
       "contents": [],
       "masterId": "patriarchs-and-prophets",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -622,11 +878,19 @@
       "contents": [],
       "masterId": "desire-of-ages",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -694,11 +958,19 @@
       ],
       "masterId": "steps-to-christ",
       "collection": "Ellen G. White",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -713,11 +985,19 @@
       "contents": [],
       "masterId": "daniyeli-ibyahishuwe-smith",
       "collection": "Study resources",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     },
     {
@@ -732,11 +1012,19 @@
       "contents": [],
       "masterId": "amasengesho-2025",
       "collection": "Study resources",
-      "availability": "unavailable",
+      "availability": "preparing",
       "rights": {
-        "status": "pending",
-        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
-        "sharingAllowed": false
+        "status": "authorized",
+        "note": "Application owner confirmed permission to use these book editions and their covers on 4 December 2026. Publisher links are source information, not independent permission evidence.",
+        "sharingAllowed": false,
+        "appRedistribution": true,
+        "coverRedistribution": true,
+        "authorization": {
+          "type": "owner-confirmation",
+          "confirmedBy": "application-owner",
+          "confirmedAt": "2026-12-04",
+          "record": "docs/publication-authorization.md"
+        }
       }
     }
   ]
