@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
@@ -372,10 +373,10 @@ class PublicationDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _read(
               context,
-              state.storage.getInt('publication:${book['id']}') ??
-                  (number(book, 'firstTextPage') > 0
-                      ? number(book, 'firstTextPage')
-                      : 1),
+              math.max(
+                state.storage.getInt('publication:${book['id']}') ?? 1,
+                math.max(1, number(book, 'firstTextPage')),
+              ),
             ),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(
@@ -571,10 +572,11 @@ class _PublicationReaderState extends State<PublicationReader> {
                     ? EmptyReading(
                         state: state,
                         messageKey:
-                            [
-                              'blank',
-                              'illustration',
-                            ].contains(content['textStatus'])
+                            page < number(book, 'firstTextPage') ||
+                                [
+                                  'blank',
+                                  'illustration',
+                                ].contains(content['textStatus'])
                             ? 'This page contains no text.'
                             : 'Text for this page is being prepared.',
                       )

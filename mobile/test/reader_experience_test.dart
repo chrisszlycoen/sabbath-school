@@ -71,6 +71,8 @@ const editions = [
 
 Future<AppState> load(String language, {List<Uri>? requests}) async {
   SharedPreferences.setMockInitialValues({
+    // Layout tests start after the welcome; its timing has dedicated tests.
+    'sabbathWelcome': '2026-12-04T16:00:00Z',
     'language': language,
     'sourceNoticeSeen:v1': true,
     'bibleEdition:$language': 'web',

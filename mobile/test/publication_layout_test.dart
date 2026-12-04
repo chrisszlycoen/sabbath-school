@@ -9,8 +9,63 @@ import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/library.dart';
 import 'package:rca_sda_mobile/ui/notebook.dart';
 import 'package:rca_sda_mobile/ui/settings.dart';
+import 'package:rca_sda_mobile/ui/publications.dart';
 
 void main() {
+  testWidgets('legacy progress on a cover opens the first actual text page', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'language': 'en',
+      'publication:book': 1,
+    });
+    final state = (await tester.runAsync(AppState.load))!;
+    state.api.close();
+    final book = <String, dynamic>{
+      'id': 'book',
+      'title': 'Prepared book',
+      'languageCode': 'en',
+      'pageCount': 100,
+      'firstTextPage': 3,
+      'availability': 'readable',
+    };
+    state.api = ApiClient(
+      'https://example.org',
+      client: MockClient((request) async {
+        expect(request.url.queryParameters['page'], '3');
+        return http.Response(
+          jsonEncode({
+            'book': book,
+            'page': {
+              'number': 3,
+              'paragraphs': ['The first source text.'],
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PublicationDetails(state: state, book: book),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Continue reading'), 250);
+    await tester.tap(find.text('Continue reading'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<PublicationReader>(find.byType(PublicationReader))
+          .initialPage,
+      3,
+    );
+    expect(find.text('Text for this page is being prepared.'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    state.api.close();
+    state.dispose();
+  });
   testWidgets(
     'books follow only app language and compact grid clears notebook card',
     (tester) async {

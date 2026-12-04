@@ -37,6 +37,8 @@ void main() {
     String language = 'en',
   }) async {
     SharedPreferences.setMockInitialValues({
+      // Layout tests start after the welcome; its timing has dedicated tests.
+      'sabbathWelcome': '2026-12-04T16:00:00Z',
       'appFont': font,
       'language': language,
     });
