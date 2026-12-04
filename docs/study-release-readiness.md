@@ -1,6 +1,6 @@
 # Multilingual study delivery — 4 December 2026
 
-Local implementation on `codex/multilingual-study-library`. No deployment, Google Play upload, database migration, production advertising or remote content publication was performed.
+Release integration on `codex/android-release-1-6-0`, based on the latest 1.5.3 source (`9022f02`). No deployment, Google Play upload, database migration, production advertising or remote content publication was performed. Server work is paused following the user's concern about the unrelated Diamond Hardware service. The read-only SSH connection timed out before login.
 
 ## Delivered behavior
 
@@ -64,16 +64,22 @@ The VPS Compose configuration accepts the key/model privately, and the ingress s
 
 ## Validation
 
-- Flutter analysis passed; the full suite passed all 175 tests, including multilingual navigation, complete ranges, notebook source persistence, language rules, layout persistence and advertising gates.
+- Flutter analysis passed; the integrated release suite passed all 227 tests, including multilingual navigation, complete ranges, notebook source persistence, legacy bookmarks following the active Bible language, language rules, layout persistence and advertising gates.
 - Backend lint, TypeScript and optimized Next.js production build passed.
-- Backend mobile API tests: 20 passed; new study/rights tests: 4 passed, including omission/numeric validation, markup escaping, private configuration, caching/coalescing and provider failures.
+- All six backend test files passed: mobile API, study/rights, Sabbath backgrounds, notebooks, hymn sections and hymn recordings. Study checks include omission/numeric validation, markup escaping, private configuration, caching/coalescing and provider failures.
 - Real local API checks passed: catalogues returned 13/9/9/5 records for rw/en/fr/sw; an unapproved book page returned 404; ads returned disabled; Groq returned an English lesson summary and a Kinyarwanda Inside Story. The latter passed the complete-paragraph/numeric checks and uses the requested “Amakuru y’ahandi” title. This is an integration test, not native-language editorial approval.
 - Android device/emulator testing remains blocked: no physical Android device was connected, and the Pixel emulator reported insufficient disk space. Do not claim an emulator/device pass.
 - Signing credentials and source PDFs are excluded from Git. A tracked-file credential scan found documentation password placeholders, not live credentials. The new key remains ignored. Generated build output is not part of the commits.
 
+## Android test candidate
+
+Signed arm64 Android test candidate built successfully: version 1.6.0, versionCode 4012 (greater than the previous arm64 release's 4011), application ID `rw.rcasda.app`, minimum Android API 24 and target API 36. Its signing certificate matches the previous release. Advertising ID and Android advertising-services permissions are absent from the final APK. This candidate has not been installed on a device or published.
+
+The live SabbathLight API still lacks the new study and advertising configuration endpoints. The downloaded book editions remain blocked by rights and text-validation gates. Consequently, the APK is a test candidate, not a completed public release. Updating only the separate SabbathLight service must be explicitly scoped with the user before server work resumes; no change to the Diamond Hardware application is intended or authorized by this release work.
+
 ## Release decisions still required
 
-Publication/translation/cover permissions and text review, native-language editorial approval, a public privacy-policy URL and controller contact/retention details, current Play Data safety/AI-content assessment, release signing/version/target-SDK/native-library checks, physical device verification and a separate AdMob review remain open. Advertising preparation is detailed in `admob-preparation.md`. Neither this work nor a free-download source guarantees Google Play or AdMob approval.
+Publication/translation/cover permissions and text review, native-language editorial approval, a public privacy-policy URL and controller contact/retention details, current Play Data safety/AI-content assessment, native-library compatibility checks, physical device verification and a separate AdMob review remain open. Advertising preparation is detailed in `admob-preparation.md`. Neither this work nor a free-download source guarantees Google Play or AdMob approval.
 
 ## Main changed files
 

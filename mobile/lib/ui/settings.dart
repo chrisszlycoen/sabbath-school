@@ -308,7 +308,7 @@ class SettingsPage extends StatelessWidget {
             ),
             child: Text(state.t('Font licenses')),
           ),
-          const Text('SabbathLight · 1.5.2', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.6.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),

@@ -8,7 +8,7 @@ import 'notebook.dart';
 /// selection beginning after the first verse number. Ambiguous repeated text
 /// retains the chapter location instead of inventing a verse range.
 Json selectedReadingSource(Json original, String selected) {
-  final source = {...original}..remove('verseTexts');
+  final source = {...original, 'preserveEdition': true}..remove('verseTexts');
   if (source['kind'] != 'chapter') return source;
   String normalize(String value) =>
       value.replaceAll(RegExp(r'\s+'), ' ').trim();

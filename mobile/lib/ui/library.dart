@@ -31,7 +31,8 @@ void openSaved(BuildContext context, AppState state, Json item) {
         int.tryParse(field(item, 'firstVerse')) ??
         int.tryParse(field(item, 'verse'));
     final last = int.tryParse(field(item, 'lastVerse')) ?? first;
-    if (field(item, 'translation').isNotEmpty) {
+    if (item['preserveEdition'] == true &&
+        field(item, 'translation').isNotEmpty) {
       page = BibleReader(
         state: state,
         translation: field(item, 'translation'),

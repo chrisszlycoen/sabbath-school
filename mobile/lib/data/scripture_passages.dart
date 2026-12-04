@@ -65,6 +65,7 @@ Future<List<Json>> readScripturePassages(
       return <String, dynamic>{
         'kind': 'verse',
         'translation': edition,
+        'preserveEdition': true,
         'language': language,
         'book': field(book, 'id'),
         'bookName': field(book, 'name'),

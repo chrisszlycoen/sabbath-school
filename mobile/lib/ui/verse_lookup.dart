@@ -84,6 +84,7 @@ class _VerseLookupState extends State<VerseLookup> {
     'kind': 'verse',
     'language': state.language,
     'translation': field(widget.edition, 'id'),
+    'preserveEdition': true,
     'firstVerse': selected.first['number'],
     'lastVerse': selected.last['number'],
     'label':
@@ -236,9 +237,7 @@ class _VerseLookupState extends State<VerseLookup> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey(
-                      'first:${field(book, 'id')}:$chapter:$first',
-                    ),
+                    key: ValueKey('first:${field(book, 'id')}:$chapter:$first'),
                     initialValue: first,
                     decoration: InputDecoration(
                       labelText: state.t('From verse'),
@@ -261,9 +260,7 @@ class _VerseLookupState extends State<VerseLookup> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey(
-                      'last:${field(book, 'id')}:$chapter:$last',
-                    ),
+                    key: ValueKey('last:${field(book, 'id')}:$chapter:$last'),
                     initialValue: last,
                     decoration: InputDecoration(labelText: state.t('To verse')),
                     items: [
