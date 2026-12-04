@@ -6,6 +6,9 @@
         android:label="SabbathLight"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Google test application only. SDK initialization is gated in Dart. -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />
+        <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />
         <receiver android:name=".SabbathReminderReceiver" android:exported="false" />
         <receiver android:name=".SabbathBootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>

@@ -19,7 +19,7 @@ subprojects {
                 useVersion("8.11.0")
             }
             if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-gradle-plugin") {
-                useVersion("2.1.20")
+                useVersion("2.3.21")
             }
         }
     }

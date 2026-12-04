@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
+import '../state/ads_controller.dart';
 import 'common.dart';
 import 'home.dart';
 import 'library.dart';
@@ -68,6 +69,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   void select(int index) {
     if (index == selected) return;
+    AdsController.deactivateAll();
     if ((index - selected).abs() > 1 ||
         MediaQuery.disableAnimationsOf(context)) {
       pages.jumpToPage(index);
@@ -96,7 +98,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       key: contentKey,
       controller: pages,
       itemCount: labels.length,
-      onPageChanged: (index) => setState(() => selected = index),
+      onPageChanged: (index) {
+        AdsController.deactivateAll();
+        setState(() => selected = index);
+      },
       itemBuilder: (context, i) => _KeptPage(
         child: PageFade(
           controller: pages,

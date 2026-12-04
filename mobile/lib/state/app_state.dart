@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api_client.dart';
 import '../data/app_fonts.dart';
+import 'ads_controller.dart';
 
 const languageNames = {
   'rw': 'Ikinyarwanda',
@@ -108,6 +109,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setLanguage(String value) async {
     if (!languageNames.containsKey(value)) return;
+    AdsController.deactivateAll();
     language = value;
     notifyListeners();
     await storage.setString('language', value);
