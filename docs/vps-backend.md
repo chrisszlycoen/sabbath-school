@@ -104,3 +104,15 @@ retag it as this release. No database migration or content import was needed.
 Build and validation logs plus origin/public benchmark results are in the
 release directory. See `docs/content-loading-performance.md` for scope and
 measurement limits.
+
+## Library and AI repair, 4 December 2026
+
+The live API is `rcasda-app:1.6.1`, built from `19c548dd4e77de5fcada41f0dbc57d1c1a7b30ac`. `/api/health` reports both the application version and source revision. The active Compose file is `/opt/rcasda/releases/1.6.1-19c548d/ops/vps/compose.yaml`; keep project name `rcasda` and private environment `/opt/rcasda/.env`.
+
+The read-only publication mount is `/opt/rcasda/releases/1.6.1-282bd73/library`: 36 editions, 15,625 pages and 36 original covers, with permission confirmation and recognition limits recorded in `study-release-readiness.md`. Original page/PDF viewing is disabled. The original `/opt/rcasda/library` is retained for rollback. Hymn audio and background-cache mounts are preserved.
+
+The new `rcasda_study-cache` volume stores only approved, source-keyed AI results for 24 hours under `/app/.next/cache/study-aids` (`STUDY_CACHE_DIR`). Files have owner-only permissions; the Groq credential stays in the private server environment. Preserve this volume across app updates. Failed generation/review results are never cached as approved output.
+
+A private pre-update database backup was restored successfully into an isolated temporary database containing all 22 tables; no database migration was needed. The 1.5.3 image and saved previous Compose file are retained. All 16 unrelated running services kept their container IDs, images and start times. The shared ingress reload added only the scoped study/ads routes with bounded AI timeouts.
+
+Release-directory `verification-stage.json` and `verification-public.json` record complete catalogue/cover and real AI checks. Public `tests/live-mobile.mjs` also passed complete supplied Bible, hymn/audio, official four-language lesson, plan and private-route checks. Production advertising remains disabled.

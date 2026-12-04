@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 
+const nativeFetch = globalThis.fetch;
+globalThis.fetch = (url, options = {}) => nativeFetch(url, {...options, headers: {'User-Agent': 'SabbathLight/1.6.1 (release verification)', ...options.headers}});
+
 const base = (process.env.RCA_API_BASE ?? 'https://api.diamondhardware.co/rcasda').replace(/\/$/, '');
 async function read(path, query = {}) {
   const response = await fetch(`${base}${path}?${new URLSearchParams(query)}`, { signal: AbortSignal.timeout(45000) });
@@ -65,23 +68,24 @@ assert.ok(hymn.hymn.stanzas.length > 0);
 const lastHymn = await read('/api/mobile/v1', { resource: 'hymn', collection: 'sda-hymnal-rw', number: '500' });
 assert.ok(lastHymn.hymn.stanzas.length > 0);
 const library = await read('/api/library/v1', { resource: 'catalog' });
-assert.equal(library.books.length, 13);
-assert.equal(library.books.reduce((total, publication) => total + publication.pageCount, 0), 5296);
+assert.equal(library.books.length, 36);
+assert.equal(library.books.reduce((total, publication) => total + publication.pageCount, 0), 15625);
 for (const publication of library.books) {
+  assert.equal(publication.availability, 'readable');
   const book = await read('/api/library/v1', { resource: 'book', id: publication.id });
   assert.equal(book.book.pageCount, publication.pageCount);
-  for (const pageNumber of new Set(['1', String(Math.max(1, Math.floor(publication.pageCount / 2))), String(publication.pageCount)])) {
+  for (const pageNumber of new Set([String(book.book.firstTextPage), String(Math.max(1, Math.floor(publication.pageCount / 2))), String(publication.pageCount)])) {
     const page = await read('/api/library/v1', { resource: 'page', id: publication.id, page: pageNumber });
-    if (page.page.image) {
-      const response = await fetch(`${base}/api/library/v1?${new URLSearchParams({ resource: 'image', id: publication.id, page: pageNumber })}`, { signal: AbortSignal.timeout(45000) });
-      assert.equal(response.status, 200);
-      assert.equal(response.headers.get('content-type'), 'image/webp');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
-    } else {
-      assert.ok(page.page.paragraphs.join(' ').length > 0);
-    }
+    assert.equal(page.page.image, false);
+    assert.ok(Array.isArray(page.page.paragraphs));
+    if (pageNumber === String(book.book.firstTextPage)) assert.ok(page.page.paragraphs.join(' ').length > 0);
   }
+  const response = await fetch(`${base}/api/library/v1?${new URLSearchParams({ resource: 'cover', id: publication.id })}`, { signal: AbortSignal.timeout(45000) });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/webp');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
+  assert.equal(new TextDecoder().decode(bytes.slice(8, 12)), 'WEBP');
 }
 const plan = await read('/api/mobile/v1', { resource: 'plan', plan: 'psalms-in-30-days' });
 assert.equal(plan.plan.items.length, 30);
@@ -89,7 +93,7 @@ assert.equal(plan.plan.items[0].passages.length, 5);
 assert.ok(plan.plan.items[0].passages.every(passage => passage.bookId === 'Ps'));
 const sunset = await read('/api/sunset', { town: 'kigali' });
 assert.ok(Date.parse(sunset.begins) < Date.parse(sunset.ends));
-console.log('Full Kinyarwanda XML Bible, three supplied JSON editions, daily verses, 500 Kinyarwanda hymns, 920 English hymnal entries, audio streaming, all 13 publications / 5,296 pages, reading plans and Rwanda sunset: passed.');
+console.log('Full Kinyarwanda XML Bible, three supplied JSON editions, daily verses, 500 Kinyarwanda hymns, 920 English hymnal entries, audio streaming, all 36 publications / 15,625 pages, reading plans and Rwanda sunset: passed.');
 await Promise.all(['rw', 'en', 'fr', 'sw'].map(async language => {
   const week = await read('/api/sabbath-school/current', { language });
   assert.ok(week.days.length === 7);

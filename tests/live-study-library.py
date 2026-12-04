@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import time
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -24,9 +25,17 @@ def main():
         if query:
             url += '?' + urllib.parse.urlencode(query)
         req = urllib.request.Request(url, headers={'User-Agent': 'SabbathLight/1.6.1 (release verification)'})
-        with urllib.request.urlopen(req, timeout=95) as response:
-            data = response.read()
-            return data if binary else json.loads(data)
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=95) as response:
+                    data = response.read()
+                    return data if binary else json.loads(data)
+            except urllib.error.HTTPError as error:
+                if error.code != 429 or attempt:
+                    raise
+                wait = min(60, max(1, int(error.headers.get('Retry-After', '60'))))
+                print('Provider rate limit: retrying after', wait, 'seconds.', flush=True)
+                time.sleep(wait)
 
     health = request('/api/health')
     assert health['status'] == 'ok' and health['version'] == '1.6.1'
