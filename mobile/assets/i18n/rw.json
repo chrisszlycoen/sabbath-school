@@ -518,5 +518,8 @@
   "AI summaries and translated stories use published study text sent to Groq. Your notebooks and reading history are not sent to Groq.": "Incamake n’inkuru zahinduwe na AI bikoresha inyigisho zatangajwe zoherezwa kuri Groq. Amakayi yawe n’amateka yo gusoma ntibyoherezwa kuri Groq.",
   "AI text can contain mistakes. Check important details with the published lesson and a trusted reader of the language.": "Inyandiko za AI zishobora kubamo amakosa. Genzura amakuru y’ingenzi mu cyigisho cyatangajwe kandi ubaze umuntu wizeye uzi urwo rurimi.",
   "Sharing sends the selected text to the app or service you choose.": "Gusangiza byohereza inyandiko wahisemo muri porogaramu cyangwa serivisi uhisemo.",
-  "Advertising is currently disabled.": "Amatangazo aracyafunze."
+  "Advertising is currently disabled.": "Amatangazo aracyafunze.",
+  "Text for this book is being prepared.": "Umwandiko w’iki gitabo uracyategurwa.",
+  "This page contains no text.": "Uru rupapuro nta mwandiko rufite.",
+  "Text recognized from a scan. Some words may need correction.": "Uyu mwandiko wakuwe mu mashusho y’igitabo. Amagambo amwe ashobora gukenera gukosorwa."
 }

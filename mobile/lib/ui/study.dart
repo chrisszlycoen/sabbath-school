@@ -282,6 +282,7 @@ class _LessonBodyState extends State<_LessonBody> {
                 ),
                 state: state,
                 html: field(data, 'contentHtml'),
+                plain: data['aiAssisted'] == true,
                 source: {
                   ...entry,
                   'day': day,
@@ -327,6 +328,7 @@ class _LessonBodyState extends State<_LessonBody> {
                             builder: (summary) => LessonReading(
                               state: state,
                               html: field(summary, 'contentHtml'),
+                              plain: true,
                               source: {
                                 ...entry,
                                 'day': day,

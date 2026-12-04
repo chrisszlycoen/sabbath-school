@@ -1,0 +1,7 @@
+FROM python:3.13-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-script-latn \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir Pillow==12.0.0
+COPY scripts/ocr-publication-pages.py /tools/ocr-publication-pages.py
+ENV OMP_THREAD_LIMIT=1 PYTHONUNBUFFERED=1
+ENTRYPOINT ["python3", "/tools/ocr-publication-pages.py"]

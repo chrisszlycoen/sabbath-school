@@ -25,6 +25,8 @@ Future<AppState> loadState({
   List<Uri>? requests,
 }) async {
   SharedPreferences.setMockInitialValues({
+    // Layout tests start after the welcome; its timing has dedicated tests.
+    'sabbathWelcome': '2026-12-04T16:00:00Z',
     'language': language,
     'appearance': appearance,
     'sourceNoticeSeen:v1': true,
@@ -234,7 +236,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: appTheme('dark'),
-        home: Scaffold(body: SunsetCard(state: state)),
+        home: Scaffold(
+          body: SunsetCard(
+            state: state,
+            now: () => DateTime.utc(2026, 12, 4, 15),
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -314,7 +321,12 @@ void main() {
           MaterialApp(
             theme: appTheme('dark'),
             home: Scaffold(
-              body: SingleChildScrollView(child: SunsetCard(state: state)),
+              body: SingleChildScrollView(
+                child: SunsetCard(
+                  state: state,
+                  now: () => DateTime.utc(2026, 12, 4, 15),
+                ),
+              ),
             ),
           ),
         );

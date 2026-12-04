@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
@@ -6,6 +7,9 @@ import 'common.dart';
 import 'reading_selection.dart';
 import 'scripture_links.dart';
 import '../data/scripture_reference.dart';
+import '../data/ad_policy.dart';
+import '../state/ads_controller.dart';
+import 'policy_banner.dart';
 import 'settings.dart';
 
 Future<Json> publicationRequest(
@@ -102,27 +106,6 @@ class _PublicationsShelfState extends State<PublicationsShelf>
             ),
             Text(state.t('Choose a book. Your place is saved as you read.')),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey('book-language:${state.language}'),
-              initialValue: state.language,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: state.t('Language')),
-              items: [
-                for (final language in languageNames.entries)
-                  DropdownMenuItem(
-                    value: language.key,
-                    child: Text(
-                      language.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) state.setLanguage(value);
-              },
-            ),
-            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -257,6 +240,7 @@ class _PublicationTile extends StatelessWidget {
       ],
     );
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(
@@ -266,15 +250,15 @@ class _PublicationTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: grid
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
-                      child: BookCover(state: state, book: book, width: 110),
+                      child: BookCover(state: state, book: book, width: 88),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     text,
                   ],
                 )
@@ -389,7 +373,10 @@ class PublicationDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _read(
               context,
-              state.storage.getInt('publication:${book['id']}') ?? 1,
+              math.max(
+                state.storage.getInt('publication:${book['id']}') ?? 1,
+                math.max(1, number(book, 'firstTextPage')),
+              ),
             ),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(
@@ -416,8 +403,14 @@ class PublicationDetails extends StatelessWidget {
         Text(
           state.t(
             book['availability'] == 'readable'
-                ? 'Adjust text size and appearance while reading. The source wording is preserved.'
-                : 'In-app reading awaits permission for this edition.',
+                ? (book['textValidation'] is Map &&
+                          field(
+                            Map<String, dynamic>.from(book['textValidation']),
+                            'method',
+                          ).startsWith('tesseract')
+                      ? 'Text recognized from a scan. Some words may need correction.'
+                      : 'Adjust text size and appearance while reading. The source wording is preserved.')
+                : 'Text for this book is being prepared.',
           ),
           style: const TextStyle(height: 1.7),
         ),
@@ -461,6 +454,8 @@ class _PublicationReaderState extends State<PublicationReader> {
   final scroll = ScrollController();
   final List<TapGestureRecognizer> referenceGestures = [];
   Json? currentBook;
+  late final ads = AdsController(state.api);
+  bool loading = true;
   AppState get state => widget.state;
   Json get entry => {
     'id': 'publication:${widget.bookId}:$page',
@@ -482,6 +477,7 @@ class _PublicationReaderState extends State<PublicationReader> {
     'sourceSha256': field(currentBook ?? {}, 'sourceSha256'),
   };
   Future<Json> load() async {
+    loading = true;
     final data = await publicationRequest(state, 'page', {
       'id': widget.bookId,
       'page': '$page',
@@ -489,11 +485,13 @@ class _PublicationReaderState extends State<PublicationReader> {
     currentBook = Map<String, dynamic>.from(data['book']);
     await state.storage.setInt('publication:${widget.bookId}', page);
     await state.record(entry);
+    loading = false;
     return data;
   }
 
   @override
   void dispose() {
+    ads.dispose();
     for (final gesture in referenceGestures) {
       gesture.dispose();
     }
@@ -502,6 +500,8 @@ class _PublicationReaderState extends State<PublicationReader> {
   }
 
   void go(int value) {
+    ads.deactivate();
+    loading = true;
     setState(() => page = value);
     if (scroll.hasClients) scroll.jumpTo(0);
   }
@@ -571,7 +571,14 @@ class _PublicationReaderState extends State<PublicationReader> {
                 child: (content['paragraphs'] as List? ?? []).isEmpty
                     ? EmptyReading(
                         state: state,
-                        messageKey: 'Text for this page is being prepared.',
+                        messageKey:
+                            page < number(book, 'firstTextPage') ||
+                                [
+                                  'blank',
+                                  'illustration',
+                                ].contains(content['textStatus'])
+                            ? 'This page contains no text.'
+                            : 'Text for this page is being prepared.',
                       )
                     : ReadingSelection(
                         state: state,
@@ -594,6 +601,19 @@ class _PublicationReaderState extends State<PublicationReader> {
                                       height: 1.5,
                                     ),
                                   ),
+                                  if (content['textStatus'] == 'ocr')
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Text(
+                                        state.t(
+                                          'Text recognized from a scan. Some words may need correction.',
+                                        ),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    ),
                                   const SizedBox(height: 24),
                                   for (final text
                                       in (content['paragraphs'] as List? ?? []))
@@ -623,6 +643,36 @@ class _PublicationReaderState extends State<PublicationReader> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      PolicyBanner(
+                        controller: ads,
+                        eligibility: AdEligibility(
+                          placementKey: '${widget.bookId}:$page',
+                          contentLanguages: {
+                            field(book, 'languageCode'),
+                            state.language,
+                          },
+                          rightsApproved:
+                              book['rights'] is Map &&
+                              book['rights']['status'] == 'authorized' &&
+                              book['rights']['appRedistribution'] == true,
+                          // Content permission is separate from advertising
+                          // review. Unreviewed pages never request Google ads.
+                          placementApproved:
+                              content['advertising'] is Map &&
+                              content['advertising']['placement'] ==
+                                  'book-reader-footer',
+                          policyReviewed:
+                              content['advertising'] is Map &&
+                              content['advertising']['policyReviewed'] == true,
+                          audienceReviewed:
+                              content['advertising'] is Map &&
+                              content['advertising']['audienceReviewed'] ==
+                                  true,
+                          hasContent:
+                              !loading &&
+                              (content['paragraphs'] as List? ?? []).isNotEmpty,
+                        ),
+                      ),
                       LinearProgressIndicator(value: page / count),
                       const SizedBox(height: 6),
                       Row(

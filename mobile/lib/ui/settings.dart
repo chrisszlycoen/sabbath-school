@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/app_fonts.dart';
-import '../data/bible_selection.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
@@ -258,6 +257,8 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 24),
+          SectionHeading(state.t('Privacy')),
           Card(
             child: ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
@@ -284,31 +285,8 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
-          SectionHeading(state.t('Sources & licensing')),
-          Text(
-            state.t(
-              'Published texts keep their original wording and attribution.',
-            ),
-            style: const TextStyle(height: 1.7),
-          ),
-          TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => SourcesPage(state: state),
-              ),
-            ),
-            child: Text(state.t('Sources & licensing')),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: () => showLicensePage(
-              context: context,
-              applicationName: 'SabbathLight',
-            ),
-            child: Text(state.t('Font licenses')),
-          ),
-          const Text('SabbathLight · 1.6.0', style: TextStyle(fontSize: 13)),
+          const SizedBox(height: 24),
+          const Text('SabbathLight · 1.6.1', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
@@ -435,52 +413,5 @@ class _AppearancePicker extends StatelessWidget {
           ),
         ),
     ],
-  );
-}
-
-class SourcesPage extends StatelessWidget {
-  const SourcesPage({super.key, required this.state});
-  final AppState state;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(state.t('Sources & licensing'))),
-    body: RequestView(
-      state: state,
-      cacheKey: '${state.server}:sources',
-      load: () => state.api.catalogue(state.language),
-      builder: (data) => ListView(
-        padding: pagePadding,
-        children: [
-          Text(
-            state.t(
-              'Published texts keep their original wording and attribution.',
-            ),
-            style: const TextStyle(fontSize: 18, height: 1.6),
-          ),
-          for (final item in [
-            ...records(data['translations']),
-            ...records(data['collections']),
-          ]) ...[
-            SectionHeading(
-              item.containsKey('verseCount')
-                  ? bibleDisplayName(item)
-                  : field(item, 'name'),
-            ),
-            SourceNote(state: state, data: item),
-          ],
-          SectionHeading(state.t('Sabbath School')),
-          Text(
-            state.t(
-              'Published lessons in your language, direct from Adventech.',
-            ),
-            style: const TextStyle(height: 1.6),
-          ),
-          TextButton(
-            onPressed: () => openPublishedLink('https://absg.adventist.org/'),
-            child: const Text('Adult Bible Study Guide · Adventech'),
-          ),
-        ],
-      ),
-    ),
   );
 }

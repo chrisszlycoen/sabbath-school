@@ -1,88 +1,58 @@
-# Multilingual study delivery — 4 December 2026
+# SabbathLight 1.6.1 repair — 4 December 2026
 
-Release integration on `codex/android-release-1-6-0`, based on the latest 1.5.3 source (`9022f02`). No deployment, Google Play upload, database migration, production advertising or remote content publication was performed. Server work is paused following the user's concern about the unrelated Diamond Hardware service. The read-only SSH connection timed out before login.
+## Result and deployment
 
-## Delivered behavior
+The 1.6.0 app expected multilingual catalogue, reading-availability and cover fields that the live 1.5.3 backend did not provide. The old server ignored book-language queries, and the new AI routes were absent. This repair updates both sides, preserves the existing database and records the backend version/source revision in `/api/health`.
 
-- Books follow the selected app language. Hymns use English for English/French and Kinyarwanda for Kinyarwanda/Kiswahili. Existing saved editions remain accessible from saved items; language changes do not delete them.
-- Persistent grid/list library, default grid, responsive covers, author/collection/language filters, complete titles on details, saved page progress and adjustable line spacing. Authorized covers use the edition's extracted cover. Pending editions show a neutral book icon.
-- Text reader with page/chapter navigation, search, bookmarks, scripture links and source-aware selection. No original PDF/page reading option. Unusable text shows a preparation message.
-- “Summarise lesson” generates a separate labelled study aid for the selected day's published lesson. The original lesson stays intact. Kinyarwanda “Amakuru y’ahandi” retrieves the matching English Inside Story and translates the whole story through Groq. Errors offer retry without displaying an English fallback.
-- Four-language scripture aliases, ranges, disjoint groups and cross-chapter previews. Every requested passage is resolved; missing middle verses fail rather than silently returning a partial passage. Full chapter navigation preserves the reading route beneath it.
-- Copy, highlight, text sharing and new/existing notebook selection. Bible selections can span verse widgets. Saving retains the full quotation, edition, language, book, chapter and range. Book selections retain edition, source hash, chapter and page. Lesson selections retain day/story selection and source URL. Notebook editing preserves source metadata and offers “Open source passage”. Disable Focus mode in lessons to select text; Focus mode retains section-swipe navigation.
-- Compact privacy information in Settings. Google ads remain disabled; only test identifiers are present.
+The live backend is `rcasda-app:1.6.1`, source `19c548dd4e77de5fcada41f0dbc57d1c1a7b30ac`, deployed on 4 December 2026. Public HTTPS checks passed for all 36 readers/covers, existing Bible, hymn/audio, lesson and plan flows, and real source-reviewed AI results. All 16 other running services retained their container IDs, images and start times; the Diamond Hardware application and database were unchanged. SabbathLight remains its separate `rcasda` Compose project. The former 1.5.3 image/configuration and original library remain available for rollback. A private database backup was restored successfully in an isolated temporary database containing all 22 tables. No database migration is required.
 
-## Bugs addressed
+## Reading and layout
 
-1. The local key form's no-referrer policy produced a rejected form origin; browser preconnects could also occupy its single-thread server. The setup now uses same-origin referrers and a threaded loopback server, and offers a native password popup. A lock makes saving one-use. The supplied key was saved with owner-only file access and verified with Groq; it was not printed or embedded in Flutter.
-2. Reference handling previously rejected manual cross-chapter ranges and required choosing one reference from a group. The preview now resolves the complete group.
-3. Independent Bible selection regions prevented continuous selection across verses. One chapter selection region fixes that. Partial first-verse selections are matched against the displayed text; repeated ambiguous fragments retain a chapter location rather than inventing a range.
-4. Notebook editor blocks discarded source metadata. They now retain it through editing and reopening.
-5. The current Google ads Android dependency uses Kotlin 2.3 metadata. Android Kotlin configuration was updated with the typed compiler-options DSL; see validation below for build status.
+- App language is the only language choice. The separate book-language dropdown is removed. Books follow the app language; hymns use English for English/French and Kinyarwanda for Kinyarwanda/Kiswahili.
+- Compact book cards retain the exact source covers. A 32-pixel gap separates the shelf from the notebook card. Existing list/grid preference, filters, saved items, notebook redesign, audio and content-loading improvements remain.
+- Cover serving supports both the existing `1.webp` and new `cover.webp` filenames. Cover availability is independent of text recognition. The catalogue reports actual prepared-file readiness; it never advertises a missing edition as readable.
+- Existing supplied Kinyarwanda embedded text migrates without requiring a flag introduced after those editions were originally verified. Exact source hashes, page counts, numbering and paragraph structures remain checked. Readers start at the first prepared text page, including saved progress left on an old cover page.
+- Original PDF/page viewing remains absent. Blank/illustration pages are distinguished from missing text. Copy, highlights, sharing, complete scripture ranges, source-aware notebooks and reading progress remain supported.
+- Privacy has its own spaced section after device history. Font and source acknowledgements remain available inside the collapsed section on the Privacy page; they no longer occupy the main Settings list or interrupt startup.
 
-## Publications and exact-edition limitations
+## Editions and permission confirmation
 
-`content/publications/editions.json` registers 36 editions: English 9, French 9, Kinyarwanda 13, Kiswahili 5. The nine requested Ellen White works have shared master IDs across language editions. Matching a work does not prove identical wording, chapter/page pagination, completeness or translation. The condensed Kiswahili Great Controversy is a separate edition.
+The owner explicitly confirmed permission to use these books and covers. The 36 exact edition hashes now reference the owner declaration in `publication-authorization.md`. This is an owner confirmation, not an independently verified publisher licence or a claim that free downloads imply redistribution rights. No private permission letters or credentials are published.
 
-The 23 downloaded PDFs remain in `/home/code888/Documents/Adventist/{English,French,Swahili}` and were copied into ignored `content/cache/staged-editions`. Their hashes were checked. Embedded text and original cover images were extracted privately from 10,329 PDF pages. 106 low-text pages require inspection; blank covers/legal pages may be among them. No missing religious text was generated. All staged books have `textValidated: false`.
+| Language | Registered/prepared editions |
+| --- | --- |
+| Kinyarwanda | 13 |
+| English | 9 |
+| French | 9 |
+| Kiswahili | 5 |
 
-| Requested work | English / French | Kiswahili downloaded |
-| --- | --- | --- |
-| Prophets and Kings | Both | No usable complete source confirmed |
-| Patriarchs and Prophets | Both | Not obtained |
-| Last Day Events | Both | Not obtained |
-| Acts of the Apostles | Both | Matendo ya Mitume |
-| Great Controversy | Both | Ushindi wa Upendo wa Mungu; separate condensed Vita Kuu |
-| Steps to Christ | Both | Hatua Za Ukamilifu Katika Kristo |
-| Education | Both | Not obtained |
-| Messages to Young People | Both | Not obtained |
-| Desire of Ages | Both | Tumaini la Vizazi Vyote |
+The Kiswahili set covers four requested works, with a separate condensed Great Controversy edition. Missing works have not been invented or silently substituted. The additional Kinyarwanda Daniel works, Seventh-day Adventists Believe and Ten Days of Prayer remain distinct resources; corresponding English/French additions were investigated but are not included in these nine-book sets.
 
-The 13 existing Kinyarwanda records identify nine corresponding Ellen White works and four additional resources: A. L. Hands's *Danyeli n’Ibyahishuwe*, Uriah Smith's *Ubusobanuro bwa Daniyeli n’Ibyahishuwe*, *Ibyo Abadiventiste b’Umunsi wa Karindwi Bizera*, and *Iminsi Icumi y’Amasengesho · 2025*. The two Daniel works are distinct. Their original PDFs were unavailable locally, so title-page verification and OCR of existing scanned editions remain incomplete. Their existing metadata is preserved without claiming a fresh title-page audit.
+All 10,329 pages from the 23 downloaded PDFs were re-extracted and compared with the exact source word sequences and page counts. The old 50-character threshold was removed so short headings and page-number text are retained. Image-only pages in those files were covers. Only prepared JSON text and original covers are deployed; source PDFs remain private.
 
-## Rights findings and further sources
+The three scanned Kinyarwanda editions contain 1,263 pages. An isolated Tesseract Latin-script job retains a source-image hash, recognized paragraphs and confidence diagnostics for every page. Its text is identified as recognized scan text in the reader and details. Structural completion and source-image hashes do not establish perfect transcription: visual samples revealed recognition errors, and native proofreading/correction remains required. No AI was used to invent or rewrite book text. The original private scans and audit data are retained for correction.
 
-The downloaded modern EGW files grant personal use; free download does not establish app redistribution, translation, illustration or cover permissions. All 36 registered editions remain pending. The API denies book text, search and covers unless a permission/public-domain record permits app distribution, references HTTPS evidence, matches the exact PDF hash, and the prepared book's text has been validated. Covers have an additional permission gate. Existing Kinyarwanda editions also need evidence; deploying this change will block their unverified in-app text. Saved items are preserved, but cannot bypass a rights gate.
+The prepared library contains 15,625 numbered pages and 36 original covers. Staging and public HTTPS checks read each edition's first text, middle and final pages and validated every cover's WebP bytes and source metadata.
 
-- [White Estate legal notice](https://whiteestate.org/legal-notice/) and [electronic publication licence](https://whiteestate.org/legal-notice/eula/) are the relevant starting points for the downloaded EGW editions. Ministry mirrors are not independently proof of permission from the underlying rights holder. A ministry PDF's sharing statement was recorded, but commercial app/cover authority remains unresolved.
-- [Project Gutenberg's Ellen White catalogue](https://www.gutenberg.org/ebooks/author/31602) identifies English *Education* [62102](https://www.gutenberg.org/ebooks/62102), *Great Controversy* [25833](https://www.gutenberg.org/ebooks/25833), and *Patriarchs and Prophets* [79498](https://www.gutenberg.org/ebooks/79498). Gutenberg describes these editions as public domain in the USA. They are promising separate source editions, not a licence for the modern EGW PDFs. Territorial status, Gutenberg licence/trademark terms, exact source text, covers and page mapping must be reviewed before substituting them.
-- [Library of Congress's Uriah Smith record](https://www.loc.gov/item/45034000/) identifies an 1897 English *Daniel and the Revelation*. Its selected digitized books collection has a [public-domain reuse statement](https://www.loc.gov/collections/selected-digitized-books/about-this-collection/rights-and-access/). This is a candidate for a separate English edition; it does not authorize a modern Kinyarwanda translation or A. L. Hands's different work.
-- The [official Ten Days of Prayer 2025 archive](https://www.tendaysofprayer.org/2025) supplies English and French download packages for *But When You Pray…*, January 8–18, 2025. These additional packages were identified, not imported or licensed for app advertising. No English/French *Seventh-day Adventists Believe* edition with established app redistribution permission was obtained.
-- [Copyright Office guidance on new versions](https://www.copyright.gov/circs/circ14.pdf) explains why new material and translations require a separate assessment. Publisher permission for AI translation of Inside Story and sending published text to Groq must also be established before public release.
+## AI operation and quality
 
-For each book, review the private `book.json`, compare paragraphs/headings with the exact PDF, OCR only image-only pages with an appropriate language model, and proofread. Record permission and cover scope against its hash, set `textValidated` only after review, then copy only approved prepared text and approved cover into the read-only publications mount. Do not deploy private source PDFs or the entire staging folder. No OCR or text approval was fabricated in this delivery.
+The private Groq key is configured only on the backend. Default model: `openai/gpt-oss-120b`. Summaries are labelled study aids and do not replace the published lesson. Kinyarwanda Inside Story uses the matching complete English story and the requested title “Amakuru y’ahandi”. Other languages use their official published story.
 
-## Groq operation
+Generation uses strict structured output, preserves the required paragraph structure, removes Markdown stars/backticks and renders continuous readable paragraphs. Whole stories retain paragraph order and numeric facts. A separate source comparison checks faithfulness, coverage and target-language quality. A failed result receives at most one checked revision per request; rejected text is never returned or cached as an approved result. Kinyarwanda terminology guidance addresses observed mistranslations of Easter, revival meetings and quantities; proper names are not treated as English fallback prose.
 
-`GROQ_API_KEY` is private in ignored `.env.local` (mode 0600). It is configured locally, not on the VPS. Reopen setup with `python3 scripts/setup-groq.py --popup`; the browser variant prints a one-use loopback link. Never paste a key in chat or a mobile settings screen.
+Real provider checks passed an English summary, a corrected Kinyarwanda summary and the full nine-paragraph Kinyarwanda Inside Story. These checks caught actual incomplete/mistranslated proposals before accepting corrected text. Automated source comparison still cannot guarantee semantic accuracy or replace native-language editorial review.
 
-Default: [`openai/gpt-oss-120b`](https://console.groq.com/docs/model/openai/gpt-oss-120b), configurable with `GROQ_MODEL`. `STUDY_AI_DISABLED=true` stops new AI responses. Source text is limited to published selections resolved by the server; clients cannot submit arbitrary prompts or notebook text. Input is never truncated. Translation output must preserve paragraph count and numeric facts; this catches some omissions, not mistranslations. Responses are schema-validated and HTML-escaped. Native Kinyarwanda editorial review is still required.
+Requests have a 75-second generation/review deadline, three concurrent jobs, a default 100 uncached jobs per process/UTC day, a private, source-keyed 24-hour successful-result cache that survives container restarts, and bounded retries for short provider rate limits. Private correction feedback survives a rate-limited retry for ten minutes in a bounded in-memory cache. Concurrency, quota and correction feedback are process-local; approved results are stored atomically with owner-only access in the dedicated study-cache volume. This is not a durable multi-server billing limit. Provider project limits and review remain relevant before scaling.
 
-The process coalesces matching work, caches successful output for 24 hours, permits three concurrent generations and defaults to 100 uncached generations per UTC day. `GROQ_DAILY_GENERATIONS` can reduce the limit (hard maximum 1,000). This is a per-process guard, not a durable shared billing limit: restarts reset it. Before exposure, set Groq project spend/rate limits and a shared per-client/overall ingress quota, especially with multiple replicas. No provider error bodies or credentials are logged by the new code.
+## Advertising
 
-The VPS Compose configuration accepts the key/model privately, and the ingress script includes `/api/study/v1` plus `/api/ads/config` with a 90-second read timeout. It was edited, not executed. Provision the VPS credential without copying all local environment settings, deploy the backend before the app, and verify unavailable source lessons return an explicit error. No database changes are required.
+The reader footer is wired to the central policy controller, but production serving remains disabled and no supplied page has received advertising approval. Only official test identifiers are present. Book permission alone cannot enable ads. Actual content/app languages, nonempty text, per-page placement/policy/audience approval, remote configuration and UMP consent all remain required. Kinyarwanda, Kiswahili, mixed-language, loading and personal screens cannot request ads.
 
-## Validation
+SDK platform-channel tests cover consent before initialization, the official test banner/non-personalized request, remote kill/denied consent, stale responses and blocked-language transitions. Stable rebuilds no longer reload banners, and resuming a route rechecks eligibility. This is integration testing with a simulated native side, not proof of a real ad received on a device. See `admob-preparation.md` for publisher configuration still required.
 
-- Flutter analysis passed; the integrated release suite passed all 227 tests, including multilingual navigation, complete ranges, notebook source persistence, legacy bookmarks following the active Bible language, language rules, layout persistence and advertising gates.
-- Backend lint, TypeScript and optimized Next.js production build passed.
-- All six backend test files passed: mobile API, study/rights, Sabbath backgrounds, notebooks, hymn sections and hymn recordings. Study checks include omission/numeric validation, markup escaping, private configuration, caching/coalescing and provider failures.
-- Real local API checks passed: catalogues returned 13/9/9/5 records for rw/en/fr/sw; an unapproved book page returned 404; ads returned disabled; Groq returned an English lesson summary and a Kinyarwanda Inside Story. The latter passed the complete-paragraph/numeric checks and uses the requested “Amakuru y’ahandi” title. This is an integration test, not native-language editorial approval.
-- Android device/emulator testing remains blocked: no physical Android device was connected, and the Pixel emulator reported insufficient disk space. Do not claim an emulator/device pass.
-- Signing credentials and source PDFs are excluded from Git. A tracked-file credential scan found documentation password placeholders, not live credentials. The new key remains ignored. Generated build output is not part of the commits.
+## Validation and release artifact
 
-## Android test candidate
-
-Signed arm64 Android test candidate built successfully: version 1.6.0, versionCode 4012 (greater than the previous arm64 release's 4011), application ID `rw.rcasda.app`, minimum Android API 24 and target API 36. Its signing certificate matches the previous release. Advertising ID and Android advertising-services permissions are absent from the final APK. This candidate has not been installed on a device or published.
-
-The live SabbathLight API still lacks the new study and advertising configuration endpoints. The downloaded book editions remain blocked by rights and text-validation gates. Consequently, the APK is a test candidate, not a completed public release. Updating only the separate SabbathLight service must be explicitly scoped with the user before server work resumes; no change to the Diamond Hardware application is intended or authorized by this release work.
-
-## Release decisions still required
-
-Publication/translation/cover permissions and text review, native-language editorial approval, a public privacy-policy URL and controller contact/retention details, current Play Data safety/AI-content assessment, native-library compatibility checks, physical device verification and a separate AdMob review remain open. Advertising preparation is detailed in `admob-preparation.md`. Neither this work nor a free-download source guarantees Google Play or AdMob approval.
-
-## Main changed files
-
-Backend: `app/api/study/v1/route.ts`, `lib/groq-study.ts`, `lib/adventech.ts`, `app/api/library/v1/route.ts`, `lib/publication-rights.ts`, `content/publications/editions.json`, `app/api/ads/config/route.ts`. Preparation/deployment: `scripts/setup-groq.py`, `scripts/stage-publication-editions.py`, `ops/vps/compose.yaml`, `ops/vps/publish-api.py`, `.dockerignore`, `tsconfig.json`.
-
-Flutter: study/publication/Bible/hymn/settings/notebook screens, `reading_selection.dart`, `scripture_preview.dart`, `scripture_passages.dart`, `scripture_reference.dart`, `study_supplements.dart`, `app_state.dart`, `api_client.dart`, `ad_policy.dart`, `ads_controller.dart`, `policy_banner.dart`, `privacy.dart`, Android/iOS ads configuration and dependency lockfile. Four language assets and relevant backend/Flutter tests were updated. Existing unrelated working changes were preserved.
+- Flutter analysis passed and the integrated suite passed all 234 tests, including new language/layout/privacy and advertising-controller regressions.
+- All seven backend test files passed; TypeScript and lint passed. New tests reject wrong edition hashes/incomplete files, preserve legacy text and covers, remove Markdown, reject unsupported AI claims, and retain checked revision feedback across provider limits.
+- The signed arm64 APK is version 1.6.1, versionCode 4013, application ID `rw.rcasda.app`, minimum API 24 and target API 36. Its certificate matches previous releases and its version code permits upgrading 1.6.0. Credential checks passed. No source PDFs, backend key or signing files are bundled.
+- No physical Android device is connected. A physical-device test and actual test-ad/network inspection have not been performed. Google Play submission, public privacy-policy/controller details, Data safety, audience/native-library and AdMob account approval checks remain separate work. No Google Play upload or live advertising is performed by this repair.

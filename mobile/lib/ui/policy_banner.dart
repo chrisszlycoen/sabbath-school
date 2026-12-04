@@ -46,7 +46,9 @@ class _PolicyBannerState extends State<PolicyBanner>
   void didUpdateWidget(PolicyBanner old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) old.controller.deactivate();
-    if (route?.isCurrent == true) {
+    if (route?.isCurrent == true &&
+        (old.controller != widget.controller ||
+            old.eligibility != widget.eligibility)) {
       widget.controller.setScreen(widget.eligibility);
     }
   }
@@ -59,7 +61,11 @@ class _PolicyBannerState extends State<PolicyBanner>
   void didPop() => widget.controller.deactivate();
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) widget.controller.deactivate();
+    if (state == AppLifecycleState.resumed && route?.isCurrent == true) {
+      widget.controller.setScreen(widget.eligibility);
+    } else {
+      widget.controller.deactivate();
+    }
   }
 
   @override

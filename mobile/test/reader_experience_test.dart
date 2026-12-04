@@ -15,7 +15,7 @@ import 'package:rca_sda_mobile/ui/common.dart';
 import 'package:rca_sda_mobile/ui/hymn_audio.dart';
 import 'package:rca_sda_mobile/ui/library.dart';
 import 'package:rca_sda_mobile/ui/readers.dart';
-import 'package:rca_sda_mobile/ui/source_notice.dart';
+import 'package:rca_sda_mobile/ui/sources.dart';
 
 const editions = [
   {
@@ -71,8 +71,10 @@ const editions = [
 
 Future<AppState> load(String language, {List<Uri>? requests}) async {
   SharedPreferences.setMockInitialValues({
+    // Layout tests start after the welcome; its timing has dedicated tests.
+    'sabbathWelcome': '2026-12-04T16:00:00Z',
     'language': language,
-    sourceNoticeKey: true,
+    'sourceNoticeSeen:v1': true,
     'bibleEdition:$language': 'web',
   });
   final state = await AppState.load();
@@ -371,29 +373,42 @@ void main() {
 
   for (final language in languageNames.keys) {
     testWidgets(
-      '$language source notice appears once and remains available from Settings',
+      '$language starts without a licensing popup and source details remain in Privacy',
       (tester) async {
         final state = (await tester.runAsync(() => load(language)))!;
-        await state.storage.remove(sourceNoticeKey);
-        await tester.pumpWidget(RcaApp(state: state));
-        await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.text(state.t('Sources & licensing')), findsOneWidget);
-        await tester.tap(find.text(state.t('Continue')));
-        await tester.pumpAndSettle();
-        expect(state.storage.getBool(sourceNoticeKey), isTrue);
-        await tester.pumpWidget(const SizedBox.shrink());
+        await state.storage.remove('sourceNoticeSeen:v1');
         await tester.pumpWidget(RcaApp(state: state));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
         await tester.tap(find.byIcon(Icons.tune_rounded));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.widgetWithText(TextButton, state.t('Sources & licensing')),
+          find.byIcon(Icons.privacy_tip_outlined),
           250,
           scrollable: find.byType(Scrollable).last,
         );
-        expect(find.text(state.t('Sources & licensing')), findsWidgets);
+        await Scrollable.ensureVisible(
+          tester.element(find.byIcon(Icons.privacy_tip_outlined)),
+          alignment: .5,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.privacy_tip_outlined));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.byType(ExpansionTile), 250);
+        await tester.tap(find.byType(ExpansionTile));
+        await tester.pumpAndSettle();
+        final sources = find.byWidgetPredicate(
+          (widget) =>
+              widget is ListTile &&
+              widget.trailing is Icon &&
+              widget.title is Text &&
+              (widget.title as Text).data == state.t('Sources & licensing'),
+        );
+        await Scrollable.ensureVisible(tester.element(sources), alignment: .5);
+        await tester.pumpAndSettle();
+        await tester.tap(sources);
+        await tester.pumpAndSettle();
+        expect(find.byType(SourcesPage), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
         state.api.close();
         state.dispose();
