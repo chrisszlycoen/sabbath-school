@@ -59,7 +59,11 @@ class AdsController extends ChangeNotifier {
       return;
     }
     final generation = _generation;
-    if (!await _readRemote() || generation != _generation || _disposed) return;
+    if (!await _readRemote(generation) ||
+        generation != _generation ||
+        _disposed) {
+      return;
+    }
     final consent = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
@@ -115,14 +119,16 @@ class AdsController extends ChangeNotifier {
     await ad.load();
     if (generation != _generation || _disposed || !_remoteEnabled) return;
     _refresh = Timer.periodic(const Duration(seconds: 30), (_) async {
-      if (!await _readRemote()) deactivate();
+      if (!await _readRemote(generation) && generation == _generation) {
+        deactivate();
+      }
     });
   }
 
-  Future<bool> _readRemote() async {
+  Future<bool> _readRemote(int generation) async {
     try {
       final config = await api.get('/api/ads/config');
-      if (_disposed) return false;
+      if (_disposed || generation != _generation) return false;
       _remoteEnabled =
           config['disabled'] == false &&
           config['testEnabled'] == true &&
@@ -131,7 +137,7 @@ class AdsController extends ChangeNotifier {
       _expiry = Timer(const Duration(seconds: 60), deactivate);
       return _remoteEnabled;
     } catch (_) {
-      _remoteEnabled = false;
+      if (generation == _generation) _remoteEnabled = false;
       return false;
     }
   }

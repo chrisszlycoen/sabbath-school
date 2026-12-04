@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'sources.dart';
 
 class PrivacyPage extends StatelessWidget {
   const PrivacyPage({super.key, required this.state});
@@ -24,6 +25,31 @@ class PrivacyPage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 20),
             child: Text(state.t(message), style: readingStyle(state)),
           ),
+        const Divider(height: 32),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(state.t('Sources & licensing')),
+          children: [
+            ListTile(
+              title: Text(state.t('Sources & licensing')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => SourcesPage(state: state),
+                ),
+              ),
+            ),
+            ListTile(
+              title: Text(state.t('Font licenses')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'SabbathLight',
+              ),
+            ),
+          ],
+        ),
       ],
     ),
   );

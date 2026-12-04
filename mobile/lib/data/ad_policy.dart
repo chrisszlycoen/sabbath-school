@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Advertising decisions use rendered content metadata, never reading history.
 class AdEligibility {
   const AdEligibility({
@@ -25,4 +27,26 @@ class AdEligibility {
       audienceReviewed &&
       hasContent &&
       !personal;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AdEligibility &&
+      setEquals(contentLanguages, other.contentLanguages) &&
+      rightsApproved == other.rightsApproved &&
+      placementApproved == other.placementApproved &&
+      policyReviewed == other.policyReviewed &&
+      audienceReviewed == other.audienceReviewed &&
+      hasContent == other.hasContent &&
+      personal == other.personal;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(contentLanguages),
+    rightsApproved,
+    placementApproved,
+    policyReviewed,
+    audienceReviewed,
+    hasContent,
+    personal,
+  );
 }

@@ -9,7 +9,6 @@ import 'readers.dart';
 import 'settings.dart';
 import 'study.dart';
 import 'page_motion.dart';
-import 'source_notice.dart';
 import 'help.dart';
 
 class HomeShell extends StatefulWidget {
@@ -31,9 +30,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.state.addListener(scheduleExpiry);
     scheduleExpiry();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(showSourceNotice(context, widget.state));
-    });
   }
 
   void scheduleExpiry() {

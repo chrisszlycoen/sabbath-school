@@ -124,6 +124,7 @@ class LibraryPage extends StatelessWidget {
           key: const ValueKey('publications-shelf'),
           state: state,
         ),
+        const SizedBox(height: 32),
         NotebookHomeCard(state: state),
         const SizedBox(height: 24),
         Card(

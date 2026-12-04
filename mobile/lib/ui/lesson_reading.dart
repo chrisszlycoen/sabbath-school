@@ -16,10 +16,12 @@ class LessonReading extends StatefulWidget {
     required this.state,
     required this.html,
     this.source = const {},
+    this.plain = false,
   });
   final AppState state;
   final String html;
   final Json source;
+  final bool plain;
   @override
   State<LessonReading> createState() => _LessonReadingState();
 }
@@ -80,6 +82,23 @@ class _LessonReadingState extends State<LessonReading> {
     final sections = lessonSections(prepared);
     final labels = scriptureAnchorLabels(prepared);
     final colors = Theme.of(context).colorScheme;
+    if (widget.plain) {
+      return ReadingSelection(
+        state: state,
+        source: widget.source,
+        child: HtmlWidget(
+          prepared,
+          customStylesBuilder: state.fontFamily == null
+              ? null
+              : (_) => {'font-family': state.fontFamily!},
+          textStyle: readingStyle(state),
+          onTapUrl: (url) async {
+            await openScriptureLink(context, state, url, labels);
+            return true;
+          },
+        ),
+      );
+    }
     if (sections.isEmpty) return const SizedBox.shrink();
     Widget card(int index) {
       final html = HtmlWidget(

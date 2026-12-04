@@ -518,5 +518,8 @@
   "AI summaries and translated stories use published study text sent to Groq. Your notebooks and reading history are not sent to Groq.": "Les résumés et récits traduits par IA utilisent le texte d’étude publié envoyé à Groq. Vos carnets et votre historique de lecture ne sont pas envoyés à Groq.",
   "AI text can contain mistakes. Check important details with the published lesson and a trusted reader of the language.": "Le texte produit par IA peut contenir des erreurs. Vérifiez les points importants dans la leçon publiée et auprès d’une personne maîtrisant la langue.",
   "Sharing sends the selected text to the app or service you choose.": "Le partage envoie le texte sélectionné à l’application ou au service de votre choix.",
-  "Advertising is currently disabled.": "Les publicités sont actuellement désactivées."
+  "Advertising is currently disabled.": "Les publicités sont actuellement désactivées.",
+  "Text for this book is being prepared.": "Le texte de ce livre est en cours de préparation.",
+  "This page contains no text.": "Cette page ne contient pas de texte.",
+  "Text recognized from a scan. Some words may need correction.": "Texte reconnu à partir d’un document numérisé. Certains mots peuvent nécessiter une correction."
 }

@@ -189,6 +189,11 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: SettingsPage(state: state)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Contact us'), 400);
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Contact us')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Contact us'));
     await tester.pumpAndSettle();
     expect(find.byType(HelpPage), findsOneWidget);

@@ -102,27 +102,6 @@ class _PublicationsShelfState extends State<PublicationsShelf>
             ),
             Text(state.t('Choose a book. Your place is saved as you read.')),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey('book-language:${state.language}'),
-              initialValue: state.language,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: state.t('Language')),
-              items: [
-                for (final language in languageNames.entries)
-                  DropdownMenuItem(
-                    value: language.key,
-                    child: Text(
-                      language.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) state.setLanguage(value);
-              },
-            ),
-            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -257,6 +236,7 @@ class _PublicationTile extends StatelessWidget {
       ],
     );
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(
@@ -266,15 +246,15 @@ class _PublicationTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: grid
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
-                      child: BookCover(state: state, book: book, width: 110),
+                      child: BookCover(state: state, book: book, width: 88),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     text,
                   ],
                 )
@@ -389,7 +369,10 @@ class PublicationDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _read(
               context,
-              state.storage.getInt('publication:${book['id']}') ?? 1,
+              state.storage.getInt('publication:${book['id']}') ??
+                  (number(book, 'firstTextPage') > 0
+                      ? number(book, 'firstTextPage')
+                      : 1),
             ),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(
@@ -416,8 +399,14 @@ class PublicationDetails extends StatelessWidget {
         Text(
           state.t(
             book['availability'] == 'readable'
-                ? 'Adjust text size and appearance while reading. The source wording is preserved.'
-                : 'In-app reading awaits permission for this edition.',
+                ? (book['textValidation'] is Map &&
+                          field(
+                            Map<String, dynamic>.from(book['textValidation']),
+                            'method',
+                          ).startsWith('tesseract')
+                      ? 'Text recognized from a scan. Some words may need correction.'
+                      : 'Adjust text size and appearance while reading. The source wording is preserved.')
+                : 'Text for this book is being prepared.',
           ),
           style: const TextStyle(height: 1.7),
         ),
@@ -571,7 +560,13 @@ class _PublicationReaderState extends State<PublicationReader> {
                 child: (content['paragraphs'] as List? ?? []).isEmpty
                     ? EmptyReading(
                         state: state,
-                        messageKey: 'Text for this page is being prepared.',
+                        messageKey:
+                            [
+                              'blank',
+                              'illustration',
+                            ].contains(content['textStatus'])
+                            ? 'This page contains no text.'
+                            : 'Text for this page is being prepared.',
                       )
                     : ReadingSelection(
                         state: state,
@@ -594,6 +589,19 @@ class _PublicationReaderState extends State<PublicationReader> {
                                       height: 1.5,
                                     ),
                                   ),
+                                  if (content['textStatus'] == 'ocr')
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Text(
+                                        state.t(
+                                          'Text recognized from a scan. Some words may need correction.',
+                                        ),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    ),
                                   const SizedBox(height: 24),
                                   for (final text
                                       in (content['paragraphs'] as List? ?? []))
