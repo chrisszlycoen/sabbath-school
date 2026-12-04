@@ -57,6 +57,9 @@ Future<AppState> loadState({
                     'id': 'book:$i',
                     'title': 'Publication $i',
                     'author': 'Test author',
+                    'languageCode': language,
+                    'availability': 'readable',
+                    'collection': 'Test collection',
                     'pageCount': 80,
                   },
               ],
@@ -153,7 +156,7 @@ void main() {
             await tester.tap(find.byIcon(Icons.bookmarks_outlined));
             await tester.pumpAndSettle();
             expect(find.text(state.t('Your library')), findsOneWidget);
-            expect(find.text('Publication 1'), findsNWidgets(2));
+            expect(find.text('Publication 1'), findsOneWidget);
             if (width >= 840) {
               expect(
                 tester.getTopLeft(find.text('Publication 2').last).dx,

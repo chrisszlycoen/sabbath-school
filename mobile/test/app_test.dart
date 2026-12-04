@@ -131,6 +131,10 @@ void main() {
         expect(find.text(state.t('Your library')), findsOneWidget);
         await tester.tap(find.byIcon(Icons.tune_rounded));
         await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(state.t('Reading preferences')),
+          150,
+        );
         expect(find.text(state.t('Reading preferences')), findsOneWidget);
         expect(tester.takeException(), isNull);
         state.api.close();

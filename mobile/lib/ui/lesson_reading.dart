@@ -7,11 +7,19 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'scripture_links.dart';
 import 'page_motion.dart';
+import 'reading_selection.dart';
+import '../data/api_client.dart';
 
 class LessonReading extends StatefulWidget {
-  const LessonReading({super.key, required this.state, required this.html});
+  const LessonReading({
+    super.key,
+    required this.state,
+    required this.html,
+    this.source = const {},
+  });
   final AppState state;
   final String html;
+  final Json source;
   @override
   State<LessonReading> createState() => _LessonReadingState();
 }
@@ -97,7 +105,13 @@ class _LessonReadingState extends State<LessonReading> {
               : colors.surfaceContainerLow,
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: focus ? html : SelectionArea(child: html),
+            child: focus
+                ? html
+                : ReadingSelection(
+                    state: state,
+                    source: widget.source,
+                    child: html,
+                  ),
           ),
         ),
       );

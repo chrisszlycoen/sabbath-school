@@ -8,6 +8,8 @@ import 'package:rca_sda_mobile/data/api_client.dart';
 import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/readers.dart';
 import 'package:rca_sda_mobile/ui/study.dart';
+import 'package:rca_sda_mobile/ui/scripture_preview.dart';
+import 'package:rca_sda_mobile/data/scripture_reference.dart';
 
 void main() {
   for (final fixture in [
@@ -99,7 +101,12 @@ void main() {
               : resource == 'books'
               ? {
                   'books': [
-                    {'id': fixture.book, 'name': 'Published book'},
+                    for (final ref in parseScriptureReferences(fixture.label))
+                      {
+                        'id': scriptureDatabaseIds[ref.book],
+                        'name': 'Published ${ref.book}',
+                        'chapterCount': 150,
+                      },
                   ],
                 }
               : {
@@ -134,23 +141,36 @@ void main() {
       );
       await tester.tapAt(tester.getTopLeft(link) + const Offset(12, 12));
       await tester.pumpAndSettle();
+      final references = parseScriptureReferences(fixture.label);
       if (fixture.choice != null) {
         expect(find.byType(BibleReader), findsNothing);
-        await tester.tap(find.text(fixture.choice!));
-        await tester.pumpAndSettle();
+        expect(find.byType(ScripturePreview), findsOneWidget);
+        final chapters = requests
+            .where((url) => url.queryParameters['resource'] == 'chapter')
+            .toList();
+        expect(
+          chapters.length,
+          references.map((r) => '${r.book}:${r.chapter}').toSet().length,
+        );
+        for (final ref in references) {
+          expect(
+            chapters.any(
+              (url) =>
+                  url.queryParameters['book'] ==
+                      scriptureDatabaseIds[ref.book] &&
+                  url.queryParameters['chapter'] == '${ref.chapter}',
+            ),
+            isTrue,
+          );
+        }
+      } else {
+        final reader = tester.widget<BibleReader>(find.byType(BibleReader));
+        expect(reader.translation, edition['id']);
+        expect(reader.book, fixture.book);
+        expect(reader.chapter, fixture.chapter);
+        expect(reader.firstVerse, fixture.first);
+        expect(reader.lastVerse, fixture.last);
       }
-      final reader = tester.widget<BibleReader>(find.byType(BibleReader));
-      expect(reader.translation, edition['id']);
-      expect(reader.book, fixture.book);
-      expect(reader.chapter, fixture.chapter);
-      expect(reader.firstVerse, fixture.first);
-      expect(reader.lastVerse, fixture.last);
-      final chapter = requests.singleWhere(
-        (url) => url.queryParameters['resource'] == 'chapter',
-      );
-      expect(chapter.queryParameters['translation'], edition['id']);
-      expect(chapter.queryParameters['book'], fixture.book);
-      expect(chapter.queryParameters['chapter'], '${fixture.chapter}');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       state.api.close();

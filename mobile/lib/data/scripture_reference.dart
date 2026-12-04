@@ -291,7 +291,12 @@ List<ScripturePassage> parseScriptureReferences(String value) {
     if (chapter < 1 ||
         endChapter < chapter ||
         endChapter > 200 ||
-        (first != null && first < 1)) {
+        (first != null && first < 1) ||
+        (last != null && last < 1) ||
+        (endChapter == chapter &&
+            first != null &&
+            last != null &&
+            last < first)) {
       continue;
     }
     for (var c = chapter; c <= endChapter; c++) {
@@ -335,7 +340,7 @@ Map<String, String> scriptureAnchorLabels(String html) => {
     match[1]!.replaceAll('&amp;', '&'): match[2]!,
 };
 
-String prepareScriptureHtml(String html) => html.replaceAllMapped(
+String _prepareScriptureAnchors(String html) => html.replaceAllMapped(
   RegExp(r'<a\s[^>]*href="[^"]*"[^>]*>([\s\S]*?)</a>', caseSensitive: false),
   (match) {
     final label = match[1]!;
@@ -348,12 +353,55 @@ String prepareScriptureHtml(String html) => html.replaceAllMapped(
   },
 );
 
+List<({int start, int end, String label})> scriptureTextMatches(String text) {
+  final matches = <({int start, int end, String label})>[];
+  for (final match in _scripturePattern.allMatches(text)) {
+    final start = match.start + match[1]!.length;
+    var end = match.end;
+    if (match[4] != null) {
+      while (true) {
+        final extra = RegExp(
+          r'^\s*,\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?(?=\s*(?:$|[,;.)]|(?:and|et|na)\b))',
+        ).firstMatch(text.substring(end));
+        if (extra == null) break;
+        end += extra.end;
+      }
+    }
+    final label = text.substring(start, end);
+    if (parseScriptureReferences(label).isNotEmpty) {
+      matches.add((start: start, end: end, label: label));
+    }
+  }
+  return matches;
+}
+
+String prepareScriptureHtml(String html) {
+  final anchors = _prepareScriptureAnchors(html);
+  // Match complete anchors before ordinary text nodes to avoid nested links.
+  return anchors.replaceAllMapped(
+    RegExp(r'<a\b[^>]*>[\s\S]*?</a>|<[^>]+>|[^<]+', caseSensitive: false),
+    (node) {
+      final text = node[0]!;
+      if (text.startsWith('<')) return text;
+      final matches = scriptureTextMatches(text);
+      var output = '', offset = 0;
+      for (final match in matches) {
+        output += text.substring(offset, match.start);
+        output +=
+            '<a href="rcasda://bible?reference=${Uri.encodeComponent(match.label)}">${match.label}</a>';
+        offset = match.end;
+      }
+      return output + text.substring(offset);
+    },
+  );
+}
+
 /// Strict, complete input validation for manually entered lookup references.
 /// Lesson links use the tolerant parser above because they may contain prose.
 List<ScripturePassage> parseLookupReferences(String input) {
   final value = input.trim();
   final match = _scripturePattern.firstMatch(value);
-  if (match == null || match.start != 0 || match[1] != '' || match[5] != null) {
+  if (match == null || match.start != 0 || match[1] != '') {
     throw const FormatException('Invalid reference');
   }
   final suffix = value.substring(match.end);

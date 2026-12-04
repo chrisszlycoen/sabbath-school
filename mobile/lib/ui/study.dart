@@ -13,9 +13,12 @@ class StudyPage extends StatefulWidget {
     required this.state,
     this.quarter = '',
     this.lesson = '',
+    this.initialDay = '',
+    this.insideStory = false,
   });
   final AppState state;
-  final String quarter, lesson;
+  final String quarter, lesson, initialDay;
+  final bool insideStory;
   @override
   State<StudyPage> createState() => _StudyPageState();
 }
@@ -39,6 +42,10 @@ class _StudyPageState extends State<StudyPage> {
       ),
       state: state,
       week: data,
+      initialDay: data['lesson']['id'] == widget.lesson
+          ? widget.initialDay
+          : '',
+      insideStory: data['lesson']['id'] == widget.lesson && widget.insideStory,
       onLesson: (value) => setState(() {
         quarter = field(Map<String, dynamic>.from(data['quarter']), 'id');
         lesson = value;
@@ -53,10 +60,14 @@ class _LessonBody extends StatefulWidget {
     required this.state,
     required this.week,
     required this.onLesson,
+    this.initialDay = '',
+    this.insideStory = false,
   });
   final AppState state;
   final Json week;
   final ValueChanged<String> onLesson;
+  final String initialDay;
+  final bool insideStory;
   @override
   State<_LessonBody> createState() => _LessonBodyState();
 }
@@ -64,10 +75,14 @@ class _LessonBody extends StatefulWidget {
 class _LessonBodyState extends State<_LessonBody> {
   late String day;
   bool story = false;
+  bool summary = false;
   @override
   void initState() {
     super.initState();
-    day = field(widget.week, 'selectedDayId').isEmpty
+    story = widget.insideStory;
+    day = RegExp(r'^0[1-7]$').hasMatch(widget.initialDay)
+        ? widget.initialDay
+        : field(widget.week, 'selectedDayId').isEmpty
         ? field(widget.week, 'todayDayId')
         : field(widget.week, 'selectedDayId');
   }
@@ -188,7 +203,10 @@ class _LessonBodyState extends State<_LessonBody> {
               ),
             ),
             TextButton.icon(
-              onPressed: () => setState(() => story = !story),
+              onPressed: () => setState(() {
+                story = !story;
+                summary = false;
+              }),
               icon: Icon(
                 story ? Icons.arrow_back_rounded : Icons.public_rounded,
                 size: 18,
@@ -210,6 +228,7 @@ class _LessonBodyState extends State<_LessonBody> {
                 onSelected: (_) => setState(() {
                   day = field(value, 'id');
                   story = false;
+                  summary = false;
                 }),
               ),
           ],
@@ -225,6 +244,7 @@ class _LessonBodyState extends State<_LessonBody> {
                 field(quarter, 'id'),
                 field(lesson, 'id'),
                 state.language,
+                api: state.api,
               );
             }
             final data = await state.api.get('/api/sabbath-school/day', {
@@ -248,13 +268,82 @@ class _LessonBodyState extends State<_LessonBody> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (data['aiAssisted'] == true)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    state.t('AI translation · Please check important details.'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
               LessonReading(
                 key: ValueKey(
                   '${story ? 'inside-story' : day}:${state.language}',
                 ),
                 state: state,
                 html: field(data, 'contentHtml'),
+                source: {
+                  ...entry,
+                  'day': day,
+                  'insideStory': story,
+                  'sourceUrl': field(data, 'officialUrl'),
+                  'aiAssisted': data['aiAssisted'] == true,
+                  if (data['aiAssisted'] == true) 'model': data['model'],
+                },
               ),
+              if (!story) ...[
+                TextButton.icon(
+                  onPressed: () => setState(() => summary = !summary),
+                  icon: const Icon(Icons.summarize_outlined),
+                  label: Text(
+                    state.t(summary ? 'Hide summary' : 'Summarise lesson'),
+                  ),
+                ),
+                if (summary)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.t(
+                              'AI summary · A study aid, not the published lesson.',
+                            ),
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          const SizedBox(height: 12),
+                          RequestView(
+                            state: state,
+                            cacheKey:
+                                'summary:${state.server}:${state.language}:${quarter['id']}:${lesson['id']}:$day',
+                            load: () => state.api.get('/api/study/v1', {
+                              'resource': 'summary',
+                              'language': state.language,
+                              'quarter': field(quarter, 'id'),
+                              'lesson': field(lesson, 'id'),
+                              'day': day,
+                            }),
+                            builder: (summary) => LessonReading(
+                              state: state,
+                              html: field(summary, 'contentHtml'),
+                              source: {
+                                ...entry,
+                                'day': day,
+                                'title':
+                                    '${state.t('Summarise lesson')} · ${field(lesson, 'title')}',
+                                'aiAssisted': true,
+                                'operation': 'summary',
+                                'model': summary['model'],
+                                'generatedAt': summary['generatedAt'],
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 22),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

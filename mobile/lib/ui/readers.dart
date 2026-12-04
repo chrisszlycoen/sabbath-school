@@ -9,6 +9,7 @@ import 'common.dart';
 import 'content_labels.dart';
 import 'verse_share.dart';
 import 'hymn_reader.dart';
+import 'reading_selection.dart';
 export 'hymn_reader.dart' show HymnReader;
 import 'settings.dart';
 import 'notebook.dart';
@@ -287,109 +288,119 @@ class BibleReader extends StatelessWidget {
         load: _load,
         builder: (data) {
           final edition = Map<String, dynamic>.from(data['translation']);
-          return ListView(
-            padding: pagePadding,
-            children: [
-              Text(
-                editionDisplayName(edition),
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 18),
-              if (firstVerse != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Text(
-                    '${state.t('Selected passage')} · ${data['bookName']} $chapter:$firstVerse${lastVerse != null && lastVerse != firstVerse ? '–$lastVerse' : ''}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      height: 1.6,
-                    ),
+          return ReadingSelection(
+            state: state,
+            source: {
+              ...item,
+              'bookName': data['bookName'],
+              'language': field(edition, 'languageCode'),
+              'verseTexts': records(data['verses']),
+            },
+            child: ListView(
+              padding: pagePadding,
+              children: [
+                Text(
+                  editionDisplayName(edition),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    height: 1.6,
                   ),
                 ),
-              for (final verse in [
+                const SizedBox(height: 18),
                 if (firstVerse != null)
-                  ...records(data['verses']).where(
-                    (v) =>
-                        number(v, 'number') >= firstVerse! &&
-                        (lastVerse == null ||
-                            number(v, 'number') <= lastVerse!),
-                  ),
-                if (firstVerse == null) ...records(data['verses']),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SelectableText.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${verse['number']}  ',
-                              style: TextStyle(
-                                fontSize: state.readerSize * .75,
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            TextSpan(text: field(verse, 'text')),
-                          ],
-                        ),
-                        style: readingStyle(state),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: IconButton(
-                          tooltip: state.t('Actions for {reference}', {
-                            'reference':
-                                '${data['bookName']} $chapter:${verse['number']}',
-                          }),
-                          onPressed: () => _verseActions(context, data, verse),
-                          icon: const Icon(Icons.more_horiz_rounded),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  OutlinedButton(
-                    onPressed: chapter > 1
-                        ? () => _navigate(context, chapter - 1)
-                        : null,
-                    child: Text(state.t('Previous')),
-                  ),
-                  FilledButton(
-                    onPressed: chapter < number(data, 'chapterCount')
-                        ? () => _navigate(context, chapter + 1)
-                        : null,
-                    child: Text(state.t('Next')),
-                  ),
-                ],
-              ),
-              if (firstVerse != null)
-                TextButton(
-                  onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => BibleReader(
-                        state: state,
-                        translation: translation,
-                        book: book,
-                        chapter: chapter,
-                        title: title,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Text(
+                      '${state.t('Selected passage')} · ${data['bookName']} $chapter:$firstVerse${lastVerse != null && lastVerse != firstVerse ? '–$lastVerse' : ''}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        height: 1.6,
                       ),
                     ),
                   ),
-                  child: Text(state.t('Read the full chapter')),
+                for (final verse in [
+                  if (firstVerse != null)
+                    ...records(data['verses']).where(
+                      (v) =>
+                          number(v, 'number') >= firstVerse! &&
+                          (lastVerse == null ||
+                              number(v, 'number') <= lastVerse!),
+                    ),
+                  if (firstVerse == null) ...records(data['verses']),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${verse['number']}  ',
+                                style: TextStyle(
+                                  fontSize: state.readerSize * .75,
+                                  fontWeight: FontWeight.w700,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                              TextSpan(text: field(verse, 'text')),
+                            ],
+                          ),
+                          style: readingStyle(state),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: IconButton(
+                            tooltip: state.t('Actions for {reference}', {
+                              'reference':
+                                  '${data['bookName']} $chapter:${verse['number']}',
+                            }),
+                            onPressed: () =>
+                                _verseActions(context, data, verse),
+                            icon: const Icon(Icons.more_horiz_rounded),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    OutlinedButton(
+                      onPressed: chapter > 1
+                          ? () => _navigate(context, chapter - 1)
+                          : null,
+                      child: Text(state.t('Previous')),
+                    ),
+                    FilledButton(
+                      onPressed: chapter < number(data, 'chapterCount')
+                          ? () => _navigate(context, chapter + 1)
+                          : null,
+                      child: Text(state.t('Next')),
+                    ),
+                  ],
                 ),
-            ],
+                if (firstVerse != null)
+                  TextButton(
+                    onPressed: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => BibleReader(
+                          state: state,
+                          translation: translation,
+                          book: book,
+                          chapter: chapter,
+                          title: title,
+                        ),
+                      ),
+                    ),
+                    child: Text(state.t('Read the full chapter')),
+                  ),
+              ],
+            ),
           );
         },
       ),
@@ -486,7 +497,15 @@ class BibleReader extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(sheetContext);
                   savePassagesToNotebook(context, state, [
-                    {'label': ref, 'text': field(verse, 'text')},
+                    {
+                      ...entry,
+                      'label': ref,
+                      'text': field(verse, 'text'),
+                      'kind': 'verse',
+                      'bookName': data['bookName'],
+                      'firstVerse': verse['number'],
+                      'lastVerse': verse['number'],
+                    },
                   ]);
                 },
               ),
@@ -516,11 +535,15 @@ class HymnalPage extends StatelessWidget {
   Widget build(BuildContext context) => RequestView(
     state: state,
     cacheKey: '${state.server}:${state.language}:catalog',
-    load: () => state.api.catalogue(state.language),
-    builder: (data) => readableHymnCollections(data).length == 1
+    load: () => state.api.catalogue(state.hymnLanguage),
+    builder: (data) =>
+        readableHymnCollections(data, state.hymnLanguage).length == 1
         ? HymnList(
             state: state,
-            collection: readableHymnCollections(data).single,
+            collection: readableHymnCollections(
+              data,
+              state.hymnLanguage,
+            ).single,
             embedded: true,
           )
         : ListView(
@@ -529,9 +552,10 @@ class HymnalPage extends StatelessWidget {
               SectionHeading(
                 state.t('Choose a collection. Search by title or hymn number.'),
               ),
-              for (final collection in records(
-                data['collections'],
-              ).where((item) => item['id'] != 'hymnary-pd-en'))
+              for (final collection in readableHymnCollections(
+                data,
+                state.hymnLanguage,
+              ))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Card(
@@ -593,14 +617,18 @@ class HymnalPage extends StatelessWidget {
   );
 }
 
-List<Json> readableHymnCollections(Json data) => records(data['collections'])
-    .where(
-      (item) =>
-          item['id'] != 'hymnary-pd-en' &&
-          number(item, 'hymnCount') > 0 &&
-          item['verificationStatus'] != 'UNAVAILABLE',
-    )
-    .toList();
+List<Json> readableHymnCollections(Json data, [String? language]) =>
+    records(data['collections'])
+        .where(
+          (item) =>
+              item['id'] != 'hymnary-pd-en' &&
+              (language == null ||
+                  item['languageCode'] == language ||
+                  item['id'] == 'sda-hymnal-$language') &&
+              number(item, 'hymnCount') > 0 &&
+              item['verificationStatus'] != 'UNAVAILABLE',
+        )
+        .toList();
 
 class HymnList extends StatefulWidget {
   const HymnList({

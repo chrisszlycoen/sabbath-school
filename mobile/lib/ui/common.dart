@@ -63,6 +63,9 @@ class _RequestViewState extends State<RequestView> {
               snapshot.error is ApiFailure &&
                   (snapshot.error as ApiFailure).code == 'CONTENT_UNPUBLISHED'
               ? 'The publisher has not released this reading yet.'
+              : snapshot.error is ApiFailure &&
+                    (snapshot.error as ApiFailure).code.startsWith('AI_')
+              ? 'AI study tools are unavailable. Please try again shortly.'
               : null,
           onRetry:
               snapshot.error is ApiFailure &&
@@ -206,7 +209,7 @@ Future<void> openPublishedLink(String value) async {
 TextStyle readingStyle(AppState state, {Color? color}) => TextStyle(
   fontFamily: state.fontFamily ?? (state.serif ? 'serif' : null),
   fontSize: state.readerSize,
-  height: 1.85,
+  height: state.lineSpacing,
   color: color,
 );
 

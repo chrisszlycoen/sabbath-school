@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'library.dart' show openSaved;
 
 const notebookColors = [
   Color(0xFF8B3046),
@@ -590,17 +591,22 @@ class _Block {
     : heading = TextEditingController(text: field(data, 'heading')),
       body = TextEditingController(text: field(data, 'body')),
       quote = field(data, 'quote'),
+      source = data['source'] is Map
+          ? Map<String, dynamic>.from(data['source'])
+          : {},
       color = number(data, 'color').clamp(0, 3),
       bold = data['bold'] == true;
   final key = UniqueKey();
   final TextEditingController heading, body;
   final String quote;
+  final Json source;
   int color;
   bool bold;
   Json get json => {
     'heading': heading.text,
     'body': body.text,
     'quote': quote,
+    if (source.isNotEmpty) 'source': source,
     'color': color,
     'bold': bold,
   };
@@ -637,7 +643,7 @@ class _NotebookEditorState extends State<NotebookEditor> {
   late final blocks = [
     ...records(widget.entry?['blocks']).map(_Block.new),
     ...widget.passages.map(
-      (p) => _Block({'heading': p['label'], 'quote': p['text']}),
+      (p) => _Block({'heading': p['label'], 'quote': p['text'], 'source': p}),
     ),
     if (widget.entry == null && widget.passages.isEmpty) _Block({}),
   ];
@@ -1031,6 +1037,12 @@ class _NotebookEditorState extends State<NotebookEditor> {
                   block.quote,
                   style: readingStyle(state).copyWith(height: 1.7),
                 ),
+              ),
+            if (block.source['kind'] != null)
+              TextButton.icon(
+                onPressed: () => openSaved(context, state, block.source),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(state.t('Open source passage')),
               ),
             const SizedBox(height: 12),
             TextField(

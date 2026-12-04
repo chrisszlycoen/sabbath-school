@@ -28,6 +28,7 @@ class ApiClient {
     '/api/sabbath-school/day',
     '/api/hymn-audio/v1',
     '/api/library/v1',
+    '/api/study/v1',
   };
 
   Uri _uri(String path, Map<String, String> query) =>
@@ -111,9 +112,17 @@ class ApiClient {
       ).replace(queryParameters: query);
       final response = await _client
           .get(uri, headers: {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 30));
+          .timeout(Duration(seconds: path == '/api/study/v1' ? 90 : 30));
       final data = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode != 200 || data is! Map<String, dynamic>) {
+        if (data is Map &&
+            [
+              'AI_NOT_CONFIGURED',
+              'AI_BUSY',
+              'AI_UNAVAILABLE',
+            ].contains(data['error'])) {
+          throw ApiFailure(data['error'] as String);
+        }
         if (response.statusCode == 404 &&
             data is Map &&
             data['error'] == 'CONTENT_UNPUBLISHED') {

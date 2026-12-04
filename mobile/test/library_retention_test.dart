@@ -29,7 +29,13 @@ void main() {
           return http.Response(
             jsonEncode({
               'books': [
-                {'id': 'book', 'title': 'My book', 'pageCount': 91},
+                {
+                  'id': 'book',
+                  'title': 'My book',
+                  'pageCount': 91,
+                  'languageCode': 'en',
+                  'availability': 'readable',
+                },
               ],
             }),
             200,

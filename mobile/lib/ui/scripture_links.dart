@@ -5,6 +5,7 @@ import '../data/scripture_reference.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'readers.dart';
+import 'scripture_preview.dart';
 
 Future<void> openScriptureLink(
   BuildContext context,
@@ -29,30 +30,8 @@ Future<void> openScriptureLink(
     await openPublishedLink(url);
     return;
   }
-  ScripturePassage? reference = references.first;
-  if (references.length > 1 && context.mounted) {
-    reference = await showModalBottomSheet<ScripturePassage>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: pagePadding,
-          children: [
-            SectionHeading(state.t('Choose a passage')),
-            for (final value in references)
-              ListTile(
-                title: Text(value.label),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.pop(sheet, value),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-  if (reference == null || !context.mounted) return;
-  final selected = reference;
+  if (!context.mounted) return;
+  final selected = references.first;
   try {
     final catalogue = await state.api.catalogue(state.language);
     final edition = bibleForLanguage(catalogue, state.language);
@@ -78,15 +57,22 @@ Future<void> openScriptureLink(
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => BibleReader(
-          state: state,
-          translation: editionId,
-          book: field(book, 'id'),
-          chapter: selected.chapter,
-          title: field(book, 'name'),
-          firstVerse: selected.firstVerse,
-          lastVerse: selected.lastVerse,
-        ),
+        builder: (_) => references.length > 1
+            ? ScripturePreview(
+                state: state,
+                edition: editionId,
+                books: records(data['books']),
+                references: references,
+              )
+            : BibleReader(
+                state: state,
+                translation: editionId,
+                book: field(book, 'id'),
+                chapter: selected.chapter,
+                title: field(book, 'name'),
+                firstVerse: selected.firstVerse,
+                lastVerse: selected.lastVerse,
+              ),
       ),
     );
   } catch (_) {
