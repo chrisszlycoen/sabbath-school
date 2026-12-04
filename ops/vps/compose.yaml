@@ -30,6 +30,7 @@ services:
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_DAILY_GENERATIONS: ${GROQ_DAILY_GENERATIONS:-100}
       STUDY_AI_DISABLED: ${STUDY_AI_DISABLED:-false}
+      STUDY_CACHE_DIR: /app/.next/cache/study-aids
       ADS_EMERGENCY_DISABLED: ${ADS_EMERGENCY_DISABLED:-true}
       ADS_TEST_ENABLED: ${ADS_TEST_ENABLED:-false}
     depends_on:
@@ -41,6 +42,7 @@ services:
       - ${PUBLICATIONS_HOST_DIR:-/opt/rcasda/library}:/app/content/cache/publications:ro
       - /opt/rcasda/hymn-audio:/app/content/cache/hymn-audio:ro
       - background-cache:/app/.next/cache/fetch-cache
+      - study-cache:/app/.next/cache/study-aids
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 30s
@@ -65,3 +67,4 @@ volumes:
   database:
   content-cache:
   background-cache:
+  study-cache:

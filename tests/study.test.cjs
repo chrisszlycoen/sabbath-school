@@ -139,3 +139,31 @@ test('a provider rate limit retains private correction feedback for the next ret
     assert.equal(calls,5);assert.equal(output.paragraphs[0],'A source-grounded paragraph.');
   } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
 });
+
+test('approved source-keyed output survives a process/module restart without exposing the key',async()=> {
+  const temp=require('node:fs/promises'),path=require('node:path');
+  const folder=await temp.mkdtemp(path.join(require('node:os').tmpdir(),'sabbathlight-study-cache-'));
+  const original=global.fetch,oldKey=process.env.GROQ_API_KEY,oldDir=process.env.STUDY_CACHE_DIR;
+  const input={operation:'summary',language:'en',title:'Persistent approved result',contentHtml:'<p>A complete published lesson about faithful study and preserving its source teaching.</p>'};
+  try {
+    process.env.GROQ_API_KEY='unit-test-only';process.env.STUDY_CACHE_DIR=folder;
+    global.fetch=async(_url,options)=>JSON.parse(options.body).messages[0].content.startsWith('Independently compare')?reviewResponse():Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({title:'Saved study aid',paragraphs:['A source-grounded approved paragraph.']})}}]});
+    const output=await generateStudyAid(input);
+    const files=await temp.readdir(folder);assert.equal(files.length,1);
+    const file=path.join(folder,files[0]);const stored=await temp.readFile(file,'utf8');
+    assert.ok(!stored.includes('unit-test-only'));assert.equal((await temp.stat(file)).mode&0o777,0o600);
+    global.fetch=async()=>{throw new Error('The approved result must not be regenerated.');};
+    delete require.cache[require.resolve('../lib/groq-study.ts')];
+    const restarted=require('../lib/groq-study.ts').generateStudyAid;
+    assert.deepEqual(await restarted(input),output);
+    await assert.rejects(restarted({...input,contentHtml:input.contentHtml+'<p>A different source.</p>'}),e=>e.code==='AI_UNAVAILABLE');
+    const expired=JSON.parse(stored);expired.expires=0;await temp.writeFile(file,JSON.stringify(expired));
+    delete require.cache[require.resolve('../lib/groq-study.ts')];
+    await assert.rejects(require('../lib/groq-study.ts').generateStudyAid(input),e=>e.code==='AI_UNAVAILABLE');
+  } finally {
+    global.fetch=original;
+    if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;
+    if(oldDir===undefined)delete process.env.STUDY_CACHE_DIR;else process.env.STUDY_CACHE_DIR=oldDir;
+    await temp.rm(folder,{recursive:true,force:true});
+  }
+});

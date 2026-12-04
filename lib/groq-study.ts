@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { setTimeout as delay } from "node:timers/promises";
+import { mkdir, readFile, writeFile, rename, unlink, readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import type { Locale } from "./i18n/messages";
 
 export class StudyAidError extends Error {
@@ -58,6 +61,19 @@ export async function generateStudyAid(input: Input): Promise<Output> {
   const key = createHash("sha256").update(JSON.stringify([VERSION, model, input])).digest("hex");
   const saved = cache.get(key);
   if (saved && saved.expires > Date.now()) return saved.output;
+  const cacheDir = process.env.STUDY_CACHE_DIR;
+  if (cacheDir) {
+    try {
+      const stored = JSON.parse(await readFile(join(cacheDir, `${key}.json`), "utf8"));
+      const parsed = outputSchema.safeParse(stored.output);
+      if (stored.pipeline === VERSION && stored.key === key && stored.expires > Date.now() &&
+          stored.output.model === model && typeof stored.output.generatedAt === "string" && parsed.success) {
+        const output = { ...parsed.data, model, generatedAt: stored.output.generatedAt };
+        cache.set(key, { expires: stored.expires, output });
+        return output;
+      }
+    } catch { /* A missing/damaged cache must never bypass generation/review. */ }
+  }
   const inflight = pending.get(key);
   if (inflight) return inflight;
   const today = new Date().toISOString().slice(0, 10);
@@ -72,6 +88,25 @@ export async function generateStudyAid(input: Input): Promise<Output> {
     for (const [id, item] of cache) if (item.expires <= Date.now()) cache.delete(id);
     if (cache.size >= 256) cache.delete(cache.keys().next().value!);
     cache.set(key, { expires: Date.now() + 86_400_000, output });
+    if (cacheDir) {
+      let temporary = "";
+      try {
+        await mkdir(cacheDir, { recursive: true, mode: 0o700 });
+        temporary = join(cacheDir, `${key}.${randomUUID()}.tmp`);
+        await writeFile(temporary, JSON.stringify({ pipeline: VERSION, key, expires: Date.now() + 86_400_000, output }), { mode: 0o600 });
+        await rename(temporary, join(cacheDir, `${key}.json`));
+        // Remove only this cache's hash-named entries. Never touch source files.
+        const files = (await readdir(cacheDir)).filter(name => /^[a-f0-9]{64}\.json$/.test(name));
+        if (files.length > 256) {
+          const entries = await Promise.all(files.map(async name => ({ name, modified: (await stat(join(cacheDir, name))).mtimeMs })));
+          entries.sort((a, b) => a.modified - b.modified);
+          await Promise.all(entries.slice(0, entries.length - 256).map(e => unlink(join(cacheDir, e.name))));
+        }
+      } catch {
+        if (temporary) await unlink(temporary).catch(() => {});
+        // The checked result remains usable when disk caching is unavailable.
+      }
+    }
     return output;
   } finally {
     pending.delete(key);

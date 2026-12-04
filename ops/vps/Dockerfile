@@ -27,7 +27,7 @@ COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --from=build --chown=node:node /app/package.json ./package.json
-RUN mkdir -p /app/.next/cache/fetch-cache && chown -R node:node /app/.next/cache
+RUN mkdir -p /app/.next/cache/fetch-cache /app/.next/cache/study-aids && chown -R node:node /app/.next/cache
 USER node
 EXPOSE 3000
 CMD ["node", "node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0"]
