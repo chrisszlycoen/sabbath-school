@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api_client.dart';
 import '../data/app_fonts.dart';
+import 'ads_controller.dart';
 
 const languageNames = {
   'rw': 'Ikinyarwanda',
@@ -20,8 +21,11 @@ class AppState extends ChangeNotifier {
   static const historyLifetime = Duration(days: 2);
   static const historyLimit = 40;
   String language = 'rw';
+  String get hymnLanguage => ['en', 'fr'].contains(language) ? 'en' : 'rw';
+  bool publicationGrid = true;
   String appearance = 'light';
   double readerSize = 20;
+  double lineSpacing = 1.85;
   bool serif = true;
   String appFont = 'system';
   String? get fontFamily => appFontOption(appFont).family;
@@ -68,7 +72,10 @@ class AppState extends ChangeNotifier {
         : 'light';
     final size = prefs.getDouble('readerSize') ?? 20;
     state.readerSize = size.isFinite ? size.clamp(16, 32).toDouble() : 20;
+    final spacing = prefs.getDouble('lineSpacing') ?? 1.85;
+    state.lineSpacing = spacing.isFinite ? spacing.clamp(1.3, 2.4) : 1.85;
     state.serif = prefs.getBool('serif') ?? true;
+    state.publicationGrid = prefs.getBool('publicationGrid') ?? true;
     state.appFont = appFontOption(prefs.getString('appFont') ?? 'system').id;
     const compiledServer = String.fromEnvironment('API_BASE_URL');
     const allowOverride = bool.fromEnvironment('ALLOW_BACKEND_OVERRIDE');
@@ -108,9 +115,16 @@ class AppState extends ChangeNotifier {
 
   Future<void> setLanguage(String value) async {
     if (!languageNames.containsKey(value)) return;
+    AdsController.deactivateAll();
     language = value;
     notifyListeners();
     await storage.setString('language', value);
+  }
+
+  Future<void> setPublicationGrid(bool value) async {
+    publicationGrid = value;
+    notifyListeners();
+    await storage.setBool('publicationGrid', value);
   }
 
   Future<void> setAppearance(String value) async {
@@ -123,6 +137,12 @@ class AppState extends ChangeNotifier {
     readerSize = value.clamp(16, 32).toDouble();
     notifyListeners();
     await storage.setDouble('readerSize', readerSize);
+  }
+
+  Future<void> setLineSpacing(double value) async {
+    lineSpacing = value.clamp(1.3, 2.4);
+    notifyListeners();
+    await storage.setDouble('lineSpacing', lineSpacing);
   }
 
   Future<void> setAppFont(String value) async {

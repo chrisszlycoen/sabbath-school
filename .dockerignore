@@ -7,6 +7,9 @@
 !components/**
 !lib/
 !lib/**
+!content/
+!content/publications/
+!content/publications/editions.json
 !ops/
 !ops/**
 !prisma/
@@ -24,3 +27,6 @@
 !tsconfig.json
 !eslint.config.mjs
 !next-env.d.ts
+
+**/__pycache__/
+**/*.pyc

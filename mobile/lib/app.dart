@@ -5,6 +5,7 @@ import 'state/app_state.dart';
 import 'ui/shell.dart';
 import 'ui/sabbath_welcome.dart';
 import 'ui/app_theme.dart';
+import 'ui/policy_banner.dart';
 
 class RcaApp extends StatelessWidget {
   const RcaApp({super.key, required this.state});
@@ -17,6 +18,7 @@ class RcaApp extends StatelessWidget {
       return MaterialApp(
         title: 'SabbathLight',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [adsRouteObserver],
         locale: Locale(state.language),
         supportedLocales: languageNames.keys.map(Locale.new).toList(),
         localizationsDelegates: const [

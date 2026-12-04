@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/scripture_reference.dart';
+import '../data/scripture_passages.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'notebook.dart';
@@ -80,6 +81,12 @@ class _VerseLookupState extends State<VerseLookup> {
   }
 
   Json passage(Json b, int c, List<Json> selected) => {
+    'kind': 'verse',
+    'language': state.language,
+    'translation': field(widget.edition, 'id'),
+    'preserveEdition': true,
+    'firstVerse': selected.first['number'],
+    'lastVerse': selected.last['number'],
     'label':
         '${b['name']} $c:${selected.first['number']}${selected.length > 1 ? '–${selected.last['number']}' : ''}',
     'text': selected.map((v) => '${v['number']}  ${v['text']}').join('\n'),
@@ -113,49 +120,12 @@ class _VerseLookupState extends State<VerseLookup> {
         references.addAll(parsed);
       }
       if (references.length > 30) throw const FormatException();
-      final cache = <String, Future<Json>>{};
-      final found = await Future.wait(
-        references.map((r) async {
-          final b = widget.books
-              .where(
-                (b) =>
-                    b['id'] == r.book ||
-                    b['id'] == scriptureDatabaseIds[r.book] ||
-                    scriptureBooks[r.book]!.any(
-                      (n) => n.toLowerCase() == field(b, 'name').toLowerCase(),
-                    ),
-              )
-              .firstOrNull;
-          if (b == null ||
-              r.chapter > number(b, 'chapterCount') ||
-              (r.lastVerse != null &&
-                  r.firstVerse != null &&
-                  r.lastVerse! < r.firstVerse!)) {
-            throw const FormatException();
-          }
-          final data = await (cache['${b['id']}:${r.chapter}'] ??= read(
-            b,
-            r.chapter,
-          ));
-          final all = records(data['verses']);
-          final selected = all
-              .where(
-                (v) =>
-                    (r.firstVerse == null ||
-                        number(v, 'number') >= r.firstVerse!) &&
-                    (r.lastVerse == null ||
-                        number(v, 'number') <= r.lastVerse!),
-              )
-              .toList();
-          if (selected.isEmpty ||
-              (r.firstVerse != null &&
-                  number(selected.first, 'number') != r.firstVerse) ||
-              (r.lastVerse != null &&
-                  number(selected.last, 'number') != r.lastVerse)) {
-            throw const FormatException();
-          }
-          return passage(b, r.chapter, selected);
-        }),
+      final found = await readScripturePassages(
+        state.api,
+        state.language,
+        field(widget.edition, 'id'),
+        widget.books,
+        references,
       );
       if (mounted && ticket == request) {
         setState(() => results = found);
@@ -267,9 +237,7 @@ class _VerseLookupState extends State<VerseLookup> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey(
-                      'first:${field(book, 'id')}:$chapter:$first',
-                    ),
+                    key: ValueKey('first:${field(book, 'id')}:$chapter:$first'),
                     initialValue: first,
                     decoration: InputDecoration(
                       labelText: state.t('From verse'),
@@ -292,9 +260,7 @@ class _VerseLookupState extends State<VerseLookup> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey(
-                      'last:${field(book, 'id')}:$chapter:$last',
-                    ),
+                    key: ValueKey('last:${field(book, 'id')}:$chapter:$last'),
                     initialValue: last,
                     decoration: InputDecoration(labelText: state.t('To verse')),
                     items: [

@@ -16,7 +16,7 @@ services:
       retries: 20
     mem_limit: 768m
   app:
-    image: rcasda-app:1.5.3
+    image: rcasda-app:1.6.0
     build:
       context: ../..
       dockerfile: ops/vps/Dockerfile
@@ -26,6 +26,12 @@ services:
       DATABASE_URL: postgresql://rcasda:${POSTGRES_PASSWORD}@database:5432/rcasda
       DIRECT_URL: postgresql://rcasda:${POSTGRES_PASSWORD}@database:5432/rcasda
       PIXABAY_API_KEY: ${PIXABAY_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_DAILY_GENERATIONS: ${GROQ_DAILY_GENERATIONS:-100}
+      STUDY_AI_DISABLED: ${STUDY_AI_DISABLED:-false}
+      ADS_EMERGENCY_DISABLED: ${ADS_EMERGENCY_DISABLED:-true}
+      ADS_TEST_ENABLED: ${ADS_TEST_ENABLED:-false}
     depends_on:
       database:
         condition: service_healthy

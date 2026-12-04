@@ -101,7 +101,7 @@ void main() {
         expect(find.text('$bookName 3'), findsOneWidget);
         final visible = find.byWidgetPredicate(
           (widget) =>
-              widget is SelectableText &&
+              widget is Text &&
               widget.textSpan?.toPlainText().contains(
                     'Selected published text fixture',
                   ) ==
@@ -111,7 +111,7 @@ void main() {
         expect(
           find.byWidgetPredicate(
             (widget) =>
-                widget is SelectableText &&
+                widget is Text &&
                 (widget.textSpan?.toPlainText().contains(
                           'Earlier verse fixture',
                         ) ==

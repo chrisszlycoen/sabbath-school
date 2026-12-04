@@ -1,0 +1,40 @@
+# Advertising and privacy preparation
+
+Status: disabled in production, 4 December 2026. The official `google_mobile_ads` Flutter package is installed with Google's test app/unit identifiers. No screen mounts an ad placement. Release builds cannot initialize the ads SDK or request ads, even if a remote setting changes. No app-open/interstitial ads or real publisher identifiers were added.
+
+## Implemented gates
+
+`AdEligibility` requires exactly one actual content language (`en` or `fr`), content present, rights approved for advertising, placement approval, audience review and policy review. It rejects Kinyarwanda, Kiswahili, mixed/unknown content languages, personal material and empty/loading states. Interface language alone never grants eligibility. Consult the [current Google language list](https://support.google.com/admob/answer/9727) before any monetization change.
+
+`AdsController` also requires a debug test build (`ENABLE_ADMOB_TESTS=true`), Android/iOS, remote enablement and UMP `canRequestAds`. Requests use non-personalized mode, G content rating, and test banners. They send no reading-history, notebook, content URL or religious keyword parameters. No placement has been approved yet, so this code currently makes no ad requests.
+
+The prepared `PolicyBanner` removes banners when another route covers the reader or the app backgrounds. Tab and language changes deactivate all controllers. Generation tokens discard stale loads. Remote control refreshes every 30 seconds, expires after 60 seconds and fails closed. Provider errors leave reading available. Future placements must also deactivate synchronously before loading, entering unsupported/mixed/personal content or changing content metadata. Review this behavior with a device and network inspector before mounting any placement.
+
+`GET /api/ads/config` is never cached and defaults to `{disabled:true,testEnabled:false,productionEnabled:false}`. `ADS_EMERGENCY_DISABLED=true` is the operational kill switch; `ADS_TEST_ENABLED` only permits eligible debug test builds when the kill switch is explicitly off. Production eligibility remains hard-disabled in both client and response. This must never be used to show different behavior to reviewers.
+
+## Privacy and Data safety draft
+
+Settings contains a compact four-language explanation of local notes/history, online connections, Groq study aids, sharing and disabled ads. It is an in-app explanation, not a completed published privacy policy.
+
+| Data/feature | Current flow | Release review needed |
+| --- | --- | --- |
+| Notebooks, saved passages, highlights, preferences, reading progress | Device preferences; not submitted to Groq/ads | Confirm Android/iCloud backup behavior and the existing web account feature separately |
+| Recent reading history | Local; expires after two days | Do not turn this into an advertising audience or send it to a provider |
+| Online reading/study requests | App backend sees IP/network information, requested resource and language | State actual host/controller identity, log retention, security and contact details |
+| Groq study aids | Backend sends published source text and requested output language; backend credential stays private | Confirm provider terms/retention for the actual Groq account; permission for source processing/translation; AI disclosure/reporting policy assessment |
+| Sharing | OS share sheet sends selected text to the user's chosen destination | Scope quotation/sharing permission and disclose chosen external service behavior |
+| Ads SDK | Installed, no requests from current app; measurement initialization delayed | Audit merged manifest and bundled SDK behavior before completing Play forms |
+
+Do not select “no data collected/shared” in Play Console based only on local notebooks. Review all existing app/web/server flows and the actual release SDKs. If advertising is later enabled, [Google's SDK disclosure guidance](https://developers.google.com/admob/android/privacy/play-data-disclosure) describes categories including IP address, interactions, diagnostics and device/account identifiers, depending on configuration. Non-personalized advertising can still involve data processing and consent requirements. Publish an accessible privacy policy with the app/developer identity and contact, actual purposes/recipients/retention/deletion, provider links and complaint/reporting route. No contact, retention promise or legal basis has been invented here.
+
+Before monetization, configure UMP privacy messages and an accessible privacy-options/revocation entry point where required; test consent regions and under-age/child-directed handling against the chosen target audience. Do not infer that a Christian reading app is child-directed or adult-only. Audience approval remains false until decided. See [Flutter UMP guidance](https://developers.google.com/admob/flutter/privacy).
+
+## Publisher configuration still required
+
+1. Establish edition-specific rights, translation rights and ad suitability. Assess [replicated content and publisher policies](https://support.google.com/publisherpolicies/answer/10502938) separately from copyright/public-domain status. Add meaningful original value; copied public-domain text alone does not prove ad eligibility.
+2. Use the AdMob account's blocking controls to review sensitive/general categories and ad content appropriate to the audience. Keep those settings in the publisher account; the SDK's G rating is not a substitute for category review.
+3. Choose a developer website and publish its exact AdMob-provided `app-ads.txt` line at the website root. Typical format is `google.com, pub-<verified-publisher-id>, DIRECT, f08c47fec0942fa0`. This is documentation only: no placeholder or invented publisher ID was published. Confirm discovery and authorization in AdMob before live ads. See [app-ads.txt setup](https://developers.google.com/admob/android/app-ads).
+4. Complete app registration/store linking, policy review, content review, public privacy policy, Data safety, audience and consent configuration. Replace test IDs only in a separately reviewed change after explicit approval; do not enable production from this remote switch.
+5. Test eligible English/French pages, every denied state, route/tab/language changes, expired/offline config, consent changes and late callbacks on real Android/iOS. Verify no requests on unsupported screens with network inspection and test ads. Follow [Google's test-ad instructions](https://developers.google.com/admob/flutter/test-ads).
+
+Google Play submission also needs release signing, a new version code, current target API and native-library compatibility validation, store disclosures and device testing. No listing, approval, SDK compliance certification or production ad readiness is claimed.

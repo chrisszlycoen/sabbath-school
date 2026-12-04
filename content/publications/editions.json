@@ -1,0 +1,743 @@
+{
+  "version": 2,
+  "reviewedAt": "2026-12-04",
+  "editions": [
+    {
+      "id": "prophets-and-kings-en-egw",
+      "masterId": "prophets-and-kings",
+      "title": "Prophets and Kings",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 884,
+      "sourceFile": "English/01 - Prophets and Kings.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_PK.pdf",
+      "sourceSha256": "50266f29809e35168d1312695c3003f3fd015a054c9fee4a808906e7e0b3425d",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "patriarchs-and-prophets-en-egw",
+      "masterId": "patriarchs-and-prophets",
+      "title": "Patriarchs and Prophets",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 707,
+      "sourceFile": "English/02 - Patriarchs and Prophets.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_PP.pdf",
+      "sourceSha256": "303fb48da796b29640e7377bf9026c77626c4c4c57c15876a2792b1af260bbc9",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "last-day-events-en-egw",
+      "masterId": "last-day-events",
+      "title": "Last Day Events",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 215,
+      "sourceFile": "English/03 - Last Day Events.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_LDE.pdf",
+      "sourceSha256": "1a100c8687e74c0ffb0c7baf5a4d13cee7a25f757ececde619ab40538c3f9480",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "acts-of-the-apostles-en-egw",
+      "masterId": "acts-of-the-apostles",
+      "title": "The Acts of the Apostles",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 409,
+      "sourceFile": "English/04 - The Acts of the Apostles.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_AA.pdf",
+      "sourceSha256": "7f3d39a91e8c373503c142f60d873b1940cfd5f7074c5851a58311c7c8ae2f08",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "great-controversy-en-egw",
+      "masterId": "great-controversy",
+      "title": "The Great Controversy",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 603,
+      "sourceFile": "English/05 - The Great Controversy.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_GC.pdf",
+      "sourceSha256": "c3cb29f62fd8ce221dfcfa614c6dc39bc7f87da06f00d3a9c116ff6285fcc98c",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "steps-to-christ-en-egw",
+      "masterId": "steps-to-christ",
+      "title": "Steps to Christ",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 85,
+      "sourceFile": "English/06 - Steps to Christ.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_SC.pdf",
+      "sourceSha256": "ed5d84913b59f2c3315bb44b1f357d99c0b36838f4fa0aa03385d119118c02ce",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "education-en-egw",
+      "masterId": "education",
+      "title": "Education",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 240,
+      "sourceFile": "English/07 - Education.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_Ed.pdf",
+      "sourceSha256": "cb2230a813824dfe8f359c00a78b2efc7cd85121f829c348c523a0e39e442166",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "messages-to-young-people-en-egw",
+      "masterId": "messages-to-young-people",
+      "title": "Messages to Young People",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 421,
+      "sourceFile": "English/08 - Messages to Young People.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_MYP.pdf",
+      "sourceSha256": "3bfbd6146ed29f2941aa52c71848c84751f1eeaf78abc99e15f0ac48155789b8",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "desire-of-ages-en-egw",
+      "masterId": "desire-of-ages",
+      "title": "The Desire of Ages",
+      "author": "Ellen G. White",
+      "languageCode": "en",
+      "collection": "Ellen G. White",
+      "pageCount": 734,
+      "sourceFile": "English/09 - The Desire of Ages.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/en_DA.pdf",
+      "sourceSha256": "961a7bfe5bd82d34cbc3415fedd287cb06c0cbabf923bfbeb42f81ccea07e70f",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "prophets-and-kings-fr-egw",
+      "masterId": "prophets-and-kings",
+      "title": "Prophètes et Rois",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 501,
+      "sourceFile": "French/01 - Prophètes et Rois.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_PR(PK).pdf",
+      "sourceSha256": "3201df68031423f95ac74cda816c1dcbffa861841f958ac09373dc79149ad8df",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "patriarchs-and-prophets-fr-egw",
+      "masterId": "patriarchs-and-prophets",
+      "title": "Patriarches et Prophètes",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 696,
+      "sourceFile": "French/02 - Patriarches et Prophètes.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_PP(PP).pdf",
+      "sourceSha256": "b7e7b9d388b9c45b894053b15ab531e74ca185855977dfebd5dfbe25580e8a13",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "last-day-events-fr-egw",
+      "masterId": "last-day-events",
+      "title": "Événements des derniers jours",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 252,
+      "sourceFile": "French/03 - Événements des derniers jours.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_EDJ(LDE).pdf",
+      "sourceSha256": "091843da03390bb4130f5168083f0f88e38efef6e15b5290605064bf46aa6c1d",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "acts-of-the-apostles-fr-egw",
+      "masterId": "acts-of-the-apostles",
+      "title": "Conquérants pacifiques",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 440,
+      "sourceFile": "French/04 - Conquérants pacifiques.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_CP(AA).pdf",
+      "sourceSha256": "36abbbc6a29e20595f26de314bc7eed881234a92ea6bc41418694829ed496b52",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "great-controversy-fr-egw",
+      "masterId": "great-controversy",
+      "title": "La Tragédie des siècles",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 641,
+      "sourceFile": "French/05 - La Tragédie des siècles.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_TS(GC).pdf",
+      "sourceSha256": "6e3dcfddbfeaf848900e822bc0e33d6f1b37fd45e2536d61cddd28a3afcbc348",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "steps-to-christ-fr-egw",
+      "masterId": "steps-to-christ",
+      "title": "Vers Jésus",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 91,
+      "sourceFile": "French/06 - Vers Jésus.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_VJ(SC).pdf",
+      "sourceSha256": "4aa406742d5b342aee939d8d13b826780424fb7de8f6ab4f11b16b877ea48555",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "education-fr-egw",
+      "masterId": "education",
+      "title": "Éducation",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 248,
+      "sourceFile": "French/07 - Éducation.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_%C3%89d(Ed).pdf",
+      "sourceSha256": "53446a0b7134cd457a957b5b69108f4d5c5b8a3ecfdd2f3bd9f1a9b5cfaa5925",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "messages-to-young-people-fr-egw",
+      "masterId": "messages-to-young-people",
+      "title": "Messages à la jeunesse",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 435,
+      "sourceFile": "French/08 - Messages à la jeunesse.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_MJ(MYP).pdf",
+      "sourceSha256": "f772d8cd067d22bf62c2d10bf1dea16f57743b4994c360a80c94f676ea702c88",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "desire-of-ages-fr-egw",
+      "masterId": "desire-of-ages",
+      "title": "Jésus-Christ",
+      "author": "Ellen G. White",
+      "languageCode": "fr",
+      "collection": "Ellen G. White",
+      "pageCount": 784,
+      "sourceFile": "French/09 - Jésus-Christ.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/fr_JC(DA).pdf",
+      "sourceSha256": "89870e2b4463cfbe2a64e7062f0547ecff24fcf5f7548e7832ebcdf205532533",
+      "rights": {
+        "status": "pending",
+        "evidenceUrl": "https://whiteestate.org/legal-notice/eula/",
+        "note": "Downloaded edition is licensed for personal use. In-app redistribution, translation and cover rights are not established.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "steps-to-christ-sw-egw",
+      "masterId": "steps-to-christ",
+      "title": "Hatua Za Ukamilifu Katika Kristo",
+      "author": "Ellen G. White",
+      "languageCode": "sw",
+      "collection": "Ellen G. White",
+      "pageCount": 82,
+      "sourceFile": "Swahili/06 - Hatua Za Ukamilifu Katika Kristo.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/sw_HUK(SC).pdf",
+      "sourceSha256": "d44baa510b45497935227d738e69dfddef90d558209b14a252b50e10f7230f43",
+      "editionNote": "Included license is personal use only; no app redistribution permission verified.",
+      "rights": {
+        "status": "pending",
+        "note": "Included license is personal use only; no app redistribution permission verified.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "desire-of-ages-sw-egw",
+      "masterId": "desire-of-ages",
+      "title": "Tumaini la Vizazi Vyote",
+      "author": "Ellen G. White",
+      "languageCode": "sw",
+      "collection": "Ellen G. White",
+      "pageCount": 494,
+      "sourceFile": "Swahili/09 - Tumaini la Vizazi Vyote.pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/sw_TVV(DA).pdf",
+      "sourceSha256": "aef93b0e130fc29995a1dd80ed97d05b3713d5e6f6c51bbf47b8c4369e613c8b",
+      "editionNote": "Included license is personal use only; no app redistribution permission verified.",
+      "rights": {
+        "status": "pending",
+        "note": "Included license is personal use only; no app redistribution permission verified.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "acts-of-the-apostles-sw-ministry",
+      "masterId": "acts-of-the-apostles",
+      "title": "Matendo ya Mitume",
+      "author": "Ellen G. White",
+      "languageCode": "sw",
+      "collection": "Ellen G. White",
+      "pageCount": 516,
+      "sourceFile": "Swahili/04 - Matendo ya Mitume.pdf",
+      "sourceUrl": "https://back.maarifamtandaoni.com/assets/docs/FINAL%2C%20MATENDO%20YA%20MITUME%20RYU%20OLINE%20SHARING_030918.pdf?dl=1",
+      "sourceSha256": "bb9ca84dcdccb49d80f012e2714b78cc29c22dc3eef0dcaf8e46e1f4d3810660",
+      "editionNote": "Front matter allows copying and sharing unchanged. Scope, rights holder authority, illustrations, and app distribution rights have not been independently confirmed.",
+      "rights": {
+        "status": "pending",
+        "note": "Front matter allows copying and sharing unchanged. Scope, rights holder authority, illustrations, and app distribution rights have not been independently confirmed.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "great-controversy-sw-ministry",
+      "masterId": "great-controversy",
+      "title": "Ushindi wa Upendo wa Mungu (Pambano Kuu)",
+      "author": "Ellen G. White",
+      "languageCode": "sw",
+      "collection": "Ellen G. White",
+      "pageCount": 740,
+      "sourceFile": "Swahili/05 - Ushindi wa Upendo wa Mungu (Pambano Kuu).pdf",
+      "sourceUrl": "https://back.rohoyaunabii.org/assets/docs/USHINDI%20WA%20UPENDO%20WA%20MUNGU%20%284%29.pdf?dl=1",
+      "sourceSha256": "db480f38185dd889516eceac6243314b26084a7c1d1fe22b0a403aeb63b9bcce",
+      "editionNote": "Ministry translation with added chapter summaries and study guide. No app redistribution permission verified.",
+      "rights": {
+        "status": "pending",
+        "note": "Ministry translation with added chapter summaries and study guide. No app redistribution permission verified.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "great-controversy-sw-condensed",
+      "masterId": "great-controversy",
+      "title": "Vita Kuu (condensed edition)",
+      "author": "Ellen G. White",
+      "languageCode": "sw",
+      "collection": "Ellen G. White",
+      "pageCount": 111,
+      "sourceFile": "Swahili/05 - Vita Kuu (condensed edition).pdf",
+      "sourceUrl": "https://media4.egwwritings.org/pdf/sw_VK(GCCon).pdf",
+      "sourceSha256": "bdcc881f8cce357828935457428932d6d3d7d4b5845505111e6fd5213b27ebc8",
+      "editionNote": "Condensed; not the complete work.",
+      "rights": {
+        "status": "pending",
+        "note": "Condensed edition, not equivalent to the complete book. Included license is personal use only; no app redistribution permission verified.",
+        "sharingAllowed": false
+      },
+      "availability": "external"
+    },
+    {
+      "id": "danyeli-ibyahishuwe-hands",
+      "title": "Danyeli n’Ibyahishuwe",
+      "author": "A. L. Hands",
+      "languageCode": "rw",
+      "pageCount": 217,
+      "format": "scan",
+      "sourceFile": "Danyeli n'Ibyahishuwe (cyanditswe na A.L Hands).pdf",
+      "sourceSha256": "e837bd2155b92609badb3fc87843f91f484983f5db0577b8c5947ce267b8a275",
+      "contents": [],
+      "masterId": "danyeli-ibyahishuwe-hands",
+      "collection": "Study resources",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "ibyo-abadiventiste-bizera",
+      "title": "Ibyo Abadiventiste b’Umunsi wa Karindwi Bizera",
+      "author": "",
+      "languageCode": "rw",
+      "pageCount": 382,
+      "format": "text",
+      "sourceFile": "IBYO ABADIVENTISTE B'UMUNSI WA KARINDWI BIZERA.pdf",
+      "sourceSha256": "675decdc553518534f0b9a89653d745f5da124971aeebbcf64314255423c7c1c",
+      "contents": [],
+      "masterId": "ibyo-abadiventiste-bizera",
+      "collection": "Study resources",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "ibyaduka",
+      "title": "Ibyaduka byo mu Minsi y’Imperuka",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 225,
+      "format": "text",
+      "sourceFile": "IBYADUKA BYO MU MINSI Y'IMPERUKA.pdf",
+      "sourceSha256": "8b786e2b1964b2228ceae4d6f2b7e28898547b67943f96a8dc92dbf1f4a4a51f",
+      "contents": [],
+      "masterId": "last-day-events",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "ubutumwa-ku-basore",
+      "title": "Ubutumwa ku Basore",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 460,
+      "format": "scan",
+      "sourceFile": "UBUTUMWA KU BASORE.pdf",
+      "sourceSha256": "5a3f3aa1c2425ac754654e23abd0e541b94588fc55faef5b72829d4910403629",
+      "contents": [],
+      "masterId": "messages-to-young-people",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "uburezi",
+      "title": "Uburezi",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 240,
+      "format": "text",
+      "sourceFile": "UBUREZI.pdf",
+      "sourceSha256": "792bcdd69f03e364d8c1b2d88b6d37489e75dc6345e689c085200c77195dfc8a",
+      "contents": [],
+      "masterId": "education",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "intambara-ikomeye",
+      "title": "Intambara Ikomeye",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 613,
+      "format": "text",
+      "sourceFile": "INTAMBARA IKOMEYE.pdf",
+      "sourceSha256": "64d4215522c747b2de3cd88c90b6f13dffd6bc27957faca208f80a49dbe573bb",
+      "contents": [],
+      "masterId": "great-controversy",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "ibyakozwe-n-intumwa",
+      "title": "Ibyakozwe n’Intumwa",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 452,
+      "format": "text",
+      "sourceFile": "IBYAKOZWE N_INTUMWA.pdf",
+      "sourceSha256": "fe44a9e63c016f29083b9c1397349fd6acabd95b20807a422336d532f77d26e0",
+      "contents": [],
+      "masterId": "acts-of-the-apostles",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "abahanuzi-n-abami",
+      "title": "Abahanuzi n’Abami",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 530,
+      "format": "text",
+      "sourceFile": "ABAHANUZI N_ABAMI.pdf",
+      "sourceSha256": "0a04ebe2ca845fe726e9645895a391e265195bcaf5741c8dbfcfb4d0a93e8c39",
+      "contents": [],
+      "masterId": "prophets-and-kings",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "abakurambere-n-abahanuzi",
+      "title": "Abakurambere n’Abahanuzi",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 646,
+      "format": "text",
+      "sourceFile": "ABAKURAMBERE N_ABAHANUZI.pdf",
+      "sourceSha256": "33e4d041ce41d1a61a4aa72c380e3aa57c92b321d6b0edfe15a1d1fc4899388a",
+      "contents": [],
+      "masterId": "patriarchs-and-prophets",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "uwifuzwa-ibihe-byose",
+      "title": "Uwifuzwa Ibihe Byose",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 789,
+      "format": "text",
+      "sourceFile": "UWIFUZWA IBIHE BYOSE.pdf",
+      "sourceSha256": "4d76d2262f8fee5e680c7d0c9b40781cabcdf5bdf325a4739191e7ce201e7f3f",
+      "contents": [],
+      "masterId": "desire-of-ages",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "kugana-yesu",
+      "title": "Kugana Yesu",
+      "author": "Ellen G. White",
+      "languageCode": "rw",
+      "pageCount": 91,
+      "format": "text",
+      "sourceFile": "KUGANA YESU.pdf",
+      "sourceSha256": "642d2086cfa9662643a39dc88fe5ccdeb67147b75217e232ff37224e64509f9c",
+      "contents": [
+        {
+          "page": 4,
+          "title": "Igice cya 1: Urukundo Imana Ifitiye Abantu ................................. 4"
+        },
+        {
+          "page": 5,
+          "title": "Igice cya 1: Urukundo Imana Ifitiye Abantu."
+        },
+        {
+          "page": 10,
+          "title": "Igice cya 2: Uko Umunyabyaha akwiriye"
+        },
+        {
+          "page": 15,
+          "title": "Igice cya 3: Kwihana · Mbese umuntu yatsindishirizwa n’Imana ate? Umunyabyaha yahinduka"
+        },
+        {
+          "page": 26,
+          "title": "Igice cya 4: Kwatura Ibyaha."
+        },
+        {
+          "page": 30,
+          "title": "Igice cya 5: Kwitanga · Imana yaradusezeraniye iti: “Muzanshaka, mumbone, ni munshakana"
+        },
+        {
+          "page": 41,
+          "title": "Igice cya 7: Urugero rw’Ubuyoboke"
+        },
+        {
+          "page": 48,
+          "title": "Igice cya 8: Gukurira muri Kristo."
+        },
+        {
+          "page": 55,
+          "title": "Igice cya 9. Imirimo n’Ubugingo."
+        },
+        {
+          "page": 61,
+          "title": "Igice cya 10. Kumenya Imana."
+        },
+        {
+          "page": 67,
+          "title": "Igice cya 11. Amahirwe yo Gusenga."
+        },
+        {
+          "page": 77,
+          "title": "Igice cya 12. Uko Gushidikanya Kwagenzwa."
+        },
+        {
+          "page": 83,
+          "title": "Igice cya 13. Kwishimira mu Mwami."
+        }
+      ],
+      "masterId": "steps-to-christ",
+      "collection": "Ellen G. White",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "daniyeli-ibyahishuwe-smith",
+      "title": "Ubusobanuro bwa Daniyeli n’Ibyahishuwe",
+      "author": "Uriah Smith",
+      "languageCode": "rw",
+      "pageCount": 586,
+      "format": "scan",
+      "sourceFile": "UBUSOBANURO BWA DANIYELI N'IBYAHISHUWE (cyanditswe na Uriah Smith).pdf",
+      "sourceSha256": "87f4cf1b41e817338a7a9df0ed681b05da151461769c4d070ec2b9cdcd2e9891",
+      "contents": [],
+      "masterId": "daniyeli-ibyahishuwe-smith",
+      "collection": "Study resources",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    },
+    {
+      "id": "amasengesho-2025",
+      "title": "Iminsi Icumi y’Amasengesho · 2025",
+      "author": "",
+      "languageCode": "rw",
+      "pageCount": 65,
+      "format": "text",
+      "sourceFile": "TEN DAYS OF PRAYER 2025 KINYARWANDA.pdf",
+      "sourceSha256": "ba0e81f58d5d1dcfe65853628b280f4948888d7b4a3c62bec3cc4154bd459b8f",
+      "contents": [],
+      "masterId": "amasengesho-2025",
+      "collection": "Study resources",
+      "availability": "unavailable",
+      "rights": {
+        "status": "pending",
+        "note": "Supplied translation: app redistribution and cover permissions have not been established.",
+        "sharingAllowed": false
+      }
+    }
+  ]
+}

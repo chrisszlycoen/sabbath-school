@@ -271,26 +271,20 @@ void main() {
 
   for (final language in ['rw', 'en', 'fr', 'sw']) {
     test(
-      '$language Inside Story uses the selected publisher language',
+      '$language Inside Story uses the backend and validates the content language',
       () async {
         final urls = <Uri>[];
         final api = ApiClient(
-          'https://sabbath-school.adventech.io',
+          'https://app.example',
           client: MockClient((request) async {
             urls.add(request.url);
             return http.Response(
-              jsonEncode(
-                request.url.path.contains('/read/')
-                    ? {
-                        'title': 'Published story',
-                        'content': '<p>Original story text.</p>',
-                      }
-                    : {
-                        'days': [
-                          {'id': '08-inside-story'},
-                        ],
-                      },
-              ),
+              jsonEncode({
+                'title': 'Story',
+                'contentHtml': '<p>Complete story.</p>',
+                'language': language,
+                'aiAssisted': language == 'rw',
+              }),
               200,
             );
           }),
@@ -301,37 +295,62 @@ void main() {
           language,
           api: api,
         );
-        expect(reading['contentHtml'], '<p>Original story text.</p>');
-        expect(urls.length, 2);
-        expect(
-          urls.every(
-            (url) =>
-                url.path.contains('/${language == 'rw' ? 'kin' : language}/'),
-          ),
-          isTrue,
-        );
+        expect(reading['contentHtml'], '<p>Complete story.</p>');
+        expect(urls.single.path, '/api/study/v1');
+        expect(urls.single.queryParameters['language'], language);
+        expect(urls.single.queryParameters['resource'], 'inside-story');
         api.close();
       },
     );
   }
-  test('missing story does not request or substitute English', () async {
-    final urls = <Uri>[];
-    final api = ApiClient(
-      'https://sabbath-school.adventech.io',
-      client: MockClient((request) async {
-        urls.add(request.url);
-        return http.Response('{"days":[]}', 200);
-      }),
-    );
-    await expectLater(
-      readInsideStory('2026-04', '10', 'sw', api: api),
-      throwsA(
-        isA<ApiFailure>().having((e) => e.code, 'code', 'CONTENT_UNPUBLISHED'),
-      ),
-    );
-    expect(urls.single.path, contains('/sw/'));
-    api.close();
-  });
+  test(
+    'Kinyarwanda Inside Story rejects untranslated fallback content',
+    () async {
+      final api = ApiClient(
+        'https://app.example',
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'title': 'English',
+              'contentHtml': '<p>English text.</p>',
+              'language': 'en',
+              'aiAssisted': false,
+            }),
+            200,
+          ),
+        ),
+      );
+      await expectLater(
+        readInsideStory('2026-04', '10', 'rw', api: api),
+        throwsA(
+          isA<ApiFailure>().having((e) => e.code, 'code', 'AI_UNAVAILABLE'),
+        ),
+      );
+      api.close();
+    },
+  );
+  test(
+    'missing story is shown without substituting another language',
+    () async {
+      final api = ApiClient(
+        'https://app.example',
+        client: MockClient(
+          (_) async => http.Response('{"error":"CONTENT_UNPUBLISHED"}', 404),
+        ),
+      );
+      await expectLater(
+        readInsideStory('2026-04', '10', 'sw', api: api),
+        throwsA(
+          isA<ApiFailure>().having(
+            (e) => e.code,
+            'code',
+            'CONTENT_UNPUBLISHED',
+          ),
+        ),
+      );
+      api.close();
+    },
+  );
 
   testWidgets('text sharing preserves exact verse and reference', (
     tester,

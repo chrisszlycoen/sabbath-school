@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
 import 'help.dart';
+import 'privacy.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -38,7 +39,7 @@ class SettingsPage extends StatelessWidget {
               leading: const Icon(Icons.language_rounded),
               title: Text(languageNames[state.language]!),
               subtitle: Text(
-                state.t('Reading follows the selected app language.'),
+                '${state.t('Reading follows the selected app language.')}\n${state.t('Hymns use {language}.', {'language': languageNames[state.hymnLanguage]!})}',
               ),
               onTap: () => chooseLanguage(context, state),
             ),
@@ -109,6 +110,13 @@ class SettingsPage extends StatelessWidget {
                         icon: const Icon(Icons.add_rounded),
                       ),
                     ],
+                  ),
+                  Text(state.t('Line spacing')),
+                  Slider(
+                    value: state.lineSpacing,
+                    min: 1.3,
+                    max: 2.4,
+                    onChanged: state.setLineSpacing,
                   ),
                   if (state.appFont == 'system')
                     Wrap(
@@ -250,6 +258,19 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ],
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(state.t('Privacy')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PrivacyPage(state: state),
+                ),
+              ),
+            ),
+          ),
           SectionHeading(state.t('Help & support')),
           Card(
             child: ListTile(
@@ -287,7 +308,7 @@ class SettingsPage extends StatelessWidget {
             ),
             child: Text(state.t('Font licenses')),
           ),
-          const Text('SabbathLight · 1.5.2', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.6.0', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
