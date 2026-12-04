@@ -1,9 +1,15 @@
+import { publicResponseCache } from "@/lib/public-response-cache";
 import { NextResponse } from "next/server";
 import { getSabbathSunset, RWANDA_TOWNS, type RwandaTown } from "@/lib/sunset";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS" };
 export function OPTIONS() { return new Response(null, { status: 204, headers: CORS }); }
 
+const cachedResponse = publicResponseCache();
 export async function GET(request: Request) {
+  return cachedResponse(request, () => readResponse(request));
+}
+
+async function readResponse(request: Request) {
   const town = new URL(request.url).searchParams.get("town") ?? "kigali";
   if (!Object.hasOwn(RWANDA_TOWNS, town)) return NextResponse.json({ error: "Unknown town" }, { status: 400, headers: CORS });
   const week = Number(new URL(request.url).searchParams.get("week") ?? 0);

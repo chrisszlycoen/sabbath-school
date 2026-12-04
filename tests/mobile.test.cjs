@@ -200,3 +200,95 @@ test("Kinyarwanda dates remain translated even on browsers without rw locale dat
   assert.equal(formatCalendarDate("2026-12-04T17:56:00+02:00", "rw"), "4 Ukuboza");
   assert.equal(formatCalendarDate("2026-11-30T23:00:00Z", "rw", true), "1 Ukuboza 2026");
 });
+
+const { publicResponseCache } = require('../lib/public-response-cache.ts');
+
+test('public response cache coalesces concurrent reads and serves independent warm bodies', async () => {
+  const cached = publicResponseCache();
+  let calls = 0;
+  const request = new Request('https://example.org/api/mobile/v1?resource=verse&language=en');
+  const load = async () => { calls++; return Response.json({ verse: 'Published' }, { headers: { 'Cache-Control': 'public, max-age=60' } }); };
+  const responses = await Promise.all([cached(request, load), cached(request, load)]);
+  assert.equal(calls, 1);
+  for (const response of responses) assert.deepEqual(await response.json(), { verse: 'Published' });
+  const start = performance.now();
+  assert.deepEqual(await (await cached(request, load)).json(), { verse: 'Published' });
+  assert.ok(performance.now() - start < 300);
+  assert.equal(calls, 1);
+});
+
+test('public response cache expires at Rwanda midnight, retries errors, and isolates queries', async () => {
+  let now = Date.parse('2026-12-04T21:59:59Z');
+  const cached = publicResponseCache(2, () => now);
+  let calls = 0;
+  const load = async () => { calls++; return Response.json({}, { headers: { 'Cache-Control': 'public' } }); };
+  const en = new Request('https://example.org/api/mobile/v1?resource=verse&language=en');
+  await cached(en, load); await cached(en, load);
+  assert.equal(calls, 1);
+  now += 1000;
+  await cached(en, load);
+  await cached(new Request('https://example.org/api/mobile/v1?resource=verse&language=rw'), load);
+  assert.equal(calls, 3);
+  const failure = new Request('https://example.org/api/mobile/v1?resource=books');
+  const fail = async () => { calls++; return Response.json({}, { status: 503 }); };
+  await cached(failure, fail); await cached(failure, fail);
+  assert.equal(calls, 5);
+});
+
+test('sunset response cache expires precisely at Saturday sunset', async () => {
+  let now = Date.parse('2026-12-05T15:56:59Z');
+  const cached = publicResponseCache(2, () => now);
+  let calls = 0;
+  const load = async () => { calls++; return Response.json({ ends: '2026-12-05T15:57:00Z' }, { headers: { 'Cache-Control': 'public' } }); };
+  const request = new Request('https://example.org/api/sunset?town=kigali');
+  await cached(request, load); await cached(request, load);
+  assert.equal(calls, 1);
+  now += 1000;
+  await cached(request, load);
+  assert.equal(calls, 2);
+});
+
+test('public response cache bounds storage and never retains private or failed reads', async () => {
+  const cached = publicResponseCache(1);
+  let calls = 0;
+  const read = (name) => cached(new Request(`https://example.org/api/mobile/v1?resource=${name}`), async () => {
+    calls++;
+    return Response.json({}, { headers: { 'Cache-Control': name === 'private' ? 'private, no-store' : 'public' } });
+  });
+  await read('catalog'); await read('verse'); await read('catalog');
+  assert.equal(calls, 3);
+  await read('private'); await read('private');
+  assert.equal(calls, 5);
+  const request = new Request('https://example.org/api/sunset');
+  await assert.rejects(cached(request, async () => { throw new Error('offline'); }), /offline/);
+  assert.equal((await cached(request, async () => Response.json({ ends: '2030-01-01T00:00:00Z' }))).status, 200);
+});
+
+test('HTTP caches cannot outlive midnight or Saturday sunset', async () => {
+  let now = Date.parse('2026-12-05T15:56:50Z');
+  const cached = publicResponseCache(2, () => now);
+  const request = new Request('https://example.org/api/sunset?town=kigali');
+  const load = async () => Response.json({ ends: '2026-12-05T15:57:00Z' }, { headers: { 'Cache-Control': 'public, s-maxage=300' } });
+  assert.equal((await cached(request, load)).headers.get('cache-control'), 'public, max-age=10, s-maxage=10');
+  now += 5000;
+  assert.equal((await cached(request, load)).headers.get('cache-control'), 'public, max-age=5, s-maxage=5');
+});
+
+test('API timing distinguishes cache hits and requests crossing midnight are not retained', async () => {
+  let now = Date.parse('2026-12-04T21:59:59Z');
+  const cached = publicResponseCache(2, () => now);
+  const request = new Request('https://example.org/api/mobile/v1?resource=verse');
+  let calls = 0;
+  const load = async () => {
+    calls++;
+    if (calls === 1) now += 2000;
+    return Response.json({}, { headers: { 'Cache-Control': 'public' } });
+  };
+  const first = await cached(request, load);
+  assert.match(first.headers.get('server-timing'), /desc="MISS"/);
+  assert.equal(first.headers.get('cache-control'), 'public, max-age=0, s-maxage=0');
+  await cached(request, load);
+  const warm = await cached(request, load);
+  assert.match(warm.headers.get('server-timing'), /desc="HIT"/);
+  assert.equal(calls, 2);
+});
