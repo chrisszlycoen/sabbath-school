@@ -31,6 +31,16 @@ Do not select “no data collected/shared” in Play Console based only on local
 
 Before monetization, configure UMP privacy messages and an accessible privacy-options/revocation entry point where required; test consent regions and under-age/child-directed handling against the chosen target audience. Do not infer that a Christian reading app is child-directed or adult-only. Audience approval remains false until decided. See [Flutter UMP guidance](https://developers.google.com/admob/flutter/privacy).
 
+## Separate sample-ad device installer
+
+`mobile/tool/build_ad_preview.sh` builds a release-signed Android sample-ad diagnostic using the separate `lib/main_ad_test.dart` entry point, application ID `rw.rcasda.app.adtest` and launcher name **SabbathLight Ad Test**. Run it with `sh tool/build_ad_preview.sh` from `mobile`. It installs beside the reading app, has no book/history/notebook integration and never changes the live remote advertising configuration. The Gradle guard rejects building this entry point under the normal application ID. The normal reading app does not import it and retains all existing production/placement/consent gates.
+
+Open the separate app and tap **Load sample ad** while online. Initialization and requests happen only after that tap and use Google's Android sample banner identifier, G rating and non-personalized request. A successful network response displays the SDK's actual banner with its test-ad label; failures and timeouts show a retry message. Backgrounding removes the banner and cancels stale initialization/load callbacks. This sample-creative diagnostic does not test publisher registration, real monetization, production UMP setup or book-page eligibility. Follow [Google's sample-ad guide](https://developers.google.com/admob/flutter/test-ads). Device receipt still needs confirmation on a connected phone.
+
+The 238-test app suite passed with both advertising test flags enabled. Four new preview checks cover no automatic initialization, the official sample/non-personalized request and retry UI, timeout/late-load rejection, and cancellation on backgrounding. No phone is attached; an actual sample-ad response still needs device confirmation.
+
+Rewarded AI summaries remain unimplemented. The owner asked whether they were advisable; the recommendation is to keep current summaries accessible and defer a voluntary extra-summary reward until supported-language placement review, promised-reward delivery on AI failures, consent and publisher configuration are ready. The current Google language list excludes Kinyarwanda and Kiswahili, so those AI flows must not acquire Google ad code. See [reward requirements](https://support.google.com/admob/answer/7313578?hl=en) and the supported-language link above.
+
 ## Publisher configuration still required
 
 1. Establish edition-specific rights, translation rights and ad suitability. Assess [replicated content and publisher policies](https://support.google.com/publisherpolicies/answer/10502938) separately from copyright/public-domain status. Add meaningful original value; copied public-domain text alone does not prove ad eligibility.

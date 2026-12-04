@@ -13,6 +13,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val adTestPreview = providers.gradleProperty("adTestPreview").orNull == "true"
+val entryPoint = providers.gradleProperty("target").orNull.orEmpty()
+if (entryPoint.endsWith("main_ad_test.dart") && !adTestPreview) {
+    throw GradleException("Build the isolated ad preview with tool/build_ad_preview.sh")
+}
+
 android {
     namespace = "rw.rcasda.app"
     compileSdk = flutter.compileSdkVersion
@@ -24,13 +30,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "rw.rcasda.app"
+        applicationId = if (adTestPreview) "rw.rcasda.app.adtest" else "rw.rcasda.app"
+        manifestPlaceholders["appLabel"] = if (adTestPreview) "SabbathLight Ad Test" else "SabbathLight"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = if (adTestPreview) "${flutter.versionName}-adtest" else flutter.versionName
     }
 
     signingConfigs {
