@@ -92,3 +92,50 @@ test('source comparison rejects a fluent but unsupported summary',async()=> {
     await assert.rejects(generateStudyAid({operation:'summary',language:'en',title:'Review rejection',contentHtml:'<p>A published lesson about faith, prayer and trusting the original Bible teaching.</p>'}),e=>e.code==='AI_UNAVAILABLE');
   } finally { global.fetch=original; if(oldKey===undefined)delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey; }
 });
+
+test('a rejected summary gets one complete revision and a fresh source review',async()=> {
+  const original=global.fetch, oldKey=process.env.GROQ_API_KEY;
+  let generations=0,reviews=0;
+  try {
+    process.env.GROQ_API_KEY='unit-test-only';
+    global.fetch=async(_url,options)=> {
+      const body=JSON.parse(options.body);
+      assert.equal(body.response_format.type,'json_schema');
+      assert.equal(body.response_format.json_schema.strict,true);
+      if(body.messages[0].content.startsWith('Independently compare')) {
+        reviews++;
+        return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({faithful:reviews>1,languageCorrect:true,complete:reviews>1,issues:reviews===1?['Restore the source qualification.']:[]})}}]});
+      }
+      generations++;
+      if(generations===2) {
+        assert.ok(body.messages[2].content.includes('Restore the source qualification.'));
+        assert.ok(body.messages[2].content.includes('previousProposal'));
+      }
+      return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({title:'Checked summary',paragraphs:[generations===1?'Incomplete qualification.':'The source qualification is retained.']})}}]});
+    };
+    const output=await generateStudyAid({operation:'summary',language:'en',title:'Checked revision fixture',contentHtml:'<p>A complete published source with a qualification that the first proposal needs to preserve.</p>'});
+    assert.equal(generations,2);assert.equal(reviews,2);
+    assert.equal(output.paragraphs[0],'The source qualification is retained.');
+  } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
+});
+
+test('a provider rate limit retains private correction feedback for the next retry',async()=> {
+  const original=global.fetch,oldKey=process.env.GROQ_API_KEY;
+  const input={operation:'summary',language:'en',title:'Rate-limited checked revision',contentHtml:'<p>A published source with a qualification and enough text for a checked study aid.</p>'};
+  let calls=0;
+  try {
+    process.env.GROQ_API_KEY='unit-test-only';
+    global.fetch=async(_url,options)=>{
+      calls++;
+      const body=JSON.parse(options.body);
+      if(calls===2)return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({faithful:false,languageCorrect:true,complete:false,issues:['Preserve the qualification.']})}}]});
+      if(calls===3)return Response.json({error:'not exposed'},{status:429,headers:{'retry-after':'30'}});
+      if(body.messages[0].content.startsWith('Independently compare'))return reviewResponse();
+      if(calls===4)assert.ok(body.messages[2].content.includes('Preserve the qualification.'));
+      return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({title:'Study aid',paragraphs:['A source-grounded paragraph.']})}}]});
+    };
+    await assert.rejects(generateStudyAid(input),e=>e.code==='AI_BUSY'&&e.status===429);
+    const output=await generateStudyAid(input);
+    assert.equal(calls,5);assert.equal(output.paragraphs[0],'A source-grounded paragraph.');
+  } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
+});
