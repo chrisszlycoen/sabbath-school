@@ -10,8 +10,10 @@ class AdEligibility {
     this.audienceReviewed = false,
     this.hasContent = false,
     this.personal = false,
+    this.placementKey = '',
   });
   final Set<String> contentLanguages;
+  final String placementKey;
   final bool rightsApproved,
       placementApproved,
       policyReviewed,
@@ -32,6 +34,7 @@ class AdEligibility {
   bool operator ==(Object other) =>
       other is AdEligibility &&
       setEquals(contentLanguages, other.contentLanguages) &&
+      placementKey == other.placementKey &&
       rightsApproved == other.rightsApproved &&
       placementApproved == other.placementApproved &&
       policyReviewed == other.policyReviewed &&
@@ -42,6 +45,7 @@ class AdEligibility {
   @override
   int get hashCode => Object.hash(
     Object.hashAllUnordered(contentLanguages),
+    placementKey,
     rightsApproved,
     placementApproved,
     policyReviewed,

@@ -1,6 +1,6 @@
 # Advertising and privacy preparation
 
-Status: disabled in production, 4 December 2026. The official `google_mobile_ads` Flutter package is installed with Google's test app/unit identifiers. No screen mounts an ad placement. Release builds cannot initialize the ads SDK or request ads, even if a remote setting changes. No app-open/interstitial ads or real publisher identifiers were added.
+Status: disabled in production, 4 December 2026. The official `google_mobile_ads` Flutter package is installed with Google's test app/unit identifiers. The book reader mounts a guarded footer; it occupies no space and makes no requests until all page-specific review gates pass. Release builds cannot initialize the ads SDK or request ads, even if a remote setting changes. No app-open/interstitial ads or real publisher identifiers were added.
 
 ## Implemented gates
 
@@ -8,7 +8,9 @@ Status: disabled in production, 4 December 2026. The official `google_mobile_ads
 
 `AdsController` also requires a debug test build (`ENABLE_ADMOB_TESTS=true`), Android/iOS, remote enablement and UMP `canRequestAds`. Requests use non-personalized mode, G content rating, and test banners. They send no reading-history, notebook, content URL or religious keyword parameters. No placement has been approved yet, so this code currently makes no ad requests.
 
-The prepared `PolicyBanner` removes banners when another route covers the reader or the app backgrounds. Tab and language changes deactivate all controllers. Generation tokens discard stale loads. Remote control refreshes every 30 seconds, expires after 60 seconds and fails closed. Provider errors leave reading available. Future placements must also deactivate synchronously before loading, entering unsupported/mixed/personal content or changing content metadata. Review this behavior with a device and network inspector before mounting any placement.
+The `PolicyBanner` removes banners when another route covers the reader or the app backgrounds, and re-evaluates on resume. Stable parent rebuilds do not repeatedly reload the same banner. Tab, page and language changes deactivate controllers; a new page supplies its own placement key. Generation tokens discard stale loads and stale remote responses. Remote control refreshes every 30 seconds, expires after 60 seconds and fails closed. Provider errors leave reading available. The footer requires the rendered page's advertising placement, policy and audience approvals as well as matching book/app languages and authorized content. No supplied page has been granted advertising approval in this change.
+
+Four controller tests exercise the real Flutter SDK method-channel contract with a simulated native side: UMP precedes initialization, the official test banner and non-personalized request are correct, denied consent/remote kill prevent requests, and late responses cannot re-enable ads after a blocked language change. The full app suite passes with `ENABLE_ADMOB_TESTS=true`. This verifies integration logic, not receipt of a real ad on a device. Real device/network testing remains required before monetization.
 
 `GET /api/ads/config` is never cached and defaults to `{disabled:true,testEnabled:false,productionEnabled:false}`. `ADS_EMERGENCY_DISABLED=true` is the operational kill switch; `ADS_TEST_ENABLED` only permits eligible debug test builds when the kill switch is explicitly off. Production eligibility remains hard-disabled in both client and response. This must never be used to show different behavior to reviewers.
 

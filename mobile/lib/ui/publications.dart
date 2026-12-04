@@ -6,6 +6,9 @@ import 'common.dart';
 import 'reading_selection.dart';
 import 'scripture_links.dart';
 import '../data/scripture_reference.dart';
+import '../data/ad_policy.dart';
+import '../state/ads_controller.dart';
+import 'policy_banner.dart';
 import 'settings.dart';
 
 Future<Json> publicationRequest(
@@ -450,6 +453,8 @@ class _PublicationReaderState extends State<PublicationReader> {
   final scroll = ScrollController();
   final List<TapGestureRecognizer> referenceGestures = [];
   Json? currentBook;
+  late final ads = AdsController(state.api);
+  bool loading = true;
   AppState get state => widget.state;
   Json get entry => {
     'id': 'publication:${widget.bookId}:$page',
@@ -471,6 +476,7 @@ class _PublicationReaderState extends State<PublicationReader> {
     'sourceSha256': field(currentBook ?? {}, 'sourceSha256'),
   };
   Future<Json> load() async {
+    loading = true;
     final data = await publicationRequest(state, 'page', {
       'id': widget.bookId,
       'page': '$page',
@@ -478,11 +484,13 @@ class _PublicationReaderState extends State<PublicationReader> {
     currentBook = Map<String, dynamic>.from(data['book']);
     await state.storage.setInt('publication:${widget.bookId}', page);
     await state.record(entry);
+    loading = false;
     return data;
   }
 
   @override
   void dispose() {
+    ads.dispose();
     for (final gesture in referenceGestures) {
       gesture.dispose();
     }
@@ -491,6 +499,8 @@ class _PublicationReaderState extends State<PublicationReader> {
   }
 
   void go(int value) {
+    ads.deactivate();
+    loading = true;
     setState(() => page = value);
     if (scroll.hasClients) scroll.jumpTo(0);
   }
@@ -631,6 +641,36 @@ class _PublicationReaderState extends State<PublicationReader> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      PolicyBanner(
+                        controller: ads,
+                        eligibility: AdEligibility(
+                          placementKey: '${widget.bookId}:$page',
+                          contentLanguages: {
+                            field(book, 'languageCode'),
+                            state.language,
+                          },
+                          rightsApproved:
+                              book['rights'] is Map &&
+                              book['rights']['status'] == 'authorized' &&
+                              book['rights']['appRedistribution'] == true,
+                          // Content permission is separate from advertising
+                          // review. Unreviewed pages never request Google ads.
+                          placementApproved:
+                              content['advertising'] is Map &&
+                              content['advertising']['placement'] ==
+                                  'book-reader-footer',
+                          policyReviewed:
+                              content['advertising'] is Map &&
+                              content['advertising']['policyReviewed'] == true,
+                          audienceReviewed:
+                              content['advertising'] is Map &&
+                              content['advertising']['audienceReviewed'] ==
+                                  true,
+                          hasContent:
+                              !loading &&
+                              (content['paragraphs'] as List? ?? []).isNotEmpty,
+                        ),
+                      ),
                       LinearProgressIndicator(value: page / count),
                       const SizedBox(height: 6),
                       Row(
