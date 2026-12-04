@@ -28,6 +28,9 @@
     "freebuff.open-next.config.ts",
     "freebuff-sites-build",
     ".open-next",
-    ".wrangler"
+    ".wrangler",
+    "build",
+    "mobile/build",
+    "content/cache"
   ]
 }

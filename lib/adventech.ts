@@ -405,6 +405,28 @@ export async function getDayContent(
   };
 }
 
+/** Inside Story is a supplemental day, outside the seven daily readings. */
+export async function getInsideStoryContent(
+  quarterId: string,
+  lessonId: string,
+  language: Locale,
+): Promise<{ title: string; contentHtml: string; officialUrl: string }> {
+  validateSelection({ quarterId, lessonId });
+  const root = `quarterlies/${quarterId}/lessons/${lessonId}`;
+  const index = await fetchJson<ApiLessonIndex>(`${root}/index.json`, language);
+  const day = index.days?.find(entry => /^(?:\d{2}-)?inside-story$/.test(entry.id));
+  if (!day) throw new SabbathContentUnavailableError("Inside Story is not published.");
+  const reading = await fetchJson<ApiDayRead>(`${root}/days/${day.id}/read/index.json`, language);
+  if (typeof reading.content !== "string" || !reading.content.trim()) {
+    throw new SabbathContentUnavailableError("Inside Story is not published.");
+  }
+  return {
+    title: reading.title || day.title,
+    contentHtml: sanitizeLessonHtml(reading.content),
+    officialUrl: `https://sabbath-school.adventech.io/${ADVENTECH_LANGUAGES[language]}/${quarterId}/${lessonId}`,
+  };
+}
+
 const ALLOWED_TAGS = new Set([
   "p",
   "h2",

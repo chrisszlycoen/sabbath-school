@@ -67,3 +67,7 @@ next-env.d.ts
 
 # Local package download cache
 /.npm-cache/
+
+# Local Python bytecode from preparation tools
+__pycache__/
+*.pyc

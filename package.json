@@ -25,7 +25,8 @@
     "ingest:quarter": "tsx scripts/sync-quarter.ts",
     "seed:catalog": "tsx scripts/seed-catalog.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
-    "test:mobile": "node tests/mobile.test.cjs"
+    "test:mobile": "node tests/mobile.test.cjs",
+    "test:study": "node tests/study.test.cjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
