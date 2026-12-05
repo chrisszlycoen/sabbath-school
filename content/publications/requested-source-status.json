@@ -58,7 +58,7 @@
     }
   ],
   "otherKinyarwandaSources": [
-    {"id": "ubutumwa-ku-basore", "status": "fresh-download-is-still-a-scan", "note": "All 459 pages lack usable embedded body text. This edition needs OCR and review; scanner watermarks are not book text."},
+    {"id": "ubutumwa-ku-basore", "status": "fresh-download-original-pages", "note": "All 459 pages lack usable embedded body text. At the owner's request, the original pages are displayed without OCR, with manually checked contents links. Scanner watermarks are not book text."},
     {"id": "danyeli-ibyahishuwe-hands", "status": "complete-download-not-found", "note": "A. L. Hands is a different author and work; no Uriah Smith edition was substituted."}
   ]
 }
