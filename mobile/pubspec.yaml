@@ -1,7 +1,7 @@
 name: rca_sda_mobile
 description: SabbathLight — Bible, hymns, Sabbath School and personal notebooks.
 publish_to: none
-version: 1.6.1+2013
+version: 1.6.2+2014
 environment:
   sdk: ^3.10.4
 dependencies:

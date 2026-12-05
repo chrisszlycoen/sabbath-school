@@ -116,3 +116,28 @@ The new `rcasda_study-cache` volume stores only approved, source-keyed AI result
 A private pre-update database backup was restored successfully into an isolated temporary database containing all 22 tables; no database migration was needed. The 1.5.3 image and saved previous Compose file are retained. All 16 unrelated running services kept their container IDs, images and start times. The shared ingress reload added only the scoped study/ads routes with bounded AI timeouts.
 
 Release-directory `verification-stage.json` and `verification-public.json` record complete catalogue/cover and real AI checks. Public `tests/live-mobile.mjs` also passed complete supplied Bible, hymn/audio, official four-language lesson, plan and private-route checks. Production advertising remains disabled.
+
+## Original-page reader, 5 December 2026
+
+Release 1.6.2 restores original-page viewing for the three Kinyarwanda scanned
+editions at the owner's request. Their 1,262 pages (217, 459 and 586) are verified
+against the registered source and complete WebP files. No recognized body text is
+served for these editions. The new 459-page online edition of Messages to Young
+People replaces the older 460-page copy. The printed contents were manually read
+and mapped to 233 physical page destinations; the Daniel/Revelation volumes have
+separate offsets for each section. The reader supports swiping, pinch zoom and
+contents search, and preserves progress by source hash.
+
+The other 32 freshly prepared embedded-text editions retain all 13,738 extracted
+pages. Word/page comparison against the exact downloaded PDFs is separate from
+native-language editorial review. The existing Kinyarwanda beliefs edition is
+preserved from the previous library. Newly found editions with pending permission
+remain unavailable; `content/publications/requested-source-status.json` records
+the outstanding requested translations.
+
+The normal Android build automatically requests Google's sample banners in
+eligible English/French reading placements. No load button or first-launch sample
+setup screen remains. Kinyarwanda, Kiswahili, mixed-language, private, empty and
+image-only reading placements remain excluded. Production advertising remains
+disabled; no live advertising identifiers are shipped. User screens omit provider
+and implementation explanations; privacy information and publication credits remain.
