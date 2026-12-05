@@ -3,6 +3,7 @@
  * Tuple order: Kinyarwanda, French, Kiswahili. English is the source key.
  */
 export const messages = {
+  "Advertisements share basic connection and device information with the advertising service. Your notes and reading history are not shared.": ["Amatangazo asangiza serivisi iyatanga amakuru y’ibanze y’umuyoboro n’igikoresho. Inyandiko zawe n’amateka y’ibyo wasomye ntibisangizwa.", "Les publicités partagent des informations de connexion et d’appareil avec le service publicitaire. Vos notes et votre historique de lecture ne sont pas partagés.", "Matangazo hushiriki taarifa za msingi za muunganisho na kifaa na huduma ya matangazo. Madokezo yako na historia ya usomaji havishirikiwi."],
   "Help & support": ["Ubufasha", "Aide et assistance", "Msaada"],
   "How can we help?": ["Twagufasha dute?", "Comment pouvons-nous vous aider ?", "Tunaweza kukusaidiaje?"],
   "Need help with SabbathLight? Choose a way to contact us.": ["Ukeneye ubufasha kuri SabbathLight? Hitamo uburyo bwo kutwandikira.", "Besoin d’aide avec SabbathLight ? Choisissez comment nous contacter.", "Unahitaji msaada kuhusu SabbathLight? Chagua njia ya kuwasiliana nasi."],

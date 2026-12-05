@@ -71,72 +71,44 @@ void main() {
     }),
   );
 
-  for (final accepted in [false, true]) {
-    testWidgets(
-      'full app keeps saved data after choosing sample ads: $accepted',
-      (tester) async {
-        SharedPreferences.setMockInitialValues({'language': 'en'});
-        final state = (await tester.runAsync(AppState.load))!;
-        state.api.close();
-        state.api = ApiClient(
-          'https://example.org',
-          client: MockClient(
-            (request) async => http.Response(
-              jsonEncode({
-                'begins': DateTime.now()
-                    .add(const Duration(days: 3))
-                    .toIso8601String(),
-                'ends': DateTime.now()
-                    .add(const Duration(days: 4))
-                    .toIso8601String(),
-                'translations': [],
-                'collections': [],
-                'plans': [],
-              }),
-              200,
-            ),
-          ),
-        );
-        await state.toggleSaved({
-          'id': 'retained-bookmark',
-          'title': 'Saved before testing',
-        });
-        await tester.pumpWidget(FullAppAdTest(state: state));
-        await tester.pumpAndSettle();
-        expect(calls, isEmpty);
-        await tester.tap(
-          find.text(
-            accepted ? 'Enable sample banners' : 'Continue without ads',
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(RcaApp), findsOneWidget);
-        expect(tester.widget<RcaApp>(find.byType(RcaApp)).state, same(state));
-        expect(state.saved.single['id'], 'retained-bookmark');
-        expect(state.storage.getBool('sampleAdsTestConsent:v1'), accepted);
-        expect(AdsController.deviceSamplesAccepted, accepted);
-        expect(
-          calls,
-          isEmpty,
-          reason: 'The home screen is not an advertising placement.',
-        );
-        await tester.pumpWidget(MaterialApp(home: PrivacyPage(state: state)));
-        await tester.scrollUntilVisible(
-          find.textContaining('sample-ad test build'),
-          300,
-        );
-        expect(find.text('Advertising is currently disabled.'), findsNothing);
-        expect(
-          find.textContaining('Sample ads earn no revenue.'),
-          findsOneWidget,
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-        state.api.close();
-        state.dispose();
-      },
-      skip: !AdsController.deviceTestBuild,
+  testWidgets('full app opens directly and preserves saved data', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'language': 'en'});
+    final state = (await tester.runAsync(AppState.load))!;
+    state.api.close();
+    state.api = ApiClient(
+      'https://example.org',
+      client: MockClient(
+        (request) async => http.Response(
+          jsonEncode({'translations': [], 'collections': [], 'plans': []}),
+          200,
+        ),
+      ),
     );
-  }
+    await state.toggleSaved({
+      'id': 'retained-bookmark',
+      'title': 'Saved before update',
+    });
+    AdsController.acceptDeviceSamples(true);
+    await tester.pumpWidget(FullAppAdTest(state: state));
+    await tester.pumpAndSettle();
+    expect(find.byType(RcaApp), findsOneWidget);
+    expect(find.text('Enable sample banners'), findsNothing);
+    expect(state.saved.single['id'], 'retained-bookmark');
+    expect(calls, isEmpty);
+    await tester.pumpWidget(MaterialApp(home: PrivacyPage(state: state)));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Advertisements share basic'),
+      250,
+    );
+    expect(find.textContaining('Advertisements share basic'), findsOneWidget);
+    expect(find.textContaining('sample-ad test build'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    state.api.close();
+    state.dispose();
+  });
 
   testWidgets('device samples require their own build and explicit opt-in', (
     tester,

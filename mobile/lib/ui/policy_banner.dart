@@ -82,19 +82,13 @@ class _PolicyBannerState extends State<PolicyBanner>
     builder: (context, _) {
       final ad = widget.controller.banner;
       if (route?.isCurrent != true) return const SizedBox.shrink();
-      final status = widget.controller.sampleStatus;
       final visible = widget.controller.visible && ad != null;
-      if (!visible && status == null) return const SizedBox.shrink();
+      if (!visible) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(bottom: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (status != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: Text(status, style: const TextStyle(fontSize: 11)),
-              ),
             if (visible)
               SizedBox(
                 width: ad.size.width.toDouble(),

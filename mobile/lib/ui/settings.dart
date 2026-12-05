@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_fonts.dart';
 import '../state/app_state.dart';
-import '../state/ads_controller.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
 import 'help.dart';
@@ -31,26 +30,6 @@ class SettingsPage extends StatelessWidget {
             state.t('Set up a comfortable reading experience.'),
             style: const TextStyle(fontSize: 16, height: 1.6),
           ),
-          if (AdsController.deviceTestBuild) ...[
-            const SectionHeading('Sample-ad test build'),
-            StatefulBuilder(
-              builder: (context, update) => SwitchListTile(
-                title: const Text('Google sample banners'),
-                subtitle: const Text(
-                  'Automatic below English/French book pages only. No advertising revenue.',
-                ),
-                value: AdsController.deviceSamplesAccepted,
-                onChanged: (enabled) async {
-                  AdsController.acceptDeviceSamples(enabled);
-                  await state.storage.setBool(
-                    'sampleAdsTestConsent:v1',
-                    enabled,
-                  );
-                  if (context.mounted) update(() {});
-                },
-              ),
-            ),
-          ],
           SectionHeading(state.t('Language')),
           Card(
             child: ListTile(
@@ -266,6 +245,7 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 24),
           Card(
             child: ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
@@ -293,7 +273,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text('SabbathLight · 1.6.1', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.6.2', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),
@@ -398,11 +378,11 @@ class AboutPage extends StatelessWidget {
       padding: pagePadding,
       children: [
         Text(
-          'RCA SDA',
+          'SabbathLight',
           style: TextStyle(fontFamily: headingFont(context), fontSize: 30),
         ),
         const SizedBox(height: 8),
-        const Text('1.3.1', style: TextStyle(fontSize: 13)),
+        const Text('1.6.2', style: TextStyle(fontSize: 13)),
         const SizedBox(height: 20),
         Text(
           state.t(
