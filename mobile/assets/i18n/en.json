@@ -521,5 +521,7 @@
   "Advertising is currently disabled.": "Advertising is currently disabled.",
   "Text for this book is being prepared.": "Text for this book is being prepared.",
   "This page contains no text.": "This page contains no text.",
-  "Text recognized from a scan. Some words may need correction.": "Text recognized from a scan. Some words may need correction."
+  "Text recognized from a scan. Some words may need correction.": "Text recognized from a scan. Some words may need correction.",
+  "AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.": "AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.",
+  "Search chapters": "Search chapters"
 }

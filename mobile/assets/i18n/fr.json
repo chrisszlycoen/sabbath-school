@@ -521,5 +521,7 @@
   "Advertising is currently disabled.": "Les publicités sont actuellement désactivées.",
   "Text for this book is being prepared.": "Le texte de ce livre est en cours de préparation.",
   "This page contains no text.": "Cette page ne contient pas de texte.",
-  "Text recognized from a scan. Some words may need correction.": "Texte reconnu à partir d’un document numérisé. Certains mots peuvent nécessiter une correction."
+  "Text recognized from a scan. Some words may need correction.": "Texte reconnu à partir d’un document numérisé. Certains mots peuvent nécessiter une correction.",
+  "AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.": "Les résumés et récits traduits par IA utilisent le texte d’étude publié envoyé à un service d’IA. Vos carnets et votre historique de lecture ne sont pas envoyés à ce service.",
+  "Search chapters": "Rechercher un chapitre"
 }

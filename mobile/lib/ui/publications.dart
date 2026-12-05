@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
@@ -7,10 +7,98 @@ import 'common.dart';
 import 'reading_selection.dart';
 import 'scripture_links.dart';
 import '../data/scripture_reference.dart';
-import '../data/ad_policy.dart';
-import '../state/ads_controller.dart';
-import 'policy_banner.dart';
 import 'settings.dart';
+
+List<Json> publicationContents(Json book) {
+  final seen = <String>{};
+  final chapters = records(book['contents']).where((chapter) {
+    final page = number(chapter, 'page');
+    final title = field(chapter, 'title').trim();
+    return page >= 1 &&
+        page <= number(book, 'pageCount') &&
+        title.isNotEmpty &&
+        seen.add('$page:$title');
+  }).toList();
+  chapters.sort((a, b) => number(a, 'page').compareTo(number(b, 'page')));
+  return chapters;
+}
+
+String publicationChapterTitle(Json chapter) => field(chapter, 'title')
+    .replaceFirst(RegExp(r'\s*[.·…]{2,}\s*\d*\s*$'), '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+String publicationPageLabel(AppState state, Json chapter) =>
+    '${state.t('Page')} ${field(chapter, 'pageLabel').isNotEmpty ? chapter['pageLabel'] : chapter['page']}';
+
+String publicationProgressKey(Json book) =>
+    'publication:${book['id']}${field(book, 'sourceSha256').isEmpty ? '' : ':${book['sourceSha256']}'}';
+
+class PublicationContentsList extends StatelessWidget {
+  const PublicationContentsList({
+    super.key,
+    required this.state,
+    required this.book,
+    required this.onSelected,
+    this.currentPage,
+    this.query = '',
+    this.shrinkWrap = false,
+  });
+  final AppState state;
+  final Json book;
+  final ValueChanged<int> onSelected;
+  final int? currentPage;
+  final String query;
+  final bool shrinkWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = publicationContents(book);
+    final active = all
+        .where((c) => number(c, 'page') <= (currentPage ?? 0))
+        .lastOrNull;
+    final chapters = all
+        .where(
+          (chapter) => publicationChapterTitle(
+            chapter,
+          ).toLowerCase().contains(query.toLowerCase()),
+        )
+        .toList();
+    if (chapters.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(state.t('No results')),
+      );
+    }
+    return ListView.separated(
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      padding: EdgeInsets.zero,
+      itemCount: chapters.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final chapter = chapters[index];
+        return ListTile(
+          contentPadding: EdgeInsetsDirectional.fromSTEB(
+            16 + number(chapter, 'level').clamp(0, 3) * 16.0,
+            8,
+            16,
+            8,
+          ),
+          selected: identical(chapter, active),
+          selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+          title: Text(
+            publicationChapterTitle(chapter),
+            style: const TextStyle(height: 1.5),
+          ),
+          subtitle: Text(publicationPageLabel(state, chapter)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => onSelected(number(chapter, 'page')),
+        );
+      },
+    );
+  }
+}
 
 Future<Json> publicationRequest(
   AppState state,
@@ -106,6 +194,27 @@ class _PublicationsShelfState extends State<PublicationsShelf>
             ),
             Text(state.t('Choose a book. Your place is saved as you read.')),
             const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              key: ValueKey('book-language:${state.language}'),
+              initialValue: state.language,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: state.t('Language')),
+              items: [
+                for (final language in languageNames.entries)
+                  DropdownMenuItem(
+                    value: language.key,
+                    child: Text(
+                      language.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) state.setLanguage(value);
+              },
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -209,7 +318,7 @@ class _PublicationTile extends StatelessWidget {
   final bool grid;
   @override
   Widget build(BuildContext context) {
-    final progress = state.storage.getInt('publication:${book['id']}');
+    final progress = state.storage.getInt(publicationProgressKey(book));
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -240,7 +349,6 @@ class _PublicationTile extends StatelessWidget {
       ],
     );
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(
@@ -250,15 +358,15 @@ class _PublicationTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(12),
           child: grid
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
-                      child: BookCover(state: state, book: book, width: 88),
+                      child: BookCover(state: state, book: book, width: 110),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     text,
                   ],
                 )
@@ -373,15 +481,12 @@ class PublicationDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _read(
               context,
-              math.max(
-                state.storage.getInt('publication:${book['id']}') ?? 1,
-                math.max(1, number(book, 'firstTextPage')),
-              ),
+              state.storage.getInt(publicationProgressKey(book)) ?? 1,
             ),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(
               state.t(
-                state.storage.containsKey('publication:${book['id']}')
+                state.storage.containsKey(publicationProgressKey(book))
                     ? 'Continue reading'
                     : 'Start reading',
               ),
@@ -403,14 +508,8 @@ class PublicationDetails extends StatelessWidget {
         Text(
           state.t(
             book['availability'] == 'readable'
-                ? (book['textValidation'] is Map &&
-                          field(
-                            Map<String, dynamic>.from(book['textValidation']),
-                            'method',
-                          ).startsWith('tesseract')
-                      ? 'Text recognized from a scan. Some words may need correction.'
-                      : 'Adjust text size and appearance while reading. The source wording is preserved.')
-                : 'Text for this book is being prepared.',
+                ? 'Choose a comfortable text size and appearance.'
+                : 'This book is not available in the app yet.',
           ),
           style: const TextStyle(height: 1.7),
         ),
@@ -421,14 +520,23 @@ class PublicationDetails extends StatelessWidget {
             icon: const Icon(Icons.open_in_new),
             label: Text(state.t('Read on publisher’s website')),
           ),
-        if (records(book['contents']).isNotEmpty)
+        if (publicationContents(book).isNotEmpty)
           SectionHeading(state.t('Contents')),
-        for (final chapter in records(book['contents']))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(field(chapter, 'title')),
-            trailing: Text('${chapter['page']}'),
-            onTap: () => _read(context, number(chapter, 'page')),
+        if (publicationContents(book).isNotEmpty)
+          PublicationContentsList(
+            state: state,
+            book: book,
+            shrinkWrap: true,
+            onSelected: (page) {
+              if (book['availability'] == 'readable') {
+                _read(context, page);
+              } else if (field(book, 'sourceUrl').isNotEmpty) {
+                final source = Uri.parse(field(book, 'sourceUrl'));
+                openPublishedLink(
+                  source.replace(fragment: 'page=$page').toString(),
+                );
+              }
+            },
           ),
       ],
     ),
@@ -450,15 +558,13 @@ class PublicationReader extends StatefulWidget {
 }
 
 class _PublicationReaderState extends State<PublicationReader> {
-  late int page = widget.initialPage;
+  late int page = widget.initialPage < 1 ? 1 : widget.initialPage;
+  Offset? swipeStart;
+  Duration swipeTime = Duration.zero;
+  int? swipePointer;
   final scroll = ScrollController();
   final List<TapGestureRecognizer> referenceGestures = [];
   Json? currentBook;
-  late final ads = AdsController(
-    state.api,
-    deviceSample: AdsController.deviceTestBuild,
-  );
-  bool loading = true;
   AppState get state => widget.state;
   Json get entry => {
     'id': 'publication:${widget.bookId}:$page',
@@ -467,9 +573,10 @@ class _PublicationReaderState extends State<PublicationReader> {
     'page': page,
     'title': field(currentBook ?? {}, 'title'),
     'subtitle': '${state.t('Page')} $page',
+    'sourceSha256': field(currentBook ?? {}, 'sourceSha256'),
     if (currentBook != null)
-      'chapter': records(
-        currentBook!['contents'],
+      'chapter': publicationContents(
+        currentBook!,
       ).where((c) => number(c, 'page') <= page).lastOrNull?['title'],
   };
   Json get selectionSource => {
@@ -480,21 +587,47 @@ class _PublicationReaderState extends State<PublicationReader> {
     'sourceSha256': field(currentBook ?? {}, 'sourceSha256'),
   };
   Future<Json> load() async {
-    loading = true;
+    final requestedPage = page;
+    // Cached API responses can complete synchronously during a child rebuild.
+    await Future<void>.delayed(Duration.zero);
+    final details = await publicationRequest(state, 'book', {
+      'id': widget.bookId,
+    });
+    final metadata = Map<String, dynamic>.from(details['book']);
+    final count = number(metadata, 'pageCount');
+    if (count < 1) throw const ApiFailure('CONTENT_UNAVAILABLE');
+    final target = requestedPage.clamp(1, count);
+    if (mounted && page == requestedPage) {
+      setState(() {
+        currentBook = metadata;
+        page = target;
+      });
+    }
     final data = await publicationRequest(state, 'page', {
       'id': widget.bookId,
-      'page': '$page',
+      'page': '$target',
+      'v': field(metadata, 'sourceSha256'),
     });
-    currentBook = Map<String, dynamic>.from(data['book']);
-    await state.storage.setInt('publication:${widget.bookId}', page);
-    await state.record(entry);
-    loading = false;
+    if (mounted && page == target) {
+      await state.storage.setInt(publicationProgressKey(metadata), target);
+      if (mounted && page == target) await state.record(entry);
+      for (final adjacent in [target - 1, target + 1]) {
+        if (adjacent >= 1 && adjacent <= count) {
+          unawaited(
+            publicationRequest(state, 'page', {
+              'id': widget.bookId,
+              'page': '$adjacent',
+              'v': field(metadata, 'sourceSha256'),
+            }).then<void>((_) {}, onError: (Object _) {}),
+          );
+        }
+      }
+    }
     return data;
   }
 
   @override
   void dispose() {
-    ads.dispose();
     for (final gesture in referenceGestures) {
       gesture.dispose();
     }
@@ -503,10 +636,74 @@ class _PublicationReaderState extends State<PublicationReader> {
   }
 
   void go(int value) {
-    ads.deactivate();
-    loading = true;
+    final count = currentBook == null
+        ? null
+        : number(currentBook!, 'pageCount');
+    if (value < 1 || (count != null && value > count) || page == value) return;
     setState(() => page = value);
     if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  Future<void> contents() async {
+    final book = currentBook;
+    if (book == null) return;
+    var query = '';
+    final target = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: .85,
+        child: StatefulBuilder(
+          builder: (context, update) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        state.t('Contents'),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: TextField(
+                  decoration: InputDecoration(
+                    labelText: state.t('Search chapters'),
+                    prefixIcon: const Icon(Icons.search_rounded),
+                  ),
+                  onChanged: (value) => update(() => query = value.trim()),
+                ),
+              ),
+              Expanded(
+                child: PublicationContentsList(
+                  state: state,
+                  book: book,
+                  currentPage: page,
+                  query: query,
+                  onSelected: (value) => Navigator.pop(context, value),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && target != null) go(target);
   }
 
   @override
@@ -520,18 +717,11 @@ class _PublicationReaderState extends State<PublicationReader> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (records(currentBook?['contents']).isNotEmpty)
-            PopupMenuButton<int>(
+          if (publicationContents(currentBook ?? {}).isNotEmpty)
+            IconButton(
               tooltip: state.t('Contents'),
               icon: const Icon(Icons.toc_rounded),
-              onSelected: go,
-              itemBuilder: (_) => [
-                for (final chapter in records(currentBook?['contents']))
-                  PopupMenuItem(
-                    value: number(chapter, 'page'),
-                    child: Text(field(chapter, 'title')),
-                  ),
-              ],
+              onPressed: contents,
             ),
           IconButton(
             tooltip: state.t('Reading preferences'),
@@ -568,115 +758,117 @@ class _PublicationReaderState extends State<PublicationReader> {
           final book = Map<String, dynamic>.from(data['book']);
           final content = Map<String, dynamic>.from(data['page']);
           final count = number(book, 'pageCount');
+          final isContentsPage = (book['contentsPages'] as List? ?? [])
+              .contains(page);
+          final pageChapters = publicationContents(
+            book,
+          ).where((c) => number(c, 'tocPage') == page).toList();
           return Column(
             children: [
               Expanded(
-                child: (content['paragraphs'] as List? ?? []).isEmpty
-                    ? EmptyReading(
-                        state: state,
-                        messageKey:
-                            page < number(book, 'firstTextPage') ||
-                                [
-                                  'blank',
-                                  'illustration',
-                                ].contains(content['textStatus'])
-                            ? 'This page contains no text.'
-                            : 'Text for this page is being prepared.',
-                      )
-                    : ReadingSelection(
-                        state: state,
-                        source: selectionSource,
-                        child: ListView(
-                          controller: scroll,
-                          padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
-                          children: [
-                            SizedBox(
-                              width: double.infinity,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    field(book, 'title'),
-                                    style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                      height: 1.5,
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (event) {
+                    if (event.kind == PointerDeviceKind.touch &&
+                        swipePointer == null) {
+                      swipePointer = event.pointer;
+                      swipeStart = event.position;
+                      swipeTime = event.timeStamp;
+                    } else {
+                      swipeStart = null;
+                    }
+                  },
+                  onPointerUp: (event) {
+                    if (event.pointer != swipePointer) return;
+                    final start = swipeStart;
+                    swipeStart = null;
+                    swipePointer = null;
+                    if (start == null ||
+                        event.timeStamp - swipeTime >= kLongPressTimeout) {
+                      return;
+                    }
+                    final distance = event.position - start;
+                    if (distance.dx.abs() >= 60 &&
+                        distance.dx.abs() > distance.dy.abs() * 1.5) {
+                      go(page + (distance.dx < 0 ? 1 : -1));
+                    }
+                  },
+                  onPointerCancel: (_) {
+                    swipeStart = null;
+                    swipePointer = null;
+                  },
+                  child: isContentsPage && publicationContents(book).isNotEmpty
+                      ? PublicationContentsList(
+                          key: ValueKey('contents-page:$page'),
+                          state: state,
+                          book: {
+                            ...book,
+                            if (pageChapters.isNotEmpty)
+                              'contents': pageChapters,
+                          },
+                          onSelected: go,
+                        )
+                      : (content['paragraphs'] as List? ?? []).isEmpty
+                      ? EmptyReading(
+                          state: state,
+                          messageKey:
+                              'Text for this page is not available yet.',
+                        )
+                      : ReadingSelection(
+                          key: ValueKey(
+                            'publication-selection:${widget.bookId}:$page',
+                          ),
+                          state: state,
+                          source: selectionSource,
+                          child: ListView(
+                            controller: scroll,
+                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
+                            children: [
+                              SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      field(book, 'title'),
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        height: 1.5,
+                                      ),
                                     ),
-                                  ),
-                                  if (content['textStatus'] == 'ocr')
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 10),
-                                      child: Text(
-                                        state.t(
-                                          'Text recognized from a scan. Some words may need correction.',
+                                    const SizedBox(height: 24),
+                                    for (final text
+                                        in (content['paragraphs'] as List? ??
+                                            []))
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 20,
                                         ),
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          height: 1.5,
+                                        child: Text.rich(
+                                          _linkedText(context, book, '$text'),
+                                          style: readingStyle(state),
                                         ),
                                       ),
-                                    ),
-                                  const SizedBox(height: 24),
-                                  for (final text
-                                      in (content['paragraphs'] as List? ?? []))
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 20,
-                                      ),
-                                      child: Text.rich(
-                                        _linkedText(context, book, '$text'),
-                                        style: readingStyle(state),
-                                      ),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                ),
               ),
               SafeArea(
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 0,
+                    horizontal: 8,
                     vertical: 8,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      PolicyBanner(
-                        controller: ads,
-                        eligibility: AdEligibility(
-                          placementKey: '${widget.bookId}:$page',
-                          contentLanguages: {
-                            field(book, 'languageCode'),
-                            state.language,
-                          },
-                          rightsApproved:
-                              book['rights'] is Map &&
-                              book['rights']['status'] == 'authorized' &&
-                              book['rights']['appRedistribution'] == true,
-                          // The opted-in device diagnostic tests this footer
-                          // with sample creatives; it grants no live-ad review.
-                          placementApproved:
-                              AdsController.deviceTestBuild ||
-                              content['advertising'] is Map &&
-                                  content['advertising']['placement'] ==
-                                      'book-reader-footer',
-                          policyReviewed:
-                              content['advertising'] is Map &&
-                              content['advertising']['policyReviewed'] == true,
-                          audienceReviewed:
-                              content['advertising'] is Map &&
-                              content['advertising']['audienceReviewed'] ==
-                                  true,
-                          hasContent:
-                              !loading &&
-                              (content['paragraphs'] as List? ?? []).isNotEmpty,
-                        ),
-                      ),
                       LinearProgressIndicator(value: page / count),
                       const SizedBox(height: 6),
                       Row(

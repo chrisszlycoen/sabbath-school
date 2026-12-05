@@ -110,6 +110,8 @@ export const messages = {
   "No Bible edition is available in this language yet. Choose another language or refresh.": ["Nta Bibiliya iraboneka muri uru rurimi. Hitamo urundi rurimi cyangwa uvugurure.", "Aucune version de la Bible n’est encore disponible dans cette langue. Choisissez une autre langue ou actualisez.", "Hakuna toleo la Biblia linalopatikana katika lugha hii bado. Chagua lugha nyingine au onyesha upya."],
   "Chorus": ["Gusubiramo", "Refrain", "Kiitikio"],
   "pages": ["amapaji", "pages", "kurasa"],
+  "Search chapters": ["Shakisha ibice", "Rechercher un chapitre", "Tafuta sura"],
+  "AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.": ["Incamake n’inkuru zahinduwe na AI bikoresha inyigisho zatangajwe zoherezwa kuri serivisi ya AI. Amakayi yawe n’amateka yo gusoma ntibyoherezwa kuri iyo serivisi.", "Les résumés et récits traduits par IA utilisent le texte d’étude publié envoyé à un service d’IA. Vos carnets et votre historique de lecture ne sont pas envoyés à ce service.", "Muhtasari na hadithi zinazotafsiriwa kwa AI hutumia maandishi ya somo yaliyochapishwa yanayotumwa kwa huduma ya AI. Madaftari yako na historia ya kusoma havitumwi kwa huduma hiyo."],
   "Books in Kinyarwanda": ["Ibitabo mu Kinyarwanda", "Livres en kinyarwanda", "Vitabu vya Kinyarwanda"],
   "Choose a book. Your place is saved as you read.": ["Hitamo igitabo. Aho ugeze usoma harabikwa.", "Choisissez un livre. Votre progression est enregistrée pendant la lecture.", "Chagua kitabu. Nafasi yako inahifadhiwa unaposoma."],
   "About this book": ["Ibyerekeye iki gitabo", "À propos de ce livre", "Kuhusu kitabu hiki"],

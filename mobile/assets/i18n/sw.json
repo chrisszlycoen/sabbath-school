@@ -521,5 +521,7 @@
   "Advertising is currently disabled.": "Matangazo yamezimwa kwa sasa.",
   "Text for this book is being prepared.": "Maandishi ya kitabu hiki yanaandaliwa.",
   "This page contains no text.": "Ukurasa huu hauna maandishi.",
-  "Text recognized from a scan. Some words may need correction.": "Maandishi yametambuliwa kutoka kwenye nakala iliyochanganuliwa. Baadhi ya maneno yanaweza kuhitaji kusahihishwa."
+  "Text recognized from a scan. Some words may need correction.": "Maandishi yametambuliwa kutoka kwenye nakala iliyochanganuliwa. Baadhi ya maneno yanaweza kuhitaji kusahihishwa.",
+  "AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.": "Muhtasari na hadithi zinazotafsiriwa kwa AI hutumia maandishi ya somo yaliyochapishwa yanayotumwa kwa huduma ya AI. Madaftari yako na historia ya kusoma havitumwi kwa huduma hiyo.",
+  "Search chapters": "Tafuta sura"
 }
