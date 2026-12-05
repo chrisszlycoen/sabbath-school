@@ -21801,7 +21801,204 @@
       "format": "text",
       "sourceFile": "IBYO ABADIVENTISTE B'UMUNSI WA KARINDWI BIZERA.pdf",
       "sourceSha256": "675decdc553518534f0b9a89653d745f5da124971aeebbcf64314255423c7c1c",
-      "contents": [],
+      "contents": [
+        {
+          "title": "Igice cya 1 — Ijambo ry’Imana",
+          "page": 11,
+          "pageLabel": "11",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 2 — Ubutatu bwera",
+          "page": 22,
+          "pageLabel": "22",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 3 — Imana Data",
+          "page": 33,
+          "pageLabel": "33",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 4 — Imana Umwana",
+          "page": 40,
+          "pageLabel": "40",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 5 — Imana Umwuka Wera",
+          "page": 64,
+          "pageLabel": "64",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 6 — Irema",
+          "page": 73,
+          "pageLabel": "73",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 7 — Kamere y’umuntu",
+          "page": 83,
+          "pageLabel": "83",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 8 — Intambara ikomeye",
+          "page": 103,
+          "pageLabel": "103",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 9 — Ubuzima, urupfu no kuzuka bya Kristo",
+          "page": 112,
+          "pageLabel": "112",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 10 — Kuba mu gakiza",
+          "page": 124,
+          "pageLabel": "124",
+          "tocPage": 3,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 11 — Gukurira muri Kristo",
+          "page": 141,
+          "pageLabel": "141",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 12 — Itorero",
+          "page": 155,
+          "pageLabel": "155",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 13 — Iryasigaye n’inshingano yaryo",
+          "page": 172,
+          "pageLabel": "172",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 14 — Ubumwe bw’umubiri wa Kristo",
+          "page": 191,
+          "pageLabel": "191",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 15 — Umubatizo",
+          "page": 202,
+          "pageLabel": "202",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 16 — Ifunguro ryera",
+          "page": 212,
+          "pageLabel": "212",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 17 — Impano z’Umwuka n’imirimo",
+          "page": 221,
+          "pageLabel": "221",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 18 — Impano y’ubuhanuzi",
+          "page": 229,
+          "pageLabel": "229",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 19 — Amategeko y’Imana",
+          "page": 243,
+          "pageLabel": "243",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 20 — Isabato",
+          "page": 259,
+          "pageLabel": "259",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 21 — Ubusonga bwa Gikristo",
+          "page": 276,
+          "pageLabel": "276",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 22 — Imyitwarire ya Gikristo",
+          "page": 283,
+          "pageLabel": "283",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 23 — Ubukwe n’umuryango",
+          "page": 294,
+          "pageLabel": "294",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 24 — Umurimo Kristo akorera mu buturo bwera bwo mu ijuru",
+          "page": 313,
+          "pageLabel": "313",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 25 — Kugaruka kwa Kristo",
+          "page": 333,
+          "pageLabel": "333",
+          "tocPage": 4,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 26 — Urupfu n’umuzuko",
+          "page": 349,
+          "pageLabel": "349",
+          "tocPage": 5,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 27 — Imyaka igihumbi n’iherezo ry’icyaha",
+          "page": 360,
+          "pageLabel": "360",
+          "tocPage": 5,
+          "level": 0
+        },
+        {
+          "title": "Igice cya 28 — Isi nshya",
+          "page": 373,
+          "pageLabel": "373",
+          "tocPage": 5,
+          "level": 0
+        }
+      ],
       "masterId": "ibyo-abadiventiste-bizera",
       "collection": "Study resources",
       "availability": "unavailable",
@@ -21817,7 +22014,13 @@
           "confirmedAt": "2026-12-04",
           "record": "docs/publication-authorization.md"
         }
-      }
+      },
+      "contentsPages": [
+        3,
+        4,
+        5
+      ],
+      "contentsValidation": "Printed contents checked against all 28 chapter-opening headings in the existing authorized edition; body text unchanged."
     },
     {
       "id": "ibyaduka",
@@ -28857,7 +29060,58 @@
       "format": "text",
       "sourceFile": "Kinyarwanda/Iminsi Icumi y’Amasengesho 2025 - Online 2026.pdf",
       "sourceSha256": "645336f5f7e33a56c95bc98f87024952b45c70a3066c2784f200ab879f478d4c",
-      "contents": [],
+      "contents": [
+        {
+          "title": "UMUNSI WA MBERE – MUGUME MURI JYE",
+          "page": 13,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA KABIRI – TWIGISHE GUSENGA",
+          "page": 18,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA GATATU – GUSHA KU NGINGO",
+          "page": 22,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA KANE – AMASENGESHO ATASUBIJWE (HAMWE NO KWIZERA)",
+          "page": 26,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA GATANU – IZINA RYAWE RYUBAHWE",
+          "page": 30,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA GATANDATU – UBWAMI BWAWE BUZE",
+          "page": 34,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA KARINDWI—IBYO USHAKA BIBEHO MU ISI, NK’UKO BIBA MU IJURU",
+          "page": 38,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA MUNANI—UDUHE NONE IBYOKURYA BYACU BY’ UYU MUNSI",
+          "page": 42,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA CYENDA—UDUHARIRE IMYENDA YACU NK’UKO NATWE TWAHARIYE ABARIMO IMYENDA YACU",
+          "page": 46,
+          "level": 0
+        },
+        {
+          "title": "UMUNSI WA CUMI - NTUDUHANE MU BITWOSHYA",
+          "page": 49,
+          "level": 0
+        }
+      ],
       "masterId": "amasengesho-2025",
       "collection": "Study resources",
       "availability": "external",
@@ -28877,7 +29131,8 @@
       "sourceUrl": "https://cdn.ministerialassociation.org/docs/tendaysofprayer2025/Languages/TEN%20DAYS%20OF%20PRAYER%202025%20KINYARWANDA.pdf",
       "textValidated": false,
       "sourceDownloadedAt": "2026-12-05T04:27:26.525130+00:00",
-      "contentsPages": []
+      "contentsPages": [],
+      "contentsValidation": "Ten day-opening headings mapped to their source pages."
     },
     {
       "id": "daniel-and-revelation-en-1897",
