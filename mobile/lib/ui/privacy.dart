@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
+import '../state/ads_controller.dart';
 import 'common.dart';
 import 'sources.dart';
 
@@ -19,12 +20,20 @@ class PrivacyPage extends StatelessWidget {
           'AI summaries and translated stories use published study text sent to Groq. Your notebooks and reading history are not sent to Groq.',
           'AI text can contain mistakes. Check important details with the published lesson and a trusted reader of the language.',
           'Sharing sends the selected text to the app or service you choose.',
-          'Advertising is currently disabled.',
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 20),
             child: Text(state.t(message), style: readingStyle(state)),
           ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Text(
+            AdsController.deviceTestBuild
+                ? 'This is a sample-ad test build. If you enable sample banners, Google’s advertising service receives connection and device information to deliver sample ads. Your notes and reading history are not sent. Sample ads earn no revenue. You can turn them off in Settings.'
+                : state.t('Advertising is currently disabled.'),
+            style: readingStyle(state),
+          ),
+        ),
         const Divider(height: 32),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,

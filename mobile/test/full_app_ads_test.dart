@@ -18,6 +18,7 @@ import 'package:rca_sda_mobile/state/ads_controller.dart';
 import 'package:rca_sda_mobile/state/app_state.dart';
 import 'package:rca_sda_mobile/ui/policy_banner.dart';
 import 'package:rca_sda_mobile/ui/publications.dart';
+import 'package:rca_sda_mobile/ui/privacy.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -118,6 +119,16 @@ void main() {
           calls,
           isEmpty,
           reason: 'The home screen is not an advertising placement.',
+        );
+        await tester.pumpWidget(MaterialApp(home: PrivacyPage(state: state)));
+        await tester.scrollUntilVisible(
+          find.textContaining('sample-ad test build'),
+          300,
+        );
+        expect(find.text('Advertising is currently disabled.'), findsNothing);
+        expect(
+          find.textContaining('Sample ads earn no revenue.'),
+          findsOneWidget,
         );
         await tester.pumpWidget(const SizedBox.shrink());
         state.api.close();
