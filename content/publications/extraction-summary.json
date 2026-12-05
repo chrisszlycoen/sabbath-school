@@ -1,0 +1,119 @@
+[
+  {
+    "id": "uburezi",
+    "pageCount": 240,
+    "sourceSha256": "792bcdd69f03e364d8c1b2d88b6d37489e75dc6345e689c085200c77195dfc8a",
+    "chapters": 55,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "intambara-ikomeye",
+    "pageCount": 613,
+    "sourceSha256": "64d4215522c747b2de3cd88c90b6f13dffd6bc27957faca208f80a49dbe573bb",
+    "chapters": 44,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "ibyakozwe-n-intumwa",
+    "pageCount": 380,
+    "sourceSha256": "64ada2add79b6ec966c944c11fba36abd6261f6c1f61b5c4b3a153d328de555e",
+    "chapters": 59,
+    "textValidated": false,
+    "pagesNeedingReview": 7,
+    "scanOnly": false
+  },
+  {
+    "id": "abahanuzi-n-abami",
+    "pageCount": 530,
+    "sourceSha256": "0a04ebe2ca845fe726e9645895a391e265195bcaf5741c8dbfcfb4d0a93e8c39",
+    "chapters": 70,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "abakurambere-n-abahanuzi",
+    "pageCount": 605,
+    "sourceSha256": "1e4c1d2b287250c188f22f5d57ce771ec16a0a7adf827c36cdb3bcf94637f19a",
+    "chapters": 73,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "uwifuzwa-ibihe-byose",
+    "pageCount": 664,
+    "sourceSha256": "a05ecf54268925058c4580130dd0d685c946a6f263fe02bc9dea921ff5d9628e",
+    "chapters": 88,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "kugana-yesu",
+    "pageCount": 87,
+    "sourceSha256": "1ef9185a209e774aa6689da8e2bccc994e20540905ade755f676ea9af7fe6e20",
+    "chapters": 13,
+    "textValidated": false,
+    "pagesNeedingReview": 3,
+    "scanOnly": false
+  },
+  {
+    "id": "amasengesho-2025",
+    "pageCount": 65,
+    "sourceSha256": "645336f5f7e33a56c95bc98f87024952b45c70a3066c2784f200ab879f478d4c",
+    "chapters": 0,
+    "textValidated": false,
+    "pagesNeedingReview": 1,
+    "scanOnly": false
+  },
+  {
+    "id": "ubutumwa-ku-basore",
+    "pageCount": 459,
+    "sourceSha256": "f5b24ea537a2f0ff5efdce9c5705a3785875bb7a9b851079cd2be2610422122c",
+    "chapters": 0,
+    "textValidated": false,
+    "pagesNeedingReview": 459,
+    "scanOnly": true
+  },
+  {
+    "id": "ibyaduka",
+    "pageCount": 225,
+    "sourceSha256": "2db37cabd1726888737264c4c4a457623d4bf7b74ad72187d0496aa2f1532822",
+    "chapters": 354,
+    "textValidated": false,
+    "pagesNeedingReview": 0,
+    "scanOnly": false
+  },
+  {
+    "id": "daniel-and-revelation-en-1897",
+    "pageCount": 512,
+    "sourceSha256": "09cf92064db499184b3da67d002f7fb87417918f3047488d929f753bfbd71369",
+    "chapters": 41,
+    "textValidated": false,
+    "pagesNeedingReview": 0,
+    "scanOnly": false
+  },
+  {
+    "id": "daniel-prophecies-fr-smith",
+    "pageCount": 166,
+    "sourceSha256": "db8291b38ca774ac7aaa84249262f84160df0b740522b8be6998f61f9d07ab16",
+    "chapters": 12,
+    "textValidated": false,
+    "pagesNeedingReview": 0,
+    "scanOnly": false
+  },
+  {
+    "id": "revelation-prophecies-fr-smith",
+    "pageCount": 173,
+    "sourceSha256": "c733068d0d82fa0013bb5caf2337ef255bf73749a4afa22de6c58c5d946af12f",
+    "chapters": 22,
+    "textValidated": false,
+    "pagesNeedingReview": 0,
+    "scanOnly": false
+  }
+]

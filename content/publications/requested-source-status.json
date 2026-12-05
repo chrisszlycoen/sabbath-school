@@ -1,0 +1,64 @@
+{
+  "checkedAt": "2026-12-05",
+  "languages": ["rw", "en", "fr", "sw"],
+  "requests": [
+    {
+      "masterId": "daniyeli-ibyahishuwe-smith",
+      "languageCode": "rw",
+      "status": "complete-download-not-found",
+      "candidateUrl": "https://es.scribd.com/document/599294947/UBUSOBANURO-BWA-DANIYELI-NIBYAHISHUWE-cyanditswe-na-Uriah-Smith-1-Copy",
+      "note": "A public listing was found, but no complete freely downloadable clean PDF was obtained. The previous PC copy was not used."
+    },
+    {
+      "masterId": "daniyeli-ibyahishuwe-smith",
+      "languageCode": "en",
+      "status": "downloaded",
+      "editionIds": ["daniel-and-revelation-en-1897"]
+    },
+    {
+      "masterId": "daniyeli-ibyahishuwe-smith",
+      "languageCode": "fr",
+      "status": "downloaded-two-volumes",
+      "editionIds": ["daniel-prophecies-fr-smith", "revelation-prophecies-fr-smith"],
+      "note": "Daniel and Revelation are separate volumes; neither is labelled as the complete combined book."
+    },
+    {
+      "masterId": "daniyeli-ibyahishuwe-smith",
+      "languageCode": "sw",
+      "status": "complete-download-not-found",
+      "candidateUrl": "https://www.scribd.com/document/1055708067/DANIELI-NA-UFUNUO-1897",
+      "note": "A Swahili listing was found, but a complete accessible source PDF was not obtained."
+    },
+    {
+      "masterId": "ibyo-abadiventiste-bizera",
+      "languageCode": "rw",
+      "status": "complete-download-not-found",
+      "note": "The former ASA library no longer serves its book list. No clean replacement PDF was obtained. The previous PC copy was not used."
+    },
+    {
+      "masterId": "ibyo-abadiventiste-bizera",
+      "languageCode": "en",
+      "status": "publisher-excerpt-only",
+      "candidateUrl": "https://adventistbookcenter.com/amfile/file/download/file/1442/product/9298/",
+      "note": "The publisher PDF has 22 pages and is a sample, not the complete book. It was not imported as a full edition."
+    },
+    {
+      "masterId": "ibyo-abadiventiste-bizera",
+      "languageCode": "fr",
+      "status": "complete-download-not-found",
+      "candidateUrl": "https://catalogue.bnf.fr/ark:/12148/cb45019226s",
+      "note": "The French print edition was identified, but no complete accessible PDF was obtained."
+    },
+    {
+      "masterId": "ibyo-abadiventiste-bizera",
+      "languageCode": "sw",
+      "status": "complete-download-not-found",
+      "candidateUrl": "https://stuhhes.or.tz/price-list.php",
+      "note": "The Swahili book was identified in the publisher price list, but no complete accessible PDF was obtained."
+    }
+  ],
+  "otherKinyarwandaSources": [
+    {"id": "ubutumwa-ku-basore", "status": "fresh-download-is-still-a-scan", "note": "All 459 pages lack usable embedded body text. This edition needs OCR and review; scanner watermarks are not book text."},
+    {"id": "danyeli-ibyahishuwe-hands", "status": "complete-download-not-found", "note": "A. L. Hands is a different author and work; no Uriah Smith edition was substituted."}
+  ]
+}
