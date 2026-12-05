@@ -395,6 +395,8 @@ void main() {
         await tester.tap(find.byIcon(Icons.privacy_tip_outlined));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text(state.t('Credits')), 250);
+        await tester.ensureVisible(find.text(state.t('Credits')));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(state.t('Credits')));
         await tester.pumpAndSettle();
         expect(find.byType(SourcesPage), findsOneWidget);
