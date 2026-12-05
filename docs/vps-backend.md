@@ -141,3 +141,35 @@ setup screen remains. Kinyarwanda, Kiswahili, mixed-language, private, empty and
 image-only reading placements remain excluded. Production advertising remains
 disabled; no live advertising identifiers are shipped. User screens omit provider
 and implementation explanations; privacy information and publication credits remain.
+
+Deployment completed on 5 December 2026: health reports `1.6.2` and backend source
+`6a9350853ce0b1cf745575d8c3106ff1a73006d6`. The active Compose file is
+`/opt/rcasda/releases/1.6.2-bcf1a97/ops/vps/compose.yaml`, with the library in that
+release directory. The directory name identifies the initial release preparation;
+the final source revision is recorded in `source-revision.txt` and health.
+Continue using project `rcasda` and private environment `/opt/rcasda/.env`.
+
+All 36 authorized editions (15,382 pages) and all 1,262 original images passed
+complete file/source checks. The catalogue also records three pending editions.
+All 13 Kinyarwanda editions have chapter/day contents, including 28 beliefs
+chapters and ten prayer days checked against their opening pages. The existing
+beliefs body text is preserved; it is not described as a newly downloaded edition.
+
+`verification-stage.json`, `verification-origin.json`, `verification-public.json`,
+`staging-final.log` and `activation-final.log` record the final checks. Public Bible,
+hymn/audio, book, lesson, plan, sunset and private-route checks passed. Today's
+unpublished Kinyarwanda lesson correctly remains unavailable. The private backup
+restored into an isolated database with all 22 tables. Only the app was recreated;
+the database and unrelated service IDs were preserved. The previous 1.6.1 image,
+library and `previous-compose.yaml` remain available for rollback.
+
+The three signed Android variants use code 4014 and the existing certificate;
+signature and 16 KB alignment checks passed. Their Flutter source is
+`5e0c71b5af4b29085c532ff865566c56273da08b`; subsequent source changes only update
+verification and publication metadata. `build-info.json` records Android and
+backend revisions separately. Flutter analysis and 246 mobile tests passed, with
+six skipped; backend tests, lint, TypeScript and both production builds passed.
+No phone was connected for a final automatic-banner receipt check.
+
+Source review: <https://github.com/chrisszlycoen/sabbath-school/pull/12>. It remains
+open; deployment and release do not merge the PR.
