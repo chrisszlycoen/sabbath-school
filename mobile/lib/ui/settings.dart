@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/app_fonts.dart';
 import '../state/app_state.dart';
+import '../state/ads_controller.dart';
 import 'common.dart';
 import '../data/sabbath.dart';
 import 'help.dart';
@@ -31,6 +32,26 @@ class SettingsPage extends StatelessWidget {
             state.t('Set up a comfortable reading experience.'),
             style: const TextStyle(fontSize: 16, height: 1.6),
           ),
+          if (AdsController.deviceTestBuild) ...[
+            const SectionHeading('Sample-ad test build'),
+            StatefulBuilder(
+              builder: (context, update) => SwitchListTile(
+                title: const Text('Google sample banners'),
+                subtitle: const Text(
+                  'Automatic below English/French book pages only. No advertising revenue.',
+                ),
+                value: AdsController.deviceSamplesAccepted,
+                onChanged: (enabled) async {
+                  AdsController.acceptDeviceSamples(enabled);
+                  await state.storage.setBool(
+                    'sampleAdsTestConsent:v1',
+                    enabled,
+                  );
+                  if (context.mounted) update(() {});
+                },
+              ),
+            ),
+          ],
           SectionHeading(state.t('Language')),
           Card(
             child: ListTile(

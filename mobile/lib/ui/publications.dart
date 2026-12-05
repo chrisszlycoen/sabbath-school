@@ -454,7 +454,10 @@ class _PublicationReaderState extends State<PublicationReader> {
   final scroll = ScrollController();
   final List<TapGestureRecognizer> referenceGestures = [];
   Json? currentBook;
-  late final ads = AdsController(state.api);
+  late final ads = AdsController(
+    state.api,
+    deviceSample: AdsController.deviceTestBuild,
+  );
   bool loading = true;
   AppState get state => widget.state;
   Json get entry => {
@@ -637,7 +640,7 @@ class _PublicationReaderState extends State<PublicationReader> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 0,
                     vertical: 8,
                   ),
                   child: Column(
@@ -655,12 +658,13 @@ class _PublicationReaderState extends State<PublicationReader> {
                               book['rights'] is Map &&
                               book['rights']['status'] == 'authorized' &&
                               book['rights']['appRedistribution'] == true,
-                          // Content permission is separate from advertising
-                          // review. Unreviewed pages never request Google ads.
+                          // The opted-in device diagnostic tests this footer
+                          // with sample creatives; it grants no live-ad review.
                           placementApproved:
+                              AdsController.deviceTestBuild ||
                               content['advertising'] is Map &&
-                              content['advertising']['placement'] ==
-                                  'book-reader-footer',
+                                  content['advertising']['placement'] ==
+                                      'book-reader-footer',
                           policyReviewed:
                               content['advertising'] is Map &&
                               content['advertising']['policyReviewed'] == true,

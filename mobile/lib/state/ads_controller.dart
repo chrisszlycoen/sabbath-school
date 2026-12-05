@@ -4,10 +4,10 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../data/api_client.dart';
 import '../data/ad_policy.dart';
 
-/// Preparation only. Release builds cannot initialize or request Google ads.
-/// No screen is approved yet; callers must supply reviewed content metadata.
+/// Normal release builds cannot request ads. The explicitly opted-in full-app
+/// diagnostic can request only the Google sample IDs below.
 class AdsController extends ChangeNotifier {
-  AdsController(this.api) {
+  AdsController(this.api, {this.deviceSample = false}) {
     _instances.add(this);
   }
   static final _instances = <AdsController>{};
@@ -18,8 +18,24 @@ class AdsController extends ChangeNotifier {
   }
 
   final ApiClient api;
+  final bool deviceSample;
   static const productionEnabled = false;
   static const testBuild = bool.fromEnvironment('ENABLE_ADMOB_TESTS');
+  static const deviceTestBuild = bool.fromEnvironment(
+    'ENABLE_ADMOB_DEVICE_TEST',
+  );
+  static bool _sampleAccepted = false;
+  static bool get deviceSamplesAccepted => deviceTestBuild && _sampleAccepted;
+  static void acceptDeviceSamples(bool accepted) {
+    if (!deviceTestBuild) return;
+    _sampleAccepted = accepted;
+    deactivateAll();
+  }
+
+  bool get _sampleMode => deviceSample && deviceTestBuild;
+  bool get _screenAllowed => _sampleMode
+      ? deviceSamplesAccepted && _screen?.sampleAllowed == true
+      : _screen?.allowed == true;
   AdEligibility? _screen;
   BannerAd? banner;
   bool _consent = false,
@@ -27,21 +43,44 @@ class AdsController extends ChangeNotifier {
       _remoteEnabled = false,
       _disposed = false;
   bool get visible =>
-      !_disposed &&
-      _screen?.allowed == true &&
-      _remoteEnabled &&
-      _consent &&
-      _loaded;
+      !_disposed && _screenAllowed && _remoteEnabled && _consent && _loaded;
+  bool _loadFailed = false;
+  String? get sampleStatus => !_sampleMode || !_screenAllowed || !_remoteEnabled
+      ? null
+      : _loadFailed
+      ? 'Sample ad unavailable. You can continue reading.'
+      : _loaded
+      ? 'Google sample ad'
+      : 'Loading Google sample ad…';
   Timer? _refresh, _expiry;
   int _generation = 0;
 
   Future<void> setScreen(AdEligibility? screen) async {
+    final generation = _generation + 1;
     try {
       await _activateScreen(screen);
     } catch (_) {
       // Provider/platform errors must leave the reader usable and ad-free.
-      if (!_disposed) deactivate();
+      if (!_disposed && generation == _generation) {
+        if (_sampleMode) {
+          _sampleFailure(generation);
+        } else {
+          deactivate();
+        }
+      }
     }
+  }
+
+  void _sampleFailure(int generation) {
+    if (_disposed || generation != _generation) return;
+    _generation++;
+    _expiry?.cancel();
+    _refresh?.cancel();
+    banner?.dispose();
+    banner = null;
+    _loaded = false;
+    _loadFailed = true;
+    notifyListeners();
   }
 
   Future<void> _activateScreen(AdEligibility? screen) async {
@@ -49,13 +88,12 @@ class AdsController extends ChangeNotifier {
     _screen = screen;
     // Never contact an ad provider on unsupported platforms or blocked screens.
     if (kIsWeb ||
-        kReleaseMode ||
-        !testBuild ||
+        (!_sampleMode && (kReleaseMode || !testBuild)) ||
         ![
           TargetPlatform.android,
           TargetPlatform.iOS,
         ].contains(defaultTargetPlatform) ||
-        screen?.allowed != true) {
+        !_screenAllowed) {
       return;
     }
     final generation = _generation;
@@ -64,29 +102,42 @@ class AdsController extends ChangeNotifier {
         _disposed) {
       return;
     }
-    final consent = Completer<void>();
-    ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () {
-        ConsentForm.loadAndShowConsentFormIfRequired((error) {
+    if (_sampleMode) {
+      // The diagnostic's explicit opt-in is for Google's sample creatives only.
+      // Publisher UMP and normal remote controls remain in the branch below.
+      _consent = deviceSamplesAccepted;
+    } else {
+      final consent = Completer<void>();
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () {
+          ConsentForm.loadAndShowConsentFormIfRequired((error) {
+            if (!consent.isCompleted) consent.complete();
+          });
+        },
+        (error) {
           if (!consent.isCompleted) consent.complete();
-        });
-      },
-      (error) {
-        if (!consent.isCompleted) consent.complete();
-      },
-    );
-    try {
-      await consent.future.timeout(const Duration(seconds: 30));
-    } catch (_) {
-      return;
+        },
+      );
+      try {
+        await consent.future.timeout(const Duration(seconds: 30));
+      } catch (_) {
+        return;
+      }
+      if (generation != _generation || _disposed || !_remoteEnabled) return;
+      _consent = await ConsentInformation.instance.canRequestAds();
     }
-    if (generation != _generation || _disposed || !_remoteEnabled) return;
-    _consent = await ConsentInformation.instance.canRequestAds();
     if (!_consent || generation != _generation || !_remoteEnabled) return;
+    if (_sampleMode) {
+      _expiry = Timer(const Duration(seconds: 30), () {
+        if (!_loaded) _sampleFailure(generation);
+      });
+    }
+    notifyListeners();
     await MobileAds.instance.updateRequestConfiguration(
       RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
     );
+    if (generation != _generation || _disposed || !_remoteEnabled) return;
     await MobileAds.instance.initialize();
     if (generation != _generation || _disposed || !_remoteEnabled) return;
     final ad = BannerAd(
@@ -102,14 +153,17 @@ class AdsController extends ChangeNotifier {
             ad.dispose();
             return;
           }
+          if (_sampleMode) _expiry?.cancel();
           _loaded = true;
           notifyListeners();
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
           if (identical(banner, ad)) {
+            if (_sampleMode) _expiry?.cancel();
             banner = null;
             _loaded = false;
+            _loadFailed = true;
             if (!_disposed) notifyListeners();
           }
         },
@@ -127,6 +181,13 @@ class AdsController extends ChangeNotifier {
 
   Future<bool> _readRemote(int generation) async {
     try {
+      if (_sampleMode) {
+        if (_disposed || generation != _generation) return false;
+        // The public production switch stays disabled. This labelled diagnostic
+        // uses a local sample-only opt-in and cannot select publisher ad units.
+        _remoteEnabled = deviceSamplesAccepted;
+        return _remoteEnabled;
+      }
       final config = await api.get('/api/ads/config');
       if (_disposed || generation != _generation) return false;
       _remoteEnabled =
@@ -151,6 +212,7 @@ class AdsController extends ChangeNotifier {
     banner?.dispose();
     banner = null;
     _loaded = false;
+    _loadFailed = false;
     _remoteEnabled = false;
     _consent = false;
     if (!_disposed) notifyListeners();
