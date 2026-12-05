@@ -13,6 +13,7 @@ import urllib.error
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
+    parser.add_argument('--expected-version', default='1.6.2')
     parser.add_argument('--ai', action='store_true')
     parser.add_argument('--public', action='store_true')
     parser.add_argument('--report', type=Path)
@@ -38,28 +39,39 @@ def main():
                 time.sleep(wait)
 
     health = request('/api/health')
-    assert health['status'] == 'ok' and health['version'] == '1.6.1'
+    assert health['status'] == 'ok' and health['version'] == args.expected_version
     report['backend'] = {'version': health['version'], 'sourceRevision': health['sourceRevision']}
     print('Backend version:', health['version'], health['sourceRevision'], flush=True)
 
-    for language, count in [('rw', 13), ('en', 9), ('fr', 9), ('sw', 5)]:
+    for language, count in [('rw', 13), ('en', 10), ('fr', 11), ('sw', 5)]:
         catalog = request('/api/library/v1', {'resource': 'catalog', 'language': language})
         assert catalog['version'] == 2 and len(catalog['books']) == count
         assert all(b['languageCode'] == language for b in catalog['books'])
         for book in catalog['books']:
+            if book.get('rights', {}).get('status') != 'authorized':
+                assert book['availability'] == 'preparing'
+                continue
             assert book['availability'] == 'readable' and book['coverAvailable'] is True, book['id']
             full = request('/api/library/v1', {'resource': 'book', 'id': book['id']})['book']
             assert full['sourceSha256'] == book['sourceSha256'] and full['pageCount'] == book['pageCount']
             for page in {full['firstTextPage'], max(1, full['pageCount'] // 2), full['pageCount']}:
                 content = request('/api/library/v1', {'resource': 'page', 'id': book['id'], 'page': page})
-                assert content['page']['number'] == page and content['page']['image'] is False
+                scanned = full['format'] == 'scan'
+                assert content['page']['number'] == page and content['page']['image'] is scanned
                 assert isinstance(content['page']['paragraphs'], list)
-                if page == full['firstTextPage']:
+                if scanned:
+                    assert content['page']['paragraphs'] == []
+                    image = request('/api/library/v1', {'resource': 'image', 'id': book['id'], 'page': page}, binary=True)
+                    assert image[:4] == b'RIFF' and image[8:12] == b'WEBP'
+                elif page == full['firstTextPage']:
                     assert content['page']['paragraphs'], book['id']
+            assert all(1 <= item['page'] <= full['pageCount'] for item in full['contents'])
+            if full['format'] == 'scan':
+                assert full['contents'], book['id']
             cover = request('/api/library/v1', {'resource': 'cover', 'id': book['id']}, binary=True)
             assert cover[:4] == b'RIFF' and cover[8:12] == b'WEBP'
         report['library'][language] = count
-        print(language, count, 'books: text pages and original covers passed.', flush=True)
+        print(language, count, 'catalogue entries: authorized text/original pages and covers passed.', flush=True)
     ads = request('/api/ads/config')
     assert ads['disabled'] is True and ads['productionEnabled'] is False
     print('Production advertising remains disabled.', flush=True)
@@ -96,7 +108,7 @@ def main():
                 assert error.code in [403, 404], (path, error.code)
             else:
                 raise AssertionError('Private route or original page was exposed: ' + path)
-        print('Private routes and original page viewing remain unavailable.', flush=True)
+        print('Private routes and non-scanned original pages remain unavailable.', flush=True)
     if args.report:
         args.report.write_text(json.dumps(report, indent=2) + '\n')
 

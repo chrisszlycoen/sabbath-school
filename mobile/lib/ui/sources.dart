@@ -9,7 +9,7 @@ class SourcesPage extends StatelessWidget {
   final AppState state;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(state.t('Sources & licensing'))),
+    appBar: AppBar(title: Text(state.t('Credits'))),
     body: RequestView(
       state: state,
       cacheKey: '${state.server}:sources',
@@ -36,14 +36,12 @@ class SourcesPage extends StatelessWidget {
           ],
           SectionHeading(state.t('Sabbath School')),
           Text(
-            state.t(
-              'Published lessons in your language, direct from Adventech.',
-            ),
+            state.t('Published lessons in your language.'),
             style: const TextStyle(height: 1.6),
           ),
           TextButton(
             onPressed: () => openPublishedLink('https://absg.adventist.org/'),
-            child: const Text('Adult Bible Study Guide · Adventech'),
+            child: const Text('Adult Bible Study Guide'),
           ),
         ],
       ),

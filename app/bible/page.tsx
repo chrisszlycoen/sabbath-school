@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Bible",
   description:
-    "Read the public-domain King James Version and World English Bible, and the supplied Kinyarwanda Bibiliya Yera with its source and rights status stated plainly.",
+    "Read the Bible in your language.",
 };
 
 export default async function BibleIndexPage() {
@@ -97,7 +97,7 @@ export default async function BibleIndexPage() {
                     <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                       {available
                         ? `${t("Books: {count}", { count: translation.bookCount })} · ${t("Verses: {count}", { count: translation.verseCount.toLocaleString() })}${verified ? "" : ` · ${t("Pending review")}`}`
-                        : translation.availabilityNote ?? t("Not available in this library.")}
+                        : t("Not available in this library.")}
                     </p>
                   </div>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-burgundy">

@@ -23,8 +23,9 @@ class AdsController extends ChangeNotifier {
   static const testBuild = bool.fromEnvironment('ENABLE_ADMOB_TESTS');
   static const deviceTestBuild = bool.fromEnvironment(
     'ENABLE_ADMOB_DEVICE_TEST',
+    defaultValue: true,
   );
-  static bool _sampleAccepted = false;
+  static bool _sampleAccepted = true;
   static bool get deviceSamplesAccepted => deviceTestBuild && _sampleAccepted;
   static void acceptDeviceSamples(bool accepted) {
     if (!deviceTestBuild) return;

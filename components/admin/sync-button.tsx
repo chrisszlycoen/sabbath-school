@@ -27,7 +27,7 @@ export function SyncButton() {
         ) : (
           <RefreshCw className="size-4" aria-hidden />
         )}
-        {pending ? "Syncing…" : "Sync current quarter"}
+        {pending ? "Updating…" : "Update lessons"}
       </button>
       {result ? (
         <p

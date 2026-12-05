@@ -48,9 +48,9 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
             <span className="flex size-10 items-center justify-center rounded-lg bg-surface text-muted">
               <CircleSlash className="size-5" aria-hidden />
             </span>
-            <h2 className="mt-4 font-serif text-2xl text-ink">{t("No authorised text is available")}</h2>
+            <h2 className="mt-4 font-serif text-2xl text-ink">{t("Not available in this library.")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              {collection.availabilityNote}
+              {t("Pending review")}
             </p>
             <dl className="mt-5 grid gap-3 border-t border-rule pt-5 text-sm sm:grid-cols-2">
               <div>
@@ -71,7 +71,7 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
               <Link
                 href="/about"
                 className="btn btn-secondary"
-              >{t("Sourcing policy")}</Link>
+              >{t("About")}</Link>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default async function HymnCollectionPage({ params, searchParams }: Props
         {collection.verificationStatus !== "VERIFIED" ? (
           <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
             <VerificationBadge status={collection.verificationStatus} />
-            <p className="mt-2">{collection.availabilityNote}</p>
+            <p className="mt-2">{t("Pending review")}</p>
           </div>
         ) : null}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

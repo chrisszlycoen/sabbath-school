@@ -83,9 +83,7 @@ export default async function AdminPage() {
                 Sabbath School source
               </h2>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
-                Metadata is pulled from the official Adventech API used by
-                absg.adventist.org. Lesson text is never stored — each lesson links to the
-                official guide.
+                View the current Sabbath School guide and update the lesson list.
               </p>
               {currentQuarter ? (
                 <p className="mt-2 text-sm text-ink-soft">
@@ -201,7 +199,7 @@ export default async function AdminPage() {
               {(sources as Source[]).map((source) => (
                 <li key={source.id} className="px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-sm text-ink">{source.title}</p>
+                    <p className="text-sm text-ink">{source.title.includes("Adventech") ? "Adult Bible Study Guide" : source.title}</p>
                     <span className="shrink-0 text-[0.65rem] tracking-wide text-muted uppercase">
                       {source.verificationStatus.replace("_", " ").toLowerCase()}
                     </span>
@@ -209,11 +207,6 @@ export default async function AdminPage() {
                   <p className="mt-0.5 text-xs leading-relaxed text-muted">
                     {source.organization} · {source.license}
                   </p>
-                  {source.permissionNotes ? (
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      {source.permissionNotes}
-                    </p>
-                  ) : null}
                   {source.sourceUrl ? (
                     <a
                       href={source.sourceUrl}
@@ -221,7 +214,7 @@ export default async function AdminPage() {
                       rel="noreferrer"
                       className="mt-1 inline-block text-xs text-burgundy hover:underline"
                     >
-                      {source.sourceUrl}
+                      View source
                     </a>
                   ) : null}
                 </li>
@@ -230,15 +223,15 @@ export default async function AdminPage() {
           </div>
 
           <div>
-            <h2 className="font-serif text-xl text-ink">Recent syncs</h2>
+            <h2 className="font-serif text-xl text-ink">Recent updates</h2>
             {(syncLogs as SyncLog[]).length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No syncs recorded yet.</p>
+              <p className="mt-3 text-sm text-muted">No updates recorded yet.</p>
             ) : (
               <ul className="mt-3 divide-y divide-rule overflow-hidden card border-rule bg-paper">
                 {(syncLogs as SyncLog[]).map((log) => (
                   <li key={log.id} className="px-4 py-3">
                     <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-sm text-ink">{log.kind}</p>
+                      <p className="text-sm text-ink">{log.kind.includes("quarter") ? "Sabbath School" : log.kind.includes("hymn") ? "Hymnal" : "Content"}</p>
                       <span
                         className={`text-[0.65rem] tracking-wide uppercase ${
                           log.status === "SUCCESS" ? "text-emerald-700" : "text-burgundy"
@@ -247,7 +240,7 @@ export default async function AdminPage() {
                         {log.status}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{log.message}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{log.status === "SUCCESS" ? "Content updated." : "Content could not be updated. Please try again."}</p>
                     <p className="mt-1 text-[0.68rem] text-muted">
                       {log.createdAt.toLocaleString("en-GB", {
                         day: "numeric",
@@ -261,12 +254,6 @@ export default async function AdminPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-xs text-muted">
-              Data can also be refreshed from the command line with{" "}
-              <code className="rounded bg-surface px-1.5 py-0.5">npm run ingest:all</code>,
-              or just the quarter with{" "}
-              <code className="rounded bg-surface px-1.5 py-0.5">npm run ingest:quarter</code>.
-            </p>
           </div>
         </section>
 

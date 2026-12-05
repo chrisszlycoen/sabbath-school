@@ -13,6 +13,7 @@ import re
 import subprocess
 from PIL import Image
 from pypdf import PdfReader
+from publication_text import contents_pages, extract_contents, paragraphs, quality_issues, text_pages
 
 BOOKS = [
     ('kugana-yesu', 'KUGANA YESU.pdf', 'Kugana Yesu', 'Ellen G. White'),
@@ -33,26 +34,12 @@ BOOKS = [
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')))
 
-def text_pages(pdf, count):
-    raw = subprocess.check_output(['pdftotext', '-layout', str(pdf), '-']).decode('utf-8')
-    pages = raw.split('\f')
-    if pages and not pages[-1].strip():
-        pages.pop()
-    if len(pages) != count:
-        raise ValueError(f'Page count mismatch: {pdf.name}: {len(pages)} != {count}')
-    return pages
-
 def image_page(pdf, number, target, size=2200):
     if target.exists():
         return
     raw = subprocess.check_output(['pdftoppm', '-f', str(number), '-l', str(number), '-scale-to', str(size), '-singlefile', '-png', str(pdf)])
     with Image.open(io.BytesIO(raw)) as image:
         image.convert('RGB').save(target, 'WEBP', quality=85, method=4)
-
-def paragraphs(text):
-    # Retain every printed word and hyphen; join visual line wraps only.
-    return [' '.join(line.strip() for line in block.splitlines()).strip()
-            for block in re.split(r'\n\s*\n', text.strip()) if block.strip()]
 
 def prepare_book(source, output, record):
     identifier, filename, title, author = record
@@ -66,27 +53,21 @@ def prepare_book(source, output, record):
     target.mkdir(parents=True, exist_ok=True)
     prepared = []
     tasks = []
-    contents = []
+    contents = extract_contents(reader, pages, pdf)
     for number, text in enumerate(pages, 1):
         is_scan = scanned or len(re.sub(r'\s', '', text)) < 50
         if is_scan or number == 1:
             tasks.append((number, target / f'{number}.webp'))
-        prepared.append({'number': number, 'paragraphs': [] if is_scan else paragraphs(text), 'image': is_scan})
-        lines = [line.strip() for line in text.splitlines() if line.strip()]
-        # Chapters are only indexed when the actual printed heading names one.
-        for index, line in enumerate(lines[:6]):
-            if re.match(r'^(IGICE|Igice)\s+(cya\s+)?[0-9IVXLC]+\b', line) and not re.search(r'\.{3,}', line):
-                label = line
-                if re.fullmatch(r'(IGICE|Igice)\s+(cya\s+)?[0-9IVXLC]+[.:]?\s*', line) and index + 1 < len(lines):
-                    label += ' · ' + lines[index+1]
-                contents.append({'page': number, 'title': label})
-                break
+        issues = quality_issues(text)
+        prepared.append({'number': number, 'paragraphs': [] if is_scan else paragraphs(text), 'image': is_scan,
+                         'textStatus': 'needs-review' if is_scan or issues else 'extracted', 'issues': issues})
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda task: image_page(pdf, task[0], task[1]), tasks))
     metadata = {'id': identifier, 'title': title, 'author': author, 'languageCode': 'rw',
                 'pageCount': count, 'format': 'scan' if scanned else 'text',
                 'sourceFile': filename, 'sourceSha256': hashlib.sha256(pdf.read_bytes()).hexdigest(),
-                'contents': contents}
+                'contents': contents, 'contentsPages': contents_pages(pages),
+                'textValidated': False, 'extractionVersion': 2}
     write_json(target / 'book.json', {**metadata, 'pages': prepared})
     print(f'{title}: {count} pages, {len(tasks)} original page images, {len(contents)} chapter headings', flush=True)
     return metadata

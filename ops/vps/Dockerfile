@@ -15,7 +15,7 @@ FROM build AS pruned
 RUN npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24-bookworm-slim AS runtime
-ARG APP_VERSION=1.6.1
+ARG APP_VERSION=1.6.2
 ARG SOURCE_REVISION=unknown
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*

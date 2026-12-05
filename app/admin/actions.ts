@@ -18,17 +18,14 @@ export async function syncQuarterAction(): Promise<SyncActionResult> {
     revalidatePath(`/sabbath-school/${result.quarterId}`);
     return {
       ok: true,
-      message: `Synced ${result.title}: ${result.lessons} lessons from the official source.`,
+      message: `Updated ${result.title}: ${result.lessons} lessons.`,
     };
   } catch (error) {
     console.error("manual quarter sync failed", error);
     revalidatePath("/admin");
     return {
       ok: false,
-      message:
-        error instanceof Error
-          ? `Sync failed: ${error.message}`
-          : "Sync failed. Check the server logs.",
+      message: "Content could not be updated. Please try again.",
     };
   }
 }

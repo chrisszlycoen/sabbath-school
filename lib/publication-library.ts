@@ -1,6 +1,7 @@
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { canDistributeCover, canDistributePublication } from "./publication-rights";
+import { publicationContents } from "./publication-contents";
 
 type Edition = Parameters<typeof canDistributePublication>[0] & {
   id: string; sourceSha256: string; pageCount: number; languageCode: string;
@@ -23,7 +24,7 @@ export function validatePreparedBook(edition: Edition, book: PreparedBook): bool
 }
 
 export class PublicationLibrary {
-  private cache = new Map<string, { expires: number; book: PreparedBook; textReady: boolean }>();
+  private cache = new Map<string, { expires: number; book: PreparedBook; textReady: boolean; imageReady: boolean }>();
   constructor(private root: string, private editions: Edition[]) {}
 
   async prepared(id: string) {
@@ -33,9 +34,26 @@ export class PublicationLibrary {
     if (cached && cached.expires > Date.now()) return { edition, ...cached };
     const book = JSON.parse(await readFile(path.join(this.root, id, "book.json"), "utf8")) as PreparedBook;
     const textReady = validatePreparedBook(edition, book);
-    const result = { expires: Date.now() + 60_000, book, textReady };
+    const imageReady = book.format === "scan" && book.imagesValidated === true &&
+      book.pages.every(p => p.image === true) && await this.imagesPresent(id, book.pageCount);
+    const result = { expires: Date.now() + 60_000, book, textReady, imageReady };
     this.cache.set(id, result);
     return { edition, ...result };
+  }
+
+  private async imagesPresent(id: string, count: number) {
+    try {
+      for (let page = 1; page <= count; page++) await access(path.join(this.root, id, `${page}.webp`));
+      return true;
+    } catch { return false; }
+  }
+
+  async imagePath(id: string, page: number) {
+    const { book, imageReady } = await this.prepared(id);
+    if (!imageReady || page < 1 || page > book.pageCount || book.pages[page - 1].image !== true) {
+      throw new Error("Original page has not been prepared");
+    }
+    return path.join(this.root, id, `${page}.webp`);
   }
 
   async coverPath(id: string) {
@@ -49,10 +67,11 @@ export class PublicationLibrary {
   }
 
   async metadata(id: string) {
-    const { edition, book, textReady } = await this.prepared(id);
+    const { edition, book, textReady, imageReady } = await this.prepared(id);
     const { pages, ...metadata } = book;
-    return { ...metadata, ...edition, availability: textReady ? "readable" : "preparing",
-      firstTextPage: pages.find(p => p.paragraphs.some(t => t.trim()))?.number ?? 1,
+    return { ...metadata, ...edition, format: book.format, availability: textReady || imageReady ? "readable" : "preparing",
+      contents: publicationContents((edition as Record<string, unknown>).contents ?? book.contents, book.pageCount),
+      firstTextPage: imageReady ? 1 : pages.find(p => p.paragraphs.some(t => t.trim()))?.number ?? 1,
       coverAvailable: await this.coverPath(id).then(() => true, () => false) };
   }
 

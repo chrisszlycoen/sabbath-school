@@ -31,22 +31,22 @@ async function readResponse(request: Request) {
     if (p.resource === 'catalog') return json({ version: 2, books: await library.catalog(p.language) });
     if (!p.id) return NextResponse.json({ error: 'INVALID_REQUEST' }, { status: 400, headers: cors });
     if (p.resource === 'cover' || p.resource === 'image') {
-      if (p.resource === 'image' && p.page !== 1) throw new Error('Only original covers are served');
-      const image = await readFile(await library.coverPath(p.id));
+      const image = await readFile(p.resource === 'cover'
+        ? await library.coverPath(p.id) : await library.imagePath(p.id, p.page));
       return new Response(new Uint8Array(image), { headers: { ...cors, 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
     }
-    const { book: publication, textReady } = await library.prepared(p.id);
-    if (!textReady) throw new Error('Edition text not prepared');
+    const { book: publication, textReady, imageReady } = await library.prepared(p.id);
+    if (!textReady && !imageReady) throw new Error('Edition not prepared');
     if (p.page > publication.pageCount) throw new Error('Page outside publication');
     const { pages } = publication;
     const metadata = await library.metadata(p.id);
     if (p.resource === 'book') return json({ book: metadata });
     if (p.resource === 'page') {
       const page = pages[p.page - 1];
-      return json({ book: metadata, page: { ...page, image: false } });
+      return json({ book: metadata, page: { ...page, paragraphs: imageReady ? [] : page.paragraphs, image: imageReady } });
     }
     if (p.resource === 'search') {
-      if (!p.q) return json({ results: [] });
+      if (!p.q || imageReady) return json({ results: [] });
       const needle = p.q.toLocaleLowerCase();
       return json({ results: pages.flatMap(page => {
         const text = page.paragraphs.join('\n\n');

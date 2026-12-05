@@ -27,11 +27,11 @@ const DAY_LABELS = [
 ] as const;
 
 export const SABBATH_SOURCE = {
-  name: "Adult Bible Study Guide · Adventech",
+  name: "Adult Bible Study Guide",
   url: OFFICIAL_SITE,
   api: "https://sabbath-school.adventech.io",
   note:
-    "Lesson text © General Conference of Seventh-day Adventists. Fetched live from the official Adventech feed; not stored or edited by this site.",
+    "Lesson text © General Conference of Seventh-day Adventists.",
 } as const;
 
 type ApiQuarter = {

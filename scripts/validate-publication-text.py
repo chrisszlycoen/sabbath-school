@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shutil
 from pypdf import PdfReader
+from publication_text import extract_contents, contents_pages, quality_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('prepare', ROOT / 'scripts/prepare-publications.py')
@@ -27,11 +28,13 @@ def main():
     editions = json.loads((ROOT / 'content/publications/editions.json').read_text())['editions']
     report = []
     for edition in editions:
+        if edition.get('format') == 'scan' or edition['rights'].get('status') != 'authorized':
+            continue
         source = args.staged / edition['id'] / 'source.pdf'
         if not source.exists():
             continue
         rights = edition['rights']
-        if rights.get('status') != 'authorized' or rights.get('appRedistribution') is not True:
+        if rights.get('appRedistribution') is not True:
             raise ValueError('Edition is not authorized: ' + edition['id'])
         if hashlib.sha256(source.read_bytes()).hexdigest() != edition['sourceSha256']:
             raise ValueError('Source hash mismatch: ' + edition['id'])
@@ -39,7 +42,7 @@ def main():
         if len(reader.pages) != edition['pageCount']:
             raise ValueError('Page count mismatch: ' + edition['id'])
         raw = prepare.text_pages(source, edition['pageCount'])
-        pages, chapters, image_only = [], [], []
+        pages, image_only = [], []
         for number, text in enumerate(raw, 1):
             paragraphs = prepare.paragraphs(text)
             # Includes short headings and printed page numbers previously lost
@@ -57,14 +60,11 @@ def main():
                 image_only.append(number)
             pages.append({'number': number, 'paragraphs': paragraphs, 'image': False,
                           'textStatus': 'extracted' if paragraphs else 'illustration' if has_image else 'blank'})
-            for line in text.splitlines()[:8]:
-                if re.match(r'^\s*(?:Chapter|Chapitre|Sura|Igice)\s+(?:cya\s+)?[0-9IVXLC]+(?:\b|[.—–:])', line, re.I) and not re.search(r'(?:\.\s*){3,}', line):
-                    chapters.append({'page': number, 'title': line.strip()})
-                    break
         target = args.output / edition['id']
         target.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(args.staged / edition['id'] / 'cover.webp', target / 'cover.webp')
-        metadata = {**edition, 'format': 'text', 'contents': chapters, 'textValidated': True,
+        metadata = {**edition, 'format': 'text', 'contents': extract_contents(reader, raw, source),
+                    'contentsPages': contents_pages(raw), 'textValidated': True,
                     'textValidation': {'method': 'embedded-layer-word-and-page-comparison',
                                        'sourceSha256': edition['sourceSha256'], 'editorialReview': 'not-claimed'},
                     'pages': pages}

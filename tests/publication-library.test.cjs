@@ -48,3 +48,27 @@ test('wrong source hashes, missing pages and unvalidated new text are rejected',
   assert.throws(()=>validatePreparedBook(edition,{...book,sourceSha256:'different'}));
   assert.throws(()=>validatePreparedBook(edition,{...book,pages:[]}));
 });
+
+test('original scans need complete image files and never become validated text', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'sabbathlight-scans-'));
+  const edition = {id:'scan',sourceSha256:'scan-hash',pageCount:2,languageCode:'rw',
+    rights:{status:'authorized',appRedistribution:true,evidenceUrl:'https://publisher.example/permission'}};
+  const folder=path.join(root,'scan'); await fs.mkdir(folder);
+  const book={...edition,format:'scan',textValidated:false,imagesValidated:true,
+    pages:[1,2].map(number=>({number,paragraphs:[],image:true}))};
+  try {
+    await fs.writeFile(path.join(folder,'book.json'),JSON.stringify(book));
+    await fs.writeFile(path.join(folder,'1.webp'),'first-original-page');
+    let library=new PublicationLibrary(root,[edition]);
+    assert.equal((await library.metadata('scan')).availability,'preparing');
+    await assert.rejects(library.imagePath('scan',2));
+    await fs.writeFile(path.join(folder,'2.webp'),'second-original-page');
+    library=new PublicationLibrary(root,[edition]);
+    assert.equal((await library.metadata('scan')).availability,'readable');
+    assert.equal((await library.prepared('scan')).textReady,false);
+    assert.ok((await library.imagePath('scan',2)).endsWith('2.webp'));
+    await assert.rejects(library.imagePath('scan',3));
+    const unauthorized=new PublicationLibrary(root,[{...edition,rights:{status:'pending'}}]);
+    await assert.rejects(unauthorized.imagePath('scan',1));
+  } finally { await fs.rm(root,{recursive:true,force:true}); }
+});
