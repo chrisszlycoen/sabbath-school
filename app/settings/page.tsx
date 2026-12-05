@@ -27,6 +27,6 @@ export default function SettingsPage() {
       <section className="settings-section"><div className="section-icon"><SunMoon size={22} aria-hidden /></div><h2>{t("Appearance")}</h2><div className="choice-row theme-choices">{THEMES.map(({ id, name, color }) => <button key={id} type="button" aria-pressed={prefs.theme === id} onClick={() => setTheme(id)}><span style={{ background: color }} aria-hidden />{t(name)}</button>)}</div><p className="mt-3">{t("Saved on this device.")}</p></section>
       <InstallApp />
     </div>
-    <div className="source-note"><p>{t("Published texts keep their original wording and attribution.")}</p><Link href="/about">{t("Sources & licensing")}</Link></div>
+    <div className="source-note"><Link href="/about">{t("About")}</Link></div>
   </div>;
 }

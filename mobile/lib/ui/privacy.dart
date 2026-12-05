@@ -16,9 +16,9 @@ class PrivacyPage extends StatelessWidget {
       children: [
         for (final message in const [
           'Notes, bookmarks, highlights and reading progress are stored on this device. Reading history clears after 2 days.',
-          'Online reading connects to our content server, which receives connection information such as your IP address.',
-          'AI summaries and translated stories use published study text sent to an AI service. Your notebooks and reading history are not sent to that service.',
-          'AI text can contain mistakes. Check important details with the published lesson and a trusted reader of the language.',
+          'Reading online shares basic connection information with our service.',
+          'Summaries and translated stories are prepared by an external service. Your notes and reading history are not shared with it.',
+          'Summaries and translated stories may contain mistakes. Check important details with the published lesson.',
           'Sharing sends the selected text to the app or service you choose.',
         ])
           Padding(

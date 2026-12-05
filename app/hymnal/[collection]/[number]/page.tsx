@@ -62,7 +62,7 @@ export default async function HymnPage({ params }: Props) {
         hymn.verificationStatus !== "VERIFIED" ? (
           <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
             <p className="font-medium">{t("Verification pending")}</p>
-            <p className="mt-1">{hymn.collection.availabilityNote}</p>
+            <p className="mt-1">{t("Pending review")}</p>
           </div>
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">

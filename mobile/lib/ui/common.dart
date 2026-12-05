@@ -65,7 +65,7 @@ class _RequestViewState extends State<RequestView> {
               ? 'The publisher has not released this reading yet.'
               : snapshot.error is ApiFailure &&
                     (snapshot.error as ApiFailure).code.startsWith('AI_')
-              ? 'AI study tools are unavailable. Please try again shortly.'
+              ? 'Study tools are unavailable. Please try again shortly.'
               : null,
           onRetry:
               snapshot.error is ApiFailure &&
@@ -161,7 +161,7 @@ class SourceNote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            state.t('Sources & licensing'),
+            state.t('Credits'),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           if (data['verificationStatus'] != null)
@@ -176,7 +176,7 @@ class SourceNote extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
             ),
-          for (final key in ['copyright', 'license', 'availabilityNote'])
+          for (final key in ['copyright'])
             if (field(data, key).isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Search",
   description:
-    "Search verified Scripture, the public-domain hymn library and Sabbath School lesson metadata.",
+    "Search verified Scripture, the public-domain hymn library and Sabbath School lessons.",
 };
 
 const SUGGESTIONS = [

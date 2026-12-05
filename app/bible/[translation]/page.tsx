@@ -63,7 +63,7 @@ export default async function TranslationPage({ params }: Props) {
             </span>
             <h2 className="mt-4 font-serif text-2xl text-ink">{t("This edition is not available yet")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              {translation.availabilityNote}
+              {t("Pending review")}
             </p>
             <dl className="mt-5 grid gap-3 border-t border-rule pt-5 text-sm sm:grid-cols-2">
               <div>
@@ -84,7 +84,7 @@ export default async function TranslationPage({ params }: Props) {
               <Link
                 href="/about"
                 className="btn btn-secondary"
-              >{t("Sourcing policy")}</Link>
+              >{t("About")}</Link>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default async function TranslationPage({ params }: Props) {
       <PageHeader
         eyebrow={`${translation.language} · ${translation.abbreviation}`}
         title={translation.name}
-        description={`${translation.bookCount} books and ${translation.verseCount.toLocaleString()} imported verses.${translation.verificationStatus === "VERIFIED" && translation.isComplete ? " Verified for this edition." : " Verification is pending; review the source and limitations before relying on this text."}`}
+        description={t("Books: {count}", {count: translation.bookCount})+" · "+t("Verses: {count}", {count: translation.verseCount.toLocaleString()})}
         photo={PHOTOS.bible}
         actions={
           books[0] ? (
@@ -118,7 +118,7 @@ export default async function TranslationPage({ params }: Props) {
         {translation.verificationStatus !== "VERIFIED" || !translation.isComplete ? (
           <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
             <VerificationBadge status={translation.verificationStatus} />
-            <p className="mt-2">{translation.availabilityNote}</p>
+            <p className="mt-2">{t("Pending review")}</p>
           </div>
         ) : null}
         <BookGrid

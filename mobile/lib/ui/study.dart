@@ -272,7 +272,9 @@ class _LessonBodyState extends State<_LessonBody> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    state.t('AI translation · Please check important details.'),
+                    state.t(
+                      'Automatically translated · Check important details.',
+                    ),
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
@@ -309,7 +311,7 @@ class _LessonBodyState extends State<_LessonBody> {
                         children: [
                           Text(
                             state.t(
-                              'AI summary · A study aid, not the published lesson.',
+                              'Automatically prepared summary · Check it against the published lesson.',
                             ),
                             style: const TextStyle(fontSize: 12),
                           ),

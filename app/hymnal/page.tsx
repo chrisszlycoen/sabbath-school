@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Hymnal",
   description:
-    "Read and search the supplied 500-hymn Kinyarwanda SDA hymnal.",
+    "Read and search hymns in your language.",
 };
 
 export default async function HymnalPage() {
@@ -126,14 +126,14 @@ export default async function HymnalPage() {
                       {collection.languageCode === "rw" ? "Ikinyarwanda" : t("English")}
                       {collection.hymnCount > 0
                         ? ` · ${collection.hymnCount.toLocaleString()} hymns`
-                        : " · no authorised text"}
+                        : " · "+t("Unavailable")}
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                       {verified
                         ? t("Ready to read and search.")
                         : isAvailable
-                          ? t("Imported; content and rights review pending.")
-                          : collection.availabilityNote ?? t("Not available in this library.")}
+                          ? t("Pending review")
+                          : t("Not available in this library.")}
                     </p>
                   </div>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-burgundy">

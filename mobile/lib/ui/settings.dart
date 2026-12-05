@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../data/api_client.dart';
 import '../data/app_fonts.dart';
 import '../state/app_state.dart';
 import '../state/ads_controller.dart';
@@ -267,19 +266,6 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
-          if (const bool.fromEnvironment('ALLOW_BACKEND_OVERRIDE')) ...[
-            SectionHeading(state.t('Server address')),
-            OutlinedButton(
-              onPressed: () => _server(context),
-              child: Text(
-                state.server.isEmpty
-                    ? state.t('Connect to the server')
-                    : state.server,
-              ),
-            ),
-          ],
-          const SizedBox(height: 24),
-          SectionHeading(state.t('Privacy')),
           Card(
             child: ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
@@ -312,41 +298,6 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-
-  Future<void> _server(BuildContext context) async {
-    final controller = TextEditingController(text: state.server);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(state.t('Server address')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          decoration: InputDecoration(
-            labelText: state.t('Server address'),
-            hintText: 'https://',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(state.t('Cancel')),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (ApiClient.validServer(controller.text.trim())) {
-                Navigator.pop(context, controller.text.trim());
-              }
-            },
-            child: Text(state.t('Save')),
-          ),
-        ],
-      ),
-    );
-    if (result != null) await state.setServer(result);
-    controller.dispose();
-  }
 }
 
 class _AppearancePicker extends StatelessWidget {
@@ -434,5 +385,41 @@ class _AppearancePicker extends StatelessWidget {
           ),
         ),
     ],
+  );
+}
+
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key, required this.state});
+  final AppState state;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(state.t('About'))),
+    body: ListView(
+      padding: pagePadding,
+      children: [
+        Text(
+          'RCA SDA',
+          style: TextStyle(fontFamily: headingFont(context), fontSize: 30),
+        ),
+        const SizedBox(height: 8),
+        const Text('1.3.1', style: TextStyle(fontSize: 13)),
+        const SizedBox(height: 20),
+        Text(
+          state.t(
+            'An independent community app for Bible reading, hymns and Sabbath School.',
+          ),
+          style: const TextStyle(fontSize: 17, height: 1.6),
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Adult Bible Study Guide\n© General Conference of Seventh-day Adventists',
+          style: TextStyle(fontSize: 13, height: 1.6),
+        ),
+        TextButton(
+          onPressed: () => openPublishedLink('https://absg.adventist.org/'),
+          child: const Text('Adult Bible Study Guide'),
+        ),
+      ],
+    ),
   );
 }
