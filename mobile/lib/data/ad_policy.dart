@@ -20,15 +20,21 @@ class AdEligibility {
       audienceReviewed,
       hasContent,
       personal;
-  bool get allowed =>
+  bool get _contentAllowed =>
       contentLanguages.length == 1 &&
       {'en', 'fr'}.contains(contentLanguages.single) &&
       rightsApproved &&
-      placementApproved &&
-      policyReviewed &&
-      audienceReviewed &&
       hasContent &&
       !personal;
+  bool get allowed =>
+      _contentAllowed &&
+      placementApproved &&
+      policyReviewed &&
+      audienceReviewed;
+
+  /// Sample creatives in an explicitly enabled device-test build only.
+  /// This does not grant policy/audience approval for monetization.
+  bool get sampleAllowed => _contentAllowed && placementApproved;
 
   @override
   bool operator ==(Object other) =>

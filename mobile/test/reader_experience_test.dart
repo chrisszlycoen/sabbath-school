@@ -395,6 +395,11 @@ void main() {
         await tester.tap(find.byIcon(Icons.privacy_tip_outlined));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.byType(ExpansionTile), 250);
+        await Scrollable.ensureVisible(
+          tester.element(find.byType(ExpansionTile)),
+          alignment: .1,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byType(ExpansionTile));
         await tester.pumpAndSettle();
         final sources = find.byWidgetPredicate(
@@ -404,6 +409,7 @@ void main() {
               widget.title is Text &&
               (widget.title as Text).data == state.t('Sources & licensing'),
         );
+        await tester.scrollUntilVisible(sources, 200);
         await Scrollable.ensureVisible(tester.element(sources), alignment: .5);
         await tester.pumpAndSettle();
         await tester.tap(sources);

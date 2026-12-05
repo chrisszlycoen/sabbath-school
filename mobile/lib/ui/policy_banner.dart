@@ -5,8 +5,8 @@ import '../state/ads_controller.dart';
 
 final adsRouteObserver = RouteObserver<ModalRoute<void>>();
 
-/// No placements currently use this widget. A placement needs an independent
-/// policy review before supplying the explicit AdEligibility gates.
+/// Book-reader footer. Monetization requires independent placement review;
+/// explicit device-test builds can instead display Google's sample creatives.
 class PolicyBanner extends StatefulWidget {
   const PolicyBanner({
     super.key,
@@ -81,13 +81,29 @@ class _PolicyBannerState extends State<PolicyBanner>
     listenable: widget.controller,
     builder: (context, _) {
       final ad = widget.controller.banner;
-      return widget.controller.visible && route?.isCurrent == true && ad != null
-          ? SizedBox(
-              width: ad.size.width.toDouble(),
-              height: ad.size.height.toDouble(),
-              child: AdWidget(ad: ad),
-            )
-          : const SizedBox.shrink();
+      if (route?.isCurrent != true) return const SizedBox.shrink();
+      final status = widget.controller.sampleStatus;
+      final visible = widget.controller.visible && ad != null;
+      if (!visible && status == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (status != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Text(status, style: const TextStyle(fontSize: 11)),
+              ),
+            if (visible)
+              SizedBox(
+                width: ad.size.width.toDouble(),
+                height: ad.size.height.toDouble(),
+                child: AdWidget(ad: ad),
+              ),
+          ],
+        ),
+      );
     },
   );
 }
