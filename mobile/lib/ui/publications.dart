@@ -7,6 +7,9 @@ import 'common.dart';
 import 'reading_selection.dart';
 import 'scripture_links.dart';
 import '../data/scripture_reference.dart';
+import '../data/ad_policy.dart';
+import '../state/ads_controller.dart';
+import 'policy_banner.dart';
 import 'settings.dart';
 
 List<Json> publicationContents(Json book) {
@@ -194,27 +197,6 @@ class _PublicationsShelfState extends State<PublicationsShelf>
             ),
             Text(state.t('Choose a book. Your place is saved as you read.')),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey('book-language:${state.language}'),
-              initialValue: state.language,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: state.t('Language')),
-              items: [
-                for (final language in languageNames.entries)
-                  DropdownMenuItem(
-                    value: language.key,
-                    child: Text(
-                      language.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) state.setLanguage(value);
-              },
-            ),
-            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -349,6 +331,7 @@ class _PublicationTile extends StatelessWidget {
       ],
     );
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(
@@ -358,13 +341,13 @@ class _PublicationTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: grid
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
-                      child: BookCover(state: state, book: book, width: 110),
+                      child: BookCover(state: state, book: book, width: 88),
                     ),
                     const SizedBox(height: 12),
                     text,
@@ -481,7 +464,15 @@ class PublicationDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _read(
               context,
-              state.storage.getInt(publicationProgressKey(book)) ?? 1,
+              (state.storage.getInt(publicationProgressKey(book)) ?? 1).clamp(
+                book['format'] == 'scan'
+                    ? 1
+                    : number(
+                        book,
+                        'firstTextPage',
+                      ).clamp(1, number(book, 'pageCount')),
+                number(book, 'pageCount'),
+              ),
             ),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(
@@ -493,7 +484,7 @@ class PublicationDetails extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        if (book['availability'] == 'readable')
+        if (book['availability'] == 'readable' && book['format'] != 'scan')
           OutlinedButton.icon(
             onPressed: () => Navigator.push(
               context,
@@ -557,14 +548,83 @@ class PublicationReader extends StatefulWidget {
   State<PublicationReader> createState() => _PublicationReaderState();
 }
 
+class OriginalPublicationPage extends StatefulWidget {
+  const OriginalPublicationPage({
+    super.key,
+    required this.state,
+    required this.book,
+    required this.page,
+    required this.onZoomChanged,
+  });
+  final AppState state;
+  final Json book;
+  final int page;
+  final ValueChanged<bool> onZoomChanged;
+  @override
+  State<OriginalPublicationPage> createState() =>
+      _OriginalPublicationPageState();
+}
+
+class _OriginalPublicationPageState extends State<OriginalPublicationPage> {
+  final zoom = TransformationController();
+  @override
+  void dispose() {
+    zoom.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => InteractiveViewer(
+    transformationController: zoom,
+    minScale: 1,
+    maxScale: 5,
+    onInteractionUpdate: (_) =>
+        widget.onZoomChanged(zoom.value.getMaxScaleOnAxis() > 1.01),
+    child: SizedBox.expand(
+      child: Image.network(
+        publicationImage(widget.state, widget.book, widget.page),
+        fit: BoxFit.contain,
+        semanticLabel: '${widget.state.t('Page')} ${widget.page}',
+        loadingBuilder: (_, child, progress) => progress == null
+            ? child
+            : Center(
+                child: CircularProgressIndicator(
+                  value: progress.expectedTotalBytes == null
+                      ? null
+                      : progress.cumulativeBytesLoaded /
+                            progress.expectedTotalBytes!,
+                ),
+              ),
+        errorBuilder: (_, error, stack) => Center(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(widget.state.t('Retry')),
+            onPressed: () async {
+              await NetworkImage(
+                publicationImage(widget.state, widget.book, widget.page),
+              ).evict();
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _PublicationReaderState extends State<PublicationReader> {
   late int page = widget.initialPage < 1 ? 1 : widget.initialPage;
   Offset? swipeStart;
   Duration swipeTime = Duration.zero;
   int? swipePointer;
+  bool imageZoomed = false;
   final scroll = ScrollController();
   final List<TapGestureRecognizer> referenceGestures = [];
   Json? currentBook;
+  late final ads = AdsController(
+    state.api,
+    deviceSample: AdsController.deviceTestBuild,
+  );
   AppState get state => widget.state;
   Json get entry => {
     'id': 'publication:${widget.bookId}:$page',
@@ -628,6 +688,7 @@ class _PublicationReaderState extends State<PublicationReader> {
 
   @override
   void dispose() {
+    ads.dispose();
     for (final gesture in referenceGestures) {
       gesture.dispose();
     }
@@ -640,6 +701,8 @@ class _PublicationReaderState extends State<PublicationReader> {
         ? null
         : number(currentBook!, 'pageCount');
     if (value < 1 || (count != null && value > count) || page == value) return;
+    ads.deactivate();
+    imageZoomed = false;
     setState(() => page = value);
     if (scroll.hasClients) scroll.jumpTo(0);
   }
@@ -784,6 +847,7 @@ class _PublicationReaderState extends State<PublicationReader> {
                     swipeStart = null;
                     swipePointer = null;
                     if (start == null ||
+                        imageZoomed ||
                         event.timeStamp - swipeTime >= kLongPressTimeout) {
                       return;
                     }
@@ -797,7 +861,15 @@ class _PublicationReaderState extends State<PublicationReader> {
                     swipeStart = null;
                     swipePointer = null;
                   },
-                  child: isContentsPage && publicationContents(book).isNotEmpty
+                  child: content['image'] == true
+                      ? OriginalPublicationPage(
+                          key: ValueKey('${widget.bookId}:$page'),
+                          state: state,
+                          book: book,
+                          page: page,
+                          onZoomChanged: (value) => imageZoomed = value,
+                        )
+                      : isContentsPage && publicationContents(book).isNotEmpty
                       ? PublicationContentsList(
                           key: ValueKey('contents-page:$page'),
                           state: state,
@@ -863,12 +935,30 @@ class _PublicationReaderState extends State<PublicationReader> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 0,
                     vertical: 8,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      PolicyBanner(
+                        controller: ads,
+                        eligibility: AdEligibility(
+                          placementKey: '${widget.bookId}:$page',
+                          contentLanguages: {
+                            field(book, 'languageCode'),
+                            state.language,
+                          },
+                          rightsApproved:
+                              book['rights'] is Map &&
+                              book['rights']['status'] == 'authorized' &&
+                              book['rights']['appRedistribution'] == true,
+                          placementApproved: AdsController.deviceTestBuild,
+                          hasContent:
+                              content['image'] != true &&
+                              (content['paragraphs'] as List? ?? []).isNotEmpty,
+                        ),
+                      ),
                       LinearProgressIndicator(value: page / count),
                       const SizedBox(height: 6),
                       Row(

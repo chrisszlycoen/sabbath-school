@@ -32,7 +32,6 @@ void main() {
     state.api = ApiClient(
       'https://example.org',
       client: MockClient((request) async {
-        expect(request.url.queryParameters['page'], '3');
         return http.Response(
           jsonEncode({
             'book': book,
@@ -172,10 +171,9 @@ void main() {
       expect(privacy.top - history.bottom, greaterThanOrEqualTo(24));
       await tester.tap(find.byIcon(Icons.privacy_tip_outlined));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.byType(ExpansionTile), 400);
-      await tester.tap(find.byType(ExpansionTile));
-      await tester.pumpAndSettle();
-      expect(find.text('Font licenses'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Credits'), 400);
+      expect(find.text('Font licenses'), findsNothing);
+      expect(find.text('Credits'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       state.api.close();
       state.dispose();

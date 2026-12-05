@@ -187,6 +187,89 @@ void main() {
     state.dispose();
   });
 
+  testWidgets(
+    'scanned pages show originals, swipe and keep zoomed panning on the same page',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'language': 'rw'});
+      final state = (await tester.runAsync(AppState.load))!;
+      state.api.close();
+      final edition = {...book, 'format': 'scan'};
+      state.api = ApiClient(
+        'https://example.org',
+        client: MockClient((request) async {
+          final page =
+              int.tryParse(request.url.queryParameters['page'] ?? '') ?? 1;
+          return http.Response(
+            jsonEncode({
+              'book': edition,
+              if (request.url.queryParameters['resource'] == 'page')
+                'page': {
+                  'number': page,
+                  'image': true,
+                  'paragraphs': [
+                    'Unreviewed recognized text must stay hidden.',
+                  ],
+                },
+            }),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PublicationReader(state: state, bookId: 'scan'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Unreviewed recognized', findRichText: true),
+        findsNothing,
+      );
+      var original = tester.widget<OriginalPublicationPage>(
+        find.byType(OriginalPublicationPage),
+      );
+      expect(original.page, 1);
+      await tester.drag(find.byType(InteractiveViewer), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      original = tester.widget<OriginalPublicationPage>(
+        find.byType(OriginalPublicationPage),
+      );
+      expect(original.page, 2);
+      final viewer = tester.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      viewer.transformationController!.value = Matrix4.diagonal3Values(2, 2, 1);
+      viewer.onInteractionUpdate!(ScaleUpdateDetails());
+      await tester.drag(find.byType(InteractiveViewer), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<OriginalPublicationPage>(
+              find.byType(OriginalPublicationPage),
+            )
+            .page,
+        2,
+      );
+      await tester.tap(find.byTooltip(state.t('Contents')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Umutwe 2 — Kwihana'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<OriginalPublicationPage>(
+              find.byType(OriginalPublicationPage),
+            )
+            .page,
+        8,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    },
+  );
+
   testWidgets('printed contents pages display readable links to actual pages', (
     tester,
   ) async {

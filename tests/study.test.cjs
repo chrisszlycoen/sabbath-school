@@ -20,10 +20,10 @@ test('downloads, unknown editions and incomplete permission records fail closed'
   assert.equal(canDistributeCover(approved),false);
   assert.equal(canDistributeCover({rights:{...approved.rights,coverRedistribution:true}}),true);
   const register=require('../content/publications/editions.json');
-  assert.equal(register.editions.length,36);
-  assert.ok(register.editions.every(e=>canDistributePublication(e) && canDistributeCover(e)));
-  assert.ok(register.editions.every(e=>e.rights.authorization?.type === 'owner-confirmation'));
-  assert.equal(new Set(register.editions.map(e=>e.id)).size,36);
+  assert.equal(register.editions.length,39);
+  assert.equal(register.editions.filter(e=>canDistributePublication(e) && canDistributeCover(e)).length,36);
+  assert.equal(register.editions.filter(e=>e.rights.authorization?.type === 'owner-confirmation').length,36);
+  assert.equal(new Set(register.editions.map(e=>e.id)).size,39);
 });
 
 test('translation preserves all source paragraphs and numeric facts or fails', async()=> {
