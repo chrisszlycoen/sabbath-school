@@ -11,11 +11,14 @@ import json
 from pathlib import Path
 import re
 import shutil
+import sys
 from pypdf import PdfReader
+from publication_text import contents_pages, extract_contents, quality_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('prepare', ROOT / 'scripts/prepare-publications.py')
 prepare = importlib.util.module_from_spec(spec)
+sys.path.insert(0, str(ROOT / 'scripts'))
 spec.loader.exec_module(prepare)
 
 
@@ -40,23 +43,20 @@ def main():
         target = args.output / edition['id']
         target.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target / 'source.pdf')
-        pages = prepare.text_pages(source, len(PdfReader(source).pages))
+        reader = PdfReader(source)
+        pages = prepare.text_pages(source, len(reader.pages))
         prepared = []
         for number, text in enumerate(pages, 1):
             # Blank cover pages can be image-only. Flag pages for editorial
             # inspection rather than substituting scans or invented text.
-            usable = bool(text.strip())
-            prepared.append({'number': number, 'paragraphs': prepare.paragraphs(text),
-                             'image': False, 'textStatus': 'extracted' if usable else 'needs-review'})
+            issues = quality_issues(text)
+            usable = len(re.sub(r'\s', '', text)) >= 50 and not issues
+            prepared.append({'number': number, 'paragraphs': prepare.paragraphs(text) if usable else [],
+                             'image': False, 'textStatus': 'extracted' if usable else 'needs-review', 'issues': issues})
         prepare.image_page(source, 1, target / 'cover.webp', size=600)
-        chapters = []
-        for page, text in enumerate(pages, 1):
-            for line in text.splitlines()[:8]:
-                if re.match(r'^\s*(?:Chapter|Chapitre|Sura|Igice)\s+(?:cya\s+)?[0-9IVXLC]+(?:\b|[.—–:])', line, re.I) and not re.search(r'(?:\.\s*){3,}', line):
-                    chapters.append({'page': page, 'title': line.strip()})
-                    break
+        chapters = extract_contents(reader, pages, source)
         metadata = {**edition, 'format': 'text', 'contents': chapters, 'textValidated': False,
-                    'coverPage': 1, 'pages': prepared}
+                    'contentsPages': contents_pages(pages), 'coverPage': 1, 'pages': prepared}
         (target / 'book.json').write_text(json.dumps(metadata, ensure_ascii=False, separators=(',', ':')))
         result = {'id': edition['id'], 'pages': len(pages), 'needsTextReview': sum(p['textStatus'] != 'extracted' for p in prepared),
                   'chapterHeadings': len(chapters), 'sourceSha256': digest, 'distribution': 'blocked-pending-rights-and-text-review'}
