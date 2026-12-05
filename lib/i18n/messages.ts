@@ -513,6 +513,7 @@ export const messages = {
   "Study the Sabbath School lesson in your language.": ["Iga icyigisho cy’Ishuri ryo ku Isabato mu rurimi rwawe.", "Étudiez la leçon de l’École du sabbat dans votre langue.", "Jifunze somo la Shule ya Sabato kwa lugha yako."],
   "Open your library": ["Open your library", "Open your library", "Open your library"],
   "Privacy": ["Ibanga", "Confidentialité", "Faragha"],
+  "Privacy policy": ["Politiki yo kurinda amakuru yawe", "Politique de confidentialité", "Sera ya faragha"],
 } as const;
 
 export type MessageKey = keyof typeof messages;

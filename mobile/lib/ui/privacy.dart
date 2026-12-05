@@ -37,6 +37,13 @@ class PrivacyPage extends StatelessWidget {
           ),
         ),
         ListTile(
+          title: Text(state.t('Privacy policy')),
+          trailing: const Icon(Icons.open_in_new_rounded),
+          onTap: () => openPublishedLink(
+            'https://chrisszlycoen.github.io/sabbath-school/privacy/',
+          ),
+        ),
+        ListTile(
           title: Text(state.t('Credits')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => Navigator.push(
