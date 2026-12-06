@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import '../data/api_client.dart';
+import '../data/publication_page.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'reading_selection.dart';
@@ -776,9 +777,11 @@ class _PublicationReaderState extends State<PublicationReader> {
       appBar: AppBar(
         title: Text(
           currentBook == null ? state.t('Books') : field(currentBook!, 'title'),
-          maxLines: 1,
+          maxLines: 2,
+          style: const TextStyle(fontSize: 18, height: 1.2),
           overflow: TextOverflow.ellipsis,
         ),
+        toolbarHeight: 72,
         actions: [
           if (publicationContents(currentBook ?? {}).isNotEmpty)
             IconButton(
@@ -821,6 +824,7 @@ class _PublicationReaderState extends State<PublicationReader> {
           final book = Map<String, dynamic>.from(data['book']);
           final content = Map<String, dynamic>.from(data['page']);
           final count = number(book, 'pageCount');
+          final readingBlocks = publicationReadingBlocks(book, content);
           final isContentsPage = (book['contentsPages'] as List? ?? [])
               .contains(page);
           final pageChapters = publicationContents(
@@ -880,7 +884,7 @@ class _PublicationReaderState extends State<PublicationReader> {
                           },
                           onSelected: go,
                         )
-                      : (content['paragraphs'] as List? ?? []).isEmpty
+                      : readingBlocks.isEmpty
                       ? EmptyReading(
                           state: state,
                           messageKey:
@@ -911,16 +915,29 @@ class _PublicationReaderState extends State<PublicationReader> {
                                       ),
                                     ),
                                     const SizedBox(height: 24),
-                                    for (final text
-                                        in (content['paragraphs'] as List? ??
-                                            []))
+                                    for (final block in readingBlocks)
                                       Padding(
                                         padding: const EdgeInsets.only(
                                           bottom: 20,
                                         ),
-                                        child: Text.rich(
-                                          _linkedText(context, book, '$text'),
-                                          style: readingStyle(state),
+                                        child: Semantics(
+                                          header: block['kind'] == 'heading',
+                                          child: Text.rich(
+                                            _linkedText(
+                                              context,
+                                              book,
+                                              field(block, 'text'),
+                                            ),
+                                            style: block['kind'] == 'heading'
+                                                ? readingStyle(state).copyWith(
+                                                    fontSize:
+                                                        (state.readerSize * 1.2)
+                                                            .clamp(22, 34),
+                                                    height: 1.3,
+                                                    fontWeight: FontWeight.w600,
+                                                  )
+                                                : readingStyle(state),
+                                          ),
                                         ),
                                       ),
                                   ],
