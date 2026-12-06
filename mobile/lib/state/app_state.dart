@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api_client.dart';
+import '../data/city_catalogue.dart';
 import '../data/app_fonts.dart';
 import 'ads_controller.dart';
 
@@ -20,7 +22,7 @@ class AppState extends ChangeNotifier {
   final DateTime Function() _now;
   static const historyLifetime = Duration(days: 2);
   static const historyLimit = 40;
-  String language = 'rw';
+  String language = 'en';
   String get hymnLanguage => ['en', 'fr'].contains(language) ? 'en' : 'rw';
   bool publicationGrid = true;
   String appearance = 'light';
@@ -34,6 +36,8 @@ class AppState extends ChangeNotifier {
   final Map<int, int> hymnRecordings = {};
   String server = '';
   late ApiClient api;
+  late CityCatalogue cities;
+  SabbathCity? get sabbathCity => cities.byId[storage.getString('town')];
   final List<Json> saved = [];
   final List<Json> history = [];
   final List<Json> notebooks = [];
@@ -42,6 +46,7 @@ class AppState extends ChangeNotifier {
   static Future<AppState> load({
     SharedPreferences? preferences,
     DateTime Function()? now,
+    List<Locale>? preferredLocales,
   }) async {
     registerFontLicenses();
     final messages = <String, Map<String, String>>{};
@@ -52,6 +57,7 @@ class AppState extends ChangeNotifier {
     }
     final prefs = preferences ?? await SharedPreferences.getInstance();
     final state = AppState._(prefs, messages, now ?? DateTime.now);
+    state.cities = await CityCatalogue.load();
     final audioLinks =
         jsonDecode(
               await rootBundle.loadString(
@@ -65,7 +71,11 @@ class AppState extends ChangeNotifier {
     final speed = prefs.getDouble('playbackSpeed') ?? 1;
     state.playbackSpeed = playbackSpeeds.contains(speed) ? speed : 1;
     final lang = prefs.getString('language');
-    state.language = languageNames.containsKey(lang) ? lang! : 'rw';
+    state.language = languageNames.containsKey(lang)
+        ? lang!
+        : initialLanguage(
+            preferredLocales ?? PlatformDispatcher.instance.locales,
+          );
     final theme = prefs.getString('appearance');
     state.appearance = ['light', 'sepia', 'dark'].contains(theme)
         ? theme!
@@ -105,6 +115,15 @@ class AppState extends ChangeNotifier {
     return state;
   }
 
+  static String initialLanguage(List<Locale> preferred) {
+    for (final locale in preferred) {
+      if (languageNames.containsKey(locale.languageCode)) {
+        return locale.languageCode;
+      }
+    }
+    return 'en';
+  }
+
   String t(String key, [Map<String, Object> values = const {}]) {
     var text = messages[language]?[key] ?? key;
     values.forEach(
@@ -119,6 +138,11 @@ class AppState extends ChangeNotifier {
     language = value;
     notifyListeners();
     await storage.setString('language', value);
+  }
+
+  Future<void> setSabbathCity(SabbathCity city) async {
+    await storage.setString('town', city.id);
+    notifyListeners();
   }
 
   Future<void> setPublicationGrid(bool value) async {

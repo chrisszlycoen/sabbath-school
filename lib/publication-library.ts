@@ -2,6 +2,7 @@ import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { canDistributeCover, canDistributePublication } from "./publication-rights";
 import { publicationContents } from "./publication-contents";
+import { layoutPublication } from "./publication-page-layout";
 
 type Edition = Parameters<typeof canDistributePublication>[0] & {
   id: string; sourceSha256: string; pageCount: number; languageCode: string;
@@ -32,8 +33,9 @@ export class PublicationLibrary {
     if (!edition || !canDistributePublication(edition)) throw new Error("Edition is not authorized");
     const cached = this.cache.get(id);
     if (cached && cached.expires > Date.now()) return { edition, ...cached };
-    const book = JSON.parse(await readFile(path.join(this.root, id, "book.json"), "utf8")) as PreparedBook;
-    const textReady = validatePreparedBook(edition, book);
+    const source = JSON.parse(await readFile(path.join(this.root, id, "book.json"), "utf8")) as PreparedBook;
+    const textReady = validatePreparedBook(edition, source);
+    const book = layoutPublication(source, (edition as Record<string, unknown>).contents ?? source.contents);
     const imageReady = book.format === "scan" && book.imagesValidated === true &&
       book.pages.every(p => p.image === true) && await this.imagesPresent(id, book.pageCount);
     const result = { expires: Date.now() + 60_000, book, textReady, imageReady };

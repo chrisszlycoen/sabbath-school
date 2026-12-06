@@ -23,6 +23,7 @@ void main() {
       () async {
         SharedPreferences.setMockInitialValues({
           'language': 'en',
+          'town': 'kigali',
           'sabbathReminders': true,
         });
         debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -86,6 +87,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         SharedPreferences.setMockInitialValues({
           'language': 'en',
+          'town': 'kigali',
           'appFont': 'modern',
         });
         final state = (await tester.runAsync(AppState.load))!;
@@ -212,7 +214,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    SharedPreferences.setMockInitialValues({'language': 'en'});
+    SharedPreferences.setMockInitialValues({
+      'language': 'en',
+      'town': 'kigali',
+    });
     final state = (await tester.runAsync(AppState.load))!;
     state.api.close();
     final now = DateTime.now();
@@ -259,7 +264,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      SharedPreferences.setMockInitialValues({'language': 'en'});
+      SharedPreferences.setMockInitialValues({
+        'language': 'en',
+        'town': 'kigali',
+      });
       final state = (await tester.runAsync(AppState.load))!;
       state.api.close();
       var now = DateTime.parse('2026-12-04T15:55:00Z');
@@ -329,7 +337,10 @@ void main() {
   testWidgets(
     'outside Sabbath the app opens normally without a greeting or photo request',
     (tester) async {
-      SharedPreferences.setMockInitialValues({'language': 'en'});
+      SharedPreferences.setMockInitialValues({
+        'language': 'en',
+        'town': 'kigali',
+      });
       final state = (await tester.runAsync(AppState.load))!;
       state.api.close();
       var imageRequests = 0;

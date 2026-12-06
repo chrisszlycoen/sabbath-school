@@ -9,9 +9,9 @@ export const RWANDA_TOWNS = {
 } as const;
 export type RwandaTown = keyof typeof RWANDA_TOWNS;
 
-/** Rwanda uses UTC+2 without daylight saving. Calendar arithmetic uses UTC. */
-export function sabbathDates(now = new Date()) {
-  const key = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kigali", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+/** Resolve the local date first; perform date-only calendar arithmetic in UTC. */
+export function sabbathDates(now = new Date(), timeZone = "Africa/Kigali") {
+  const key = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const day = new Date(`${key}T12:00:00Z`);
   const offset = day.getUTCDay() === 6 ? -1 : (5 - day.getUTCDay() + 7) % 7;
   day.setUTCDate(day.getUTCDate() + offset);
@@ -20,19 +20,42 @@ export function sabbathDates(now = new Date()) {
   return { friday, saturday: day.toISOString().slice(0, 10) };
 }
 
-export type SabbathSunset = { town: RwandaTown; friday: string; saturday: string; begins: string; ends: string };
-export async function getSabbathSunset(town: RwandaTown, now = new Date()): Promise<SabbathSunset> {
-  const location = RWANDA_TOWNS[town];
-  const dates = sabbathDates(now);
+export type SunsetPlace = { id: string; name: string; country?: string; lat: number; lng: number; timeZone: string };
+export function localSunsetTime(value: string, timeZone: string) {
+  const instant = new Date(value);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(instant).map(part => [part.type, part.value]));
+  const wall = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
+  const offset = Math.round((Date.parse(wall + "Z") - instant.getTime()) / 60_000);
+  const absolute = Math.abs(offset);
+  return `${wall}${offset < 0 ? "-" : "+"}${String(Math.floor(absolute / 60)).padStart(2,"0")}:${String(absolute % 60).padStart(2,"0")}`;
+}
+export type SabbathSunset = { town: string; name?: string; country?: string; timeZone?: string; friday: string; saturday: string; begins: string; ends: string; status?: "available" | "no-sunset" };
+export async function getSabbathSunset(town: RwandaTown | SunsetPlace, now = new Date(), week = 0): Promise<SabbathSunset> {
+  const location: SunsetPlace = typeof town === "string" ? { id: town, ...RWANDA_TOWNS[town], country: "Rwanda", timeZone: "Africa/Kigali" } : town;
+  const initial = sabbathDates(now, location.timeZone);
+  function datesAfter(days: number) {
+    const friday = new Date(`${initial.friday}T12:00:00Z`);
+    friday.setUTCDate(friday.getUTCDate() + days);
+    const saturday = new Date(friday); saturday.setUTCDate(saturday.getUTCDate() + 1);
+    return { friday: friday.toISOString().slice(0, 10), saturday: saturday.toISOString().slice(0, 10) };
+  }
   async function read(date: string) {
-    const params = new URLSearchParams({ lat: String(location.lat), lng: String(location.lng), date, tz: "Africa/Kigali" });
+    const params = new URLSearchParams({ lat: String(location.lat), lng: String(location.lng), date, tz: location.timeZone });
     const response = await fetch(`https://api.sunrise-sunset.org/v2?${params}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error("Sunset service unavailable");
-    const payload = await response.json() as { sunset?: unknown };
+    const payload = await response.json() as { sunset?: unknown; sun_status?: unknown };
+    if (payload.sunset === null && ["normal", "midnight_sun", "polar_night"].includes(String(payload.sun_status))) return null;
     if (typeof payload.sunset !== "string" || !Number.isFinite(Date.parse(payload.sunset))) throw new Error("Invalid sunset response");
-    return payload.sunset;
+    return localSunsetTime(payload.sunset, location.timeZone);
   }
-  const [begins, ends] = await Promise.all([read(dates.friday), read(dates.saturday)]);
-  if (now.getTime() >= Date.parse(ends)) return getSabbathSunset(town, new Date(now.getTime() + 86400000));
-  return { town, ...dates, begins, ends };
+  for (const extra of [0, 7]) {
+    const dates = datesAfter(week * 7 + extra);
+    const [begins, ends] = await Promise.all([read(dates.friday), read(dates.saturday)]);
+    const context = { town: location.id, name: location.name, country: location.country, timeZone: location.timeZone, ...dates };
+    if (begins === null || ends === null) return { ...context, begins: "", ends: "", status: "no-sunset" };
+    if (now.getTime() < Date.parse(ends)) return { ...context, begins, ends, status: "available" };
+  }
+  throw new Error("Sunset service returned an expired Sabbath window");
 }

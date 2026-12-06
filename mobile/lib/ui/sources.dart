@@ -43,6 +43,21 @@ class SourcesPage extends StatelessWidget {
             onPressed: () => openPublishedLink('https://absg.adventist.org/'),
             child: const Text('Adult Bible Study Guide'),
           ),
+          SectionHeading(state.t('Sabbath times')),
+          TextButton(
+            onPressed: () => openPublishedLink('https://sunrise-sunset.org/'),
+            child: Text(state.t('Sunset times: sunrise-sunset.org')),
+          ),
+          TextButton(
+            onPressed: () => openPublishedLink('https://www.geonames.org/'),
+            child: Text(state.t('City names: GeoNames (CC BY 4.0)')),
+          ),
+          TextButton(
+            onPressed: () => openPublishedLink(
+              'https://creativecommons.org/licenses/by/4.0/',
+            ),
+            child: const Text('Creative Commons Attribution 4.0'),
+          ),
         ],
       ),
     ),

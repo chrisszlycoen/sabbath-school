@@ -248,7 +248,7 @@ class _SabbathWelcomeState extends State<SabbathWelcome>
   }
 
   void changed() {
-    final current = widget.state.storage.getString('town') ?? 'kigali';
+    final current = widget.state.sabbathCity?.id ?? '';
     if (town != current) {
       times = null;
       check();
@@ -277,7 +277,13 @@ class _SabbathWelcomeState extends State<SabbathWelcome>
     checking = true;
     try {
       final state = widget.state;
-      final selectedTown = state.storage.getString('town') ?? 'kigali';
+      final selectedTown = state.sabbathCity?.id ?? '';
+      if (selectedTown.isEmpty) {
+        town = '';
+        times = null;
+        if (mounted && showing) setState(() => showing = false);
+        return;
+      }
       if (selectedTown != town) times = null;
       town = selectedTown;
       if (times == null) {

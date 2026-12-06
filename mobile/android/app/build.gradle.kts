@@ -15,6 +15,7 @@ plugins {
 
 val adTestPreview = providers.gradleProperty("adTestPreview").orNull == "true"
 val fullAppAdTest = providers.gradleProperty("fullAppAdTest").orNull == "true"
+val readerPreview = providers.gradleProperty("readerPreview").orNull == "true"
 val entryPoint = providers.gradleProperty("target").orNull.orEmpty()
 if (entryPoint.endsWith("main_ad_test.dart") && !adTestPreview) {
     throw GradleException("Build the isolated ad preview with tool/build_ad_preview.sh")
@@ -34,8 +35,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (adTestPreview) "rw.rcasda.app.adtest" else "rw.rcasda.app"
+        applicationId = when {
+            readerPreview -> "rw.rcasda.app.preview"
+            adTestPreview -> "rw.rcasda.app.adtest"
+            else -> "rw.rcasda.app"
+        }
         manifestPlaceholders["appLabel"] = when {
+            readerPreview -> "SabbathLight Preview"
             adTestPreview -> "SabbathLight Ad Test"
             fullAppAdTest -> "SabbathLight Test Ads"
             else -> "SabbathLight"
@@ -45,7 +51,11 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = if (adTestPreview) "${flutter.versionName}-adtest" else flutter.versionName
+        versionName = when {
+            readerPreview -> "${flutter.versionName}-preview"
+            adTestPreview -> "${flutter.versionName}-adtest"
+            else -> flutter.versionName
+        }
     }
 
     signingConfigs {

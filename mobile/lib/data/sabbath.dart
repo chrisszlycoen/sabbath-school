@@ -4,6 +4,16 @@ import '../state/app_state.dart';
 import 'api_client.dart';
 
 const sabbathChannel = MethodChannel('rw.rcasda.app/sabbath');
+
+/// API timestamps carry the selected city's offset. Keep that wall clock for
+/// display; DateTime.parse would otherwise convert it to the phone's time zone.
+DateTime? sunsetCityClock(String value) {
+  final wall = RegExp(
+    r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}',
+  ).stringMatch(value);
+  return wall == null ? null : DateTime.tryParse(wall);
+}
+
 bool isSabbath(Json times, DateTime now) {
   final start = DateTime.tryParse(field(times, 'begins'));
   final end = DateTime.tryParse(field(times, 'ends'));
@@ -37,7 +47,10 @@ Future<void> scheduleSabbathReminders(AppState state) async {
       state.storage.getBool('sabbathReminders') != true) {
     return;
   }
-  final town = state.storage.getString('town') ?? 'kigali';
+  final town = state.sabbathCity?.id;
+  if (town == null) {
+    throw const FormatException('Choose a Sabbath location first');
+  }
   final weeks = await Future.wait(
     List.generate(
       8,

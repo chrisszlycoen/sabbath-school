@@ -505,5 +505,18 @@
   "Study the Sabbath School lesson in your language.": "Étudiez la leçon de l’École du sabbat dans votre langue.",
   "Open your library": "Open your library",
   "Privacy": "Confidentialité",
-  "Privacy policy": "Politique de confidentialité"
+  "Privacy policy": "Politique de confidentialité",
+  "Sabbath times": "Heures du sabbat",
+  "Sabbath location": "Lieu pour les horaires du sabbat",
+  "Choose a city": "Choisir une ville",
+  "Search by city or country": "Rechercher une ville ou un pays",
+  "Choose your city or a nearby town. Times use the selected city’s time zone.": "Choisissez votre ville ou une ville proche. Les horaires suivent le fuseau horaire de la ville choisie.",
+  "No matching cities. Try a nearby town.": "Aucune ville trouvée. Essayez une ville proche.",
+  "Choose your city to see local Sabbath times.": "Choisissez votre ville pour voir les horaires locaux du sabbat.",
+  "City names: GeoNames (CC BY 4.0)": "Noms des villes : GeoNames (CC BY 4.0)",
+  "Sunset times: sunrise-sunset.org": "Heures du coucher du soleil : sunrise-sunset.org",
+  "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.": "Le soleil ne se couche pas à ces dates dans cette ville. Choisissez une ville proche ou consultez les recommandations locales.",
+  "Reminders could not be refreshed. Please try again.": "Impossible de mettre à jour les rappels. Veuillez réessayer.",
+  "No reading text on this page.": "Cette page ne contient pas de texte à lire.",
+  "Page numbers follow the original book.": "La numérotation suit celle du livre original."
 }

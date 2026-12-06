@@ -18,7 +18,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      SharedPreferences.setMockInitialValues({'language': 'en'});
+      SharedPreferences.setMockInitialValues({
+        'language': 'en',
+        'town': 'kigali',
+      });
       final state = (await tester.runAsync(AppState.load))!;
       state.api.close();
       final requests = <String, int>{};
