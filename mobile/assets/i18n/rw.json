@@ -505,5 +505,16 @@
   "Study the Sabbath School lesson in your language.": "Iga icyigisho cy’Ishuri ryo ku Isabato mu rurimi rwawe.",
   "Open your library": "Open your library",
   "Privacy": "Ibanga",
-  "Privacy policy": "Politiki yo kurinda amakuru yawe"
+  "Privacy policy": "Politiki yo kurinda amakuru yawe",
+  "Sabbath times": "Amasaha y’Isabato",
+  "Sabbath location": "Ahantu h’Isabato",
+  "Choose a city": "Hitamo umujyi",
+  "Search by city or country": "Shaka umujyi cyangwa igihugu",
+  "Choose your city or a nearby town. Times use the selected city’s time zone.": "Hitamo umujyi wawe cyangwa uwuri hafi. Amasaha akurikiza isaha y’umujyi wahisemo.",
+  "No matching cities. Try a nearby town.": "Nta mujyi ubonetse. Gerageza umujyi uri hafi.",
+  "Choose your city to see local Sabbath times.": "Hitamo umujyi wawe kugira ngo ubone amasaha y’Isabato yaho.",
+  "City names: GeoNames (CC BY 4.0)": "Amazina y’imijyi: GeoNames (CC BY 4.0)",
+  "Sunset times: sunrise-sunset.org": "Amasaha izuba rirengera: sunrise-sunset.org",
+  "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.": "Izuba ntirirenga kuri ayo matariki muri uyu mujyi. Hitamo umujyi uri hafi cyangwa ubaze amabwiriza y’aho uri.",
+  "Reminders could not be refreshed. Please try again.": "Kwibutsa ntibyashoboye kuvugururwa. Ongera ugerageze."
 }

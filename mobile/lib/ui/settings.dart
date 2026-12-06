@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/app_fonts.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'city_picker.dart';
 import '../data/sabbath.dart';
 import 'help.dart';
 import 'privacy.dart';
@@ -149,6 +150,17 @@ class SettingsPage extends StatelessWidget {
           SectionHeading(state.t('Appearance')),
           _AppearancePicker(state: state),
           SectionHeading(state.t('Sabbath reminders')),
+          ListTile(
+            leading: const Icon(Icons.place_outlined),
+            title: Text(state.t('Sabbath location')),
+            subtitle: Text(
+              state.sabbathCity == null
+                  ? state.t('Choose a city')
+                  : '${state.sabbathCity!.name}, ${state.sabbathCity!.country}',
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => chooseSabbathCity(context, state),
+          ),
           StatefulBuilder(
             builder: (context, update) => SwitchListTile(
               title: Text(state.t('Sabbath reminders')),
@@ -160,6 +172,9 @@ class SettingsPage extends StatelessWidget {
               value: state.storage.getBool('sabbathReminders') ?? false,
               onChanged: (enabled) async {
                 try {
+                  if (enabled && state.sabbathCity == null) {
+                    if (await chooseSabbathCity(context, state) == null) return;
+                  }
                   final allowed = await enableSabbathReminders(state, enabled);
                   if (context.mounted) {
                     update(() {});
@@ -273,7 +288,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text('SabbathLight · 1.6.2', style: TextStyle(fontSize: 13)),
+          const Text('SabbathLight · 1.6.3', style: TextStyle(fontSize: 13)),
         ],
       ),
     ),

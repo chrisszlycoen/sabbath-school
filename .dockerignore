@@ -10,6 +10,9 @@
 !content/
 !content/publications/
 !content/publications/editions.json
+!content/locations/
+!content/locations/cities.json
+!content/locations/sources.json
 !ops/
 !ops/**
 !prisma/

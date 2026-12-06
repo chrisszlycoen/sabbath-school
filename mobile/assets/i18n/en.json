@@ -505,5 +505,16 @@
   "Study the Sabbath School lesson in your language.": "Study the Sabbath School lesson in your language.",
   "Open your library": "Open your library",
   "Privacy": "Privacy",
-  "Privacy policy": "Privacy policy"
+  "Privacy policy": "Privacy policy",
+  "Sabbath times": "Sabbath times",
+  "Sabbath location": "Sabbath location",
+  "Choose a city": "Choose a city",
+  "Search by city or country": "Search by city or country",
+  "Choose your city or a nearby town. Times use the selected city’s time zone.": "Choose your city or a nearby town. Times use the selected city’s time zone.",
+  "No matching cities. Try a nearby town.": "No matching cities. Try a nearby town.",
+  "Choose your city to see local Sabbath times.": "Choose your city to see local Sabbath times.",
+  "City names: GeoNames (CC BY 4.0)": "City names: GeoNames (CC BY 4.0)",
+  "Sunset times: sunrise-sunset.org": "Sunset times: sunrise-sunset.org",
+  "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.": "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.",
+  "Reminders could not be refreshed. Please try again.": "Reminders could not be refreshed. Please try again."
 }

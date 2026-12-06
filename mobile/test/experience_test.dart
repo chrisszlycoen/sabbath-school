@@ -29,6 +29,7 @@ Future<AppState> loadState({
     'sabbathWelcome': '2026-12-04T16:00:00Z',
     'language': language,
     'appearance': appearance,
+    'town': 'kigali',
     'sourceNoticeSeen:v1': true,
   });
   final state = await AppState.load(now: now);
@@ -38,7 +39,10 @@ Future<AppState> loadState({
     client: MockClient((request) async {
       requests?.add(request.url);
       final data = request.url.path.endsWith('/api/sunset')
-          ? {'begins': '2026-12-04T16:00:00Z', 'ends': '2026-12-05T16:01:00Z'}
+          ? {
+              'begins': '2026-12-04T18:00:00+02:00',
+              'ends': '2026-12-05T18:01:00+02:00',
+            }
           : request.url.queryParameters['resource'] == 'verse'
           ? {
               'verse': {
@@ -237,9 +241,12 @@ void main() {
       MaterialApp(
         theme: appTheme('dark'),
         home: Scaffold(
-          body: SunsetCard(
-            state: state,
-            now: () => DateTime.utc(2026, 12, 4, 15),
+          body: AnimatedBuilder(
+            animation: state,
+            builder: (_, _) => SunsetCard(
+              state: state,
+              now: () => DateTime.utc(2026, 12, 4, 15),
+            ),
           ),
         ),
       ),
@@ -247,17 +254,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('18:00'), findsOneWidget);
     expect(find.text('18:01'), findsOneWidget);
-    await tester.tap(find.byTooltip('Choose a town'));
+    await tester.tap(find.text('Kigali'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CheckedPopupMenuItem<String> && widget.value == 'huye',
-      ),
-    );
+    await tester.enterText(find.byType(TextField), 'Huye');
     await tester.pumpAndSettle();
-    expect(requests.last.queryParameters['town'], 'huye');
+    await tester.tap(find.descendant(of: find.byType(ListTile), matching: find.text('Huye')).first);
+    await tester.pumpAndSettle();
     expect(state.storage.getString('town'), 'huye');
+    expect(requests.last.queryParameters['town'], 'huye');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     state.api.close();

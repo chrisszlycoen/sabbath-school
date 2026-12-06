@@ -4,6 +4,7 @@ import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'sabbath_welcome.dart';
+import 'city_picker.dart';
 import 'worship_art.dart';
 import '../data/sabbath.dart';
 
@@ -17,16 +18,7 @@ class SunsetCard extends StatefulWidget {
 }
 
 class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
-  static const towns = {
-    'kigali': 'Kigali',
-    'huye': 'Huye',
-    'musanze': 'Musanze',
-    'rubavu': 'Rubavu',
-    'rusizi': 'Rusizi',
-    'nyagatare': 'Nyagatare',
-    'rwamagana': 'Rwamagana',
-  };
-  late String town;
+  String get town => widget.state.sabbathCity?.id ?? '';
   Timer? timer;
   DateTime? windowEnd;
   int revision = 0;
@@ -35,8 +27,6 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    final stored = widget.state.storage.getString('town');
-    town = towns.containsKey(stored) ? stored! : 'kigali';
     WidgetsBinding.instance.addObserver(this);
     timer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted) return;
@@ -70,12 +60,43 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  Widget locationHeading(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 16, 16, 0),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.state.t('Sabbath times'),
+            style: TextStyle(
+              fontSize: 20,
+              fontFamily: headingFont(context),
+              height: 1.3,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: TextButton.icon(
+            onPressed: () => chooseSabbathCity(context, widget.state),
+            icon: const Icon(Icons.place_outlined, size: 16),
+            label: Text(
+              widget.state.sabbathCity!.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
     final colors = Theme.of(context).colorScheme;
     final dark = colors.brightness == Brightness.dark;
-    final day = now.toUtc().add(const Duration(hours: 2));
+    final day = now.toUtc();
     return Container(
       key: const ValueKey('sunset-panel'),
       clipBehavior: Clip.antiAlias,
@@ -89,136 +110,141 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
               : [const Color(0xFFF2E5D8), const Color(0xFFFAF0E5)],
         ),
       ),
-      child: RequestView(
-        state: state,
-        cacheKey:
-            '${state.server}:sunset:$town:${day.year}-${day.month}-${day.day}:$revision',
-        load: () => state.api.get('/api/sunset', {'town': town}),
-        builder: (data) {
-          windowEnd = DateTime.tryParse(field(data, 'ends'));
-          if (isSabbath(data, now)) {
-            return SabbathPhoto(state: state, height: 300);
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 22, 16, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        state.t('Sunset in Rwanda'),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontFamily: headingFont(context),
-                          height: 1.3,
-                        ),
-                      ),
+      child: state.sabbathCity == null
+          ? Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    state.t('Sabbath times'),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: headingFont(context),
                     ),
-                    PopupMenuButton<String>(
-                      tooltip: state.t('Choose a town'),
-                      initialValue: town,
-                      onSelected: (value) {
-                        setState(() => town = value);
-                        state.storage.setString('town', value).then((_) async {
-                          try {
-                            await scheduleSabbathReminders(state);
-                          } catch (_) {}
-                        });
-                      },
-                      itemBuilder: (_) => [
-                        for (final entry in towns.entries)
-                          CheckedPopupMenuItem(
-                            value: entry.key,
-                            checked: town == entry.key,
-                            child: Text(entry.value),
-                          ),
-                      ],
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.place_outlined,
-                              size: 16,
-                              color: colors.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              towns[town]!,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const Icon(Icons.expand_more_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(state.t('Choose your city to see local Sabbath times.')),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => chooseSabbathCity(context, state),
+                    icon: const Icon(Icons.place_outlined),
+                    label: Text(state.t('Choose a city')),
+                  ),
+                ],
               ),
-              const SizedBox(height: 78, child: SabbathLandscape()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            )
+          : RequestView(
+              state: state,
+              cacheKey:
+                  '${state.server}:sunset:$town:${day.year}-${day.month}-${day.day}:$revision',
+              load: () => state.api.get('/api/sunset', {'town': town}),
+              builder: (data) {
+                windowEnd = DateTime.tryParse(field(data, 'ends'));
+                if (isSabbath(data, now)) {
+                  return Stack(
+                    children: [
+                      SabbathPhoto(state: state, height: 300),
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 200),
+                          child: FilledButton.tonalIcon(
+                            onPressed: () => chooseSabbathCity(context, state),
+                            icon: const Icon(Icons.place_outlined, size: 16),
+                            label: Text(
+                              state.sabbathCity!.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final begin = _SunsetTime(
-                          state: state,
-                          label: 'Sabbath begins',
-                          value: field(data, 'begins'),
-                          icon: Icons.wb_twilight_rounded,
-                        );
-                        final end = _SunsetTime(
-                          state: state,
-                          label: 'Sabbath ends',
-                          value: field(data, 'ends'),
-                          icon: Icons.nights_stay_outlined,
-                        );
-                        if (constraints.maxWidth < 280 ||
-                            MediaQuery.textScalerOf(context).scale(16) > 21) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [begin, const SizedBox(height: 20), end],
-                          );
-                        }
-                        return Row(
+                    locationHeading(context),
+                    if (data['status'] == 'no-sunset')
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          state.t(
+                            'Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.',
+                          ),
+                        ),
+                      )
+                    else ...[
+                      const SizedBox(height: 78, child: SabbathLandscape()),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: begin),
-                            const SizedBox(width: 16),
-                            Expanded(child: end),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final begin = _SunsetTime(
+                                  state: state,
+                                  label: 'Sabbath begins',
+                                  value: field(data, 'begins'),
+                                  icon: Icons.wb_twilight_rounded,
+                                );
+                                final end = _SunsetTime(
+                                  state: state,
+                                  label: 'Sabbath ends',
+                                  value: field(data, 'ends'),
+                                  icon: Icons.nights_stay_outlined,
+                                );
+                                if (constraints.maxWidth < 280 ||
+                                    MediaQuery.textScalerOf(context).scale(16) >
+                                        21) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      begin,
+                                      const SizedBox(height: 20),
+                                      end,
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: begin),
+                                    const SizedBox(width: 16),
+                                    Expanded(child: end),
+                                  ],
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              state.t(
+                                'Estimated sunset for the selected town. Local conditions may vary.',
+                              ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.5,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
                           ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      state.t(
-                        'Estimated sunset for the selected town. Local conditions may vary.',
+                        ),
                       ),
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.5,
-                        color: colors.onSurfaceVariant,
-                      ),
+                    ],
+                    TextButton(
+                      onPressed: () =>
+                          openPublishedLink('https://sunrise-sunset.org/'),
+                      child: Text(state.t('Sunset times: sunrise-sunset.org')),
                     ),
                   ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+                );
+              },
+            ),
     );
   }
 }
@@ -237,9 +263,7 @@ class _SunsetTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final date = DateTime.tryParse(
-      value,
-    )?.toUtc().add(const Duration(hours: 2));
+    final date = sunsetCityClock(value);
     final clock = date == null
         ? '—'
         : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
