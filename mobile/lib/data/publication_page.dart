@@ -2,6 +2,7 @@ import 'api_client.dart';
 
 String _titleKey(String value) => value
     .toLowerCase()
+    .replaceFirst(RegExp(r'^\s*\[\d+\]\s*'), '')
     .replaceFirst(
       RegExp(
         r'^(chapter|chapitre|sura|igice(?:\s+cya)?|umutwe)\s*\d+\s*[—–.:-]?\s*',
@@ -105,7 +106,17 @@ List<Json> publicationReadingBlocks(Json book, Json page) {
             )
             ? 'heading'
             : 'paragraph',
-        'text': text.replaceAll(RegExp(r'[ \t]{2,}'), ' ').trim(),
+        'text':
+            chapters.any(
+              (c) =>
+                  number(c, 'page') == number(page, 'number') &&
+                  _titleKey(field(c, 'title')) == _titleKey(text),
+            )
+            ? text
+                  .replaceFirst(RegExp(r'^\s*\[\d+\]\s*'), '')
+                  .replaceFirst(RegExp(r'\s*\[\d+\]\s*$'), '')
+                  .trim()
+            : text.replaceAll(RegExp(r'[ \t]{2,}'), ' ').trim(),
       },
   ];
 }

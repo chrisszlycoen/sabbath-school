@@ -7,7 +7,7 @@ const numeral = "(?:[0-9]{1,4}|[ivxlcdm]{1,8})";
 const key = (value: string) => value.normalize("NFC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const headingKey = (value: string) => key(value.replace(
   /^(?:(?:chapter|chapitre|sura|igice(?:\s+cya)?|umutwe)\s*\d+\s*[—–.:-]?|\d+\s*[.—–:-])\s*/iu, ""));
-const withoutMarker = (value: string) => value.replace(/\s*\[\d+\]\s*$/u, "").trim();
+const withoutMarker = (value: string) => value.replace(/^\s*\[\d+\]\s*/u, "").replace(/\s*\[\d+\]\s*$/u, "").trim();
 
 /** Remove only a numbered margin header whose title is known from this book. */
 function labelNumber(value: string) {
@@ -77,6 +77,7 @@ export function layoutPublication<T extends Book>(book: T, contents: unknown = b
       blocks.unshift({ kind: "heading", text: withoutMarker(starts.find(chapter => headingKey(chapter.title) === headingKey(header.title))!.title) });
     }
     return { ...page, paragraphs: blocks.map(block => block.text), blocks,
+      ...(!blocks.length && (header || page.textStatus === "extracted") ? { layoutStatus: "no-reading-text" } : {}),
       ...(pageLabel ? { pageLabel } : {}), ...(current ? { chapterTitle: current.title } : {}) };
   }) };
 }

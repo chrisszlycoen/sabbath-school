@@ -516,5 +516,7 @@
   "City names: GeoNames (CC BY 4.0)": "Amazina y’imijyi: GeoNames (CC BY 4.0)",
   "Sunset times: sunrise-sunset.org": "Amasaha izuba rirengera: sunrise-sunset.org",
   "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.": "Izuba ntirirenga kuri ayo matariki muri uyu mujyi. Hitamo umujyi uri hafi cyangwa ubaze amabwiriza y’aho uri.",
-  "Reminders could not be refreshed. Please try again.": "Kwibutsa ntibyashoboye kuvugururwa. Ongera ugerageze."
+  "Reminders could not be refreshed. Please try again.": "Kwibutsa ntibyashoboye kuvugururwa. Ongera ugerageze.",
+  "No reading text on this page.": "Nta mwandiko wo gusoma uri kuri uru rupapuro.",
+  "Page numbers follow the original book.": "Imibare y’impapuro ikurikiza iy’igitabo cy’umwimerere."
 }

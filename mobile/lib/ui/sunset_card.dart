@@ -236,11 +236,6 @@ class _SunsetCardState extends State<SunsetCard> with WidgetsBindingObserver {
                         ),
                       ),
                     ],
-                    TextButton(
-                      onPressed: () =>
-                          openPublishedLink('https://sunrise-sunset.org/'),
-                      child: Text(state.t('Sunset times: sunrise-sunset.org')),
-                    ),
                   ],
                 );
               },

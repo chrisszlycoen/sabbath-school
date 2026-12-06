@@ -7,6 +7,11 @@ spelling occurs elsewhere in the same source. Original pagination, chapter
 destinations, Scripture links, saved reading positions and scanned images remain
 intact. A source audit covered 13,738 pages across 32 cached text editions; this
 is a layout audit, not native-language editorial approval of every source.
+Pages containing only print furniture show a neutral explanation and a next-page
+button, preserving original page numbers. These pages and contents lists do not
+request advertisements. Prophets and Kings physical page 16 was compared visually
+against the exact registered PDF and contains only the running title and xii.
+The sunset provider link is kept in Credits rather than on the home card.
 
 Fresh installations follow the first supported phone language (`rw`, `en`, `fr`,
 `sw`) and otherwise use English. An existing explicit language preference wins.

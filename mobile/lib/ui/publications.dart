@@ -885,11 +885,21 @@ class _PublicationReaderState extends State<PublicationReader> {
                           onSelected: go,
                         )
                       : readingBlocks.isEmpty
-                      ? EmptyReading(
-                          state: state,
-                          messageKey:
-                              'Text for this page is not available yet.',
-                        )
+                      ? content['layoutStatus'] == 'no-reading-text' ||
+                                (content['paragraphs'] as List? ?? [])
+                                    .isNotEmpty ||
+                                content['textStatus'] == 'extracted'
+                            ? _PublicationEmptyPage(
+                                state: state,
+                                onNext: page < count
+                                    ? () => go(page + 1)
+                                    : null,
+                              )
+                            : EmptyReading(
+                                state: state,
+                                messageKey:
+                                    'Text for this page is not available yet.',
+                              )
                       : ReadingSelection(
                           key: ValueKey(
                             'publication-selection:${widget.bookId}:$page',
@@ -973,7 +983,11 @@ class _PublicationReaderState extends State<PublicationReader> {
                           placementApproved: AdsController.deviceTestBuild,
                           hasContent:
                               content['image'] != true &&
-                              (content['paragraphs'] as List? ?? []).isNotEmpty,
+                              !isContentsPage &&
+                              readingBlocks.any(
+                                (block) =>
+                                    field(block, 'text').trim().isNotEmpty,
+                              ),
                         ),
                       ),
                       LinearProgressIndicator(value: page / count),
@@ -1077,6 +1091,52 @@ class _PublicationReaderState extends State<PublicationReader> {
     controller.dispose();
     if (value != null && mounted) go(value);
   }
+}
+
+class _PublicationEmptyPage extends StatelessWidget {
+  const _PublicationEmptyPage({required this.state, this.onNext});
+  final AppState state;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.auto_stories_outlined,
+            size: 36,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            state.t('No reading text on this page.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 20, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            state.t('Page numbers follow the original book.'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              height: 1.5,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (onNext != null) ...[
+            const SizedBox(height: 24),
+            OutlinedButton.icon(
+              onPressed: onNext,
+              icon: const Icon(Icons.chevron_right_rounded),
+              label: Text(state.t('Next page')),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class PublicationSearch extends StatefulWidget {

@@ -10,8 +10,83 @@ import 'package:rca_sda_mobile/ui/library.dart';
 import 'package:rca_sda_mobile/ui/notebook.dart';
 import 'package:rca_sda_mobile/ui/settings.dart';
 import 'package:rca_sda_mobile/ui/publications.dart';
+import 'package:rca_sda_mobile/ui/policy_banner.dart';
 
 void main() {
+  testWidgets(
+    'header-only pages explain original numbering and never show ads',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'language': 'en'});
+      final state = (await tester.runAsync(AppState.load))!;
+      state.api.close();
+      final book = {
+        'id': 'pk',
+        'title': 'Prophets and Kings',
+        'languageCode': 'en',
+        'pageCount': 884,
+      };
+      final requests = <int>[];
+      state.api = ApiClient(
+        'https://example.org',
+        client: MockClient((request) async {
+          if (request.url.queryParameters['resource'] == 'book') {
+            return http.Response(jsonEncode({'book': book}), 200);
+          }
+          final page = int.parse(request.url.queryParameters['page']!);
+          requests.add(page);
+          return http.Response(
+            jsonEncode({
+              'book': book,
+              'page': {
+                'number': page,
+                'paragraphs': page == 16
+                    ? ['xii   Prophets and Kings']
+                    : ['The next published page.'],
+                'textStatus': 'extracted',
+                'image': false,
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PublicationReader(state: state, bookId: 'pk', initialPage: 16),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No reading text on this page.'), findsOneWidget);
+      expect(
+        find.text('Page numbers follow the original book.'),
+        findsOneWidget,
+      );
+      expect(find.text('Page 16 / 884'), findsOneWidget);
+      expect(
+        find.text('Text for this page is not available yet.'),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<PolicyBanner>(find.byType(PolicyBanner))
+            .eligibility
+            .hasContent,
+        isFalse,
+      );
+      await tester.tap(find.text('Next page'));
+      await tester.pumpAndSettle();
+      expect(requests, containsAll([16, 17]));
+      expect(find.text('Page 17 / 884'), findsOneWidget);
+      expect(
+        find.text('The next published page.', findRichText: true),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.api.close();
+      state.dispose();
+    },
+  );
   testWidgets('legacy progress on a cover opens the first actual text page', (
     tester,
   ) async {

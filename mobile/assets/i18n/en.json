@@ -516,5 +516,7 @@
   "City names: GeoNames (CC BY 4.0)": "City names: GeoNames (CC BY 4.0)",
   "Sunset times: sunrise-sunset.org": "Sunset times: sunrise-sunset.org",
   "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.": "Sunset does not occur on these dates in this city. Choose a nearby city or check local guidance.",
-  "Reminders could not be refreshed. Please try again.": "Reminders could not be refreshed. Please try again."
+  "Reminders could not be refreshed. Please try again.": "Reminders could not be refreshed. Please try again.",
+  "No reading text on this page.": "No reading text on this page.",
+  "Page numbers follow the original book.": "Page numbers follow the original book."
 }

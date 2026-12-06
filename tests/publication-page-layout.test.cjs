@@ -37,3 +37,13 @@ test('body numbers, references, footnotes and original scanned pages are preserv
  const text='Psalm 105:26, 27; 106:9. [17] The inheritance. Footnote 21';
  assert.equal(layoutPublication({title:'Book',pages:[{number:1,paragraphs:[text]}]}).pages[0].paragraphs[0],text);
 });
+test('header-only pages retain pagination and bracketed chapter openers remain headings',()=>{
+ const result=layoutPublication({title:'Prophets and Kings',pageCount:884,contents:[{title:'Chapter 1—Solomon',page:18}],pages:[
+  {number:16,paragraphs:['xii   Prophets and Kings'],textStatus:'extracted'},
+  {number:18,paragraphs:['[25]                        Chapter 1—Solomon','Published body.','14']},
+ ]});
+ assert.equal(result.pages[0].number,16);
+ assert.equal(result.pages[0].layoutStatus,'no-reading-text');
+ assert.deepEqual(result.pages[0].paragraphs,[]);
+ assert.deepEqual(result.pages[1].blocks[0],{kind:'heading',text:'Chapter 1—Solomon'});
+});
