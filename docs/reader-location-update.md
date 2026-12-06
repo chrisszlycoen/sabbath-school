@@ -73,3 +73,42 @@ daylight saving, polar sunset absence, existing Rwanda identifiers, on-device
 search, city selection with the keyboard open, and small-screen layouts in all
 four languages. Actual device preview and final bundle validation are recorded
 in the release artifacts; do not infer those from unit-test results.
+
+## Verified release, 6 December 2026
+
+The public service is 1.6.3 from source
+`005a51be875c800d01c09e937e8c391e72bf20d5`. Active Compose:
+`/opt/rcasda/releases/1.6.3-bbd156a/ops/vps/compose.yaml`, project `rcasda`,
+private environment `/opt/rcasda/.env`. The read-only library remains at
+`/opt/rcasda/releases/1.6.2-bcf1a97/library`. No import, database migration or
+ingress change was needed. Existing database and unrelated service identities
+were checked after activation. The previous image and `previous-compose.yaml`
+are retained. The first activation rolled back because a Python verification
+request lacked the app User-Agent; the corrected final public verification passed.
+
+`staging-final.log`, `activation-final.log`, `verification-public.json` and
+`verification-public-international.json` in the release directory record the
+results: all four library catalogues, original image pages, public Bible/hymn/
+lesson requests, private-route isolation and real international sunset calls.
+Nyabihu was also verified in the separate Android preview, displaying 18:01 and
+18:02 for 11–12 December. The source line is absent from the card. Physical book
+page 16 was checked on-device with the neutral explanation, next-page action,
+original page number and no advertisement.
+
+Final mobile validation: 259 passed, six existing skips, clean Flutter analysis.
+Backend validation: 49 tests, TypeScript and changed-module lint passed. The AAB
+passed bundletool validation and signature verification with the same certificate
+as 6015. All 12 native libraries passed 16 KB ELF alignment checks and the bundle
+requests 16 KB native-library alignment. The main manifest is `rw.rcasda.app`,
+1.6.3 (6016), with no advertising-ID or location permissions. Eligible automatic
+sample ads remain enabled. The actual Play-installed 6015 app was neither
+replaced nor cleared.
+
+Release artifact directory:
+`build/releases/play-testing/1.6.3-6016` (ignored, not in Git). AAB SHA-256:
+`2de899402e7fab09b47d875320b62b8452ce83221966bf5824b0e4739502cad3`.
+The privacy website update is commit
+`c70712a0c4615f58fd5dc93bb4c3d24ab60b2d90` on the separate website branch;
+the existing public privacy URL was checked. Source review is PR #14, stacked
+on #13 and left unmerged. This repository reports no hosted checks for the PR;
+the validation above was run locally and on the isolated service candidate.
